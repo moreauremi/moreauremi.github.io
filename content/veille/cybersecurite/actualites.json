@@ -2,6 +2,58 @@
   "miseAJour": "2026-11-30",
   "actualites": [
     {
+      "id": "8399b40c8498",
+      "date": "2026-11-30",
+      "titre": "Frigos piratés : quand le risque cyber devient un risque physique",
+      "source": "UnderNews",
+      "url": "https://www.undernews.fr/hacking-hacktivisme/frigos-pirates-quand-le-risque-cyber-devient-un-risque-physique.html",
+      "resume": "Des équipements frigorifiques connectés ont été détournés pour déclencher des cycles de dégivrage, perturbant des centaines de supermarchés. Pour une PME industrielle, l’épisode montre qu’une exposition à Internet et des mots de passe faibles peuvent transformer une faiblesse informatique en risque physique.",
+      "tags": [
+        "systèmes industriels (OT)",
+        "vulnérabilité",
+        "sécurité physique"
+      ]
+    },
+    {
+      "id": "945d7e914e36",
+      "date": "2026-11-30",
+      "titre": "Bulletin d'actualité CERTFR-2026-ACT-050 (30 novembre 2026)",
+      "source": "CERT-FR (ANSSI)",
+      "url": "https://www.cert.cyber.gouv.fr/actualite/CERTFR-2026-ACT-050/",
+      "resume": "Le CERT-FR alerte sur plusieurs vulnérabilités jugées significatives et rappelle de les intégrer à une analyse des risques. Une PME doit corriger les failles concernées selon leur criticité et appliquer un plan d’action fiable.",
+      "tags": [
+        "vulnérabilité",
+        "PME",
+        "réglementation"
+      ]
+    },
+    {
+      "id": "748efb02f430",
+      "date": "2026-11-30",
+      "titre": "4HTTP2SHELL : une faille zero-day dans Cacti permet d’exécuter des commandes sans authentification",
+      "source": "IT-Connect",
+      "url": "https://www.it-connect.fr/4http2shell-cacti-faille-zero-day/",
+      "resume": "Une faille dans Cacti permettrait à un visiteur non authentifié d’exécuter des commandes sur le serveur. Aucun correctif n’est indiqué dans le texte, qui souligne donc l’importance de surveiller les expositions et les outils de supervision pour une PME.",
+      "tags": [
+        "vulnérabilité",
+        "contrôle d’accès",
+        "surveillance"
+      ]
+    },
+    {
+      "id": "3052ddbc0b62",
+      "date": "2026-11-30",
+      "titre": "WP Rocket : cette faille critique (CVE-2026-125812) est exploitée pour pirater des sites WordPress",
+      "source": "IT-Connect",
+      "url": "https://www.it-connect.fr/wp-rocket-cve-2026-125812-faille-rce-exploitee/",
+      "resume": "Une faille critique de l’extension WP Rocket permettrait à un attaquant non authentifié de déposer et exécuter du code PHP, et elle est activement exploitée. Une PME utilisant WordPress doit mettre rapidement à niveau les versions concernées afin de réduire son exposition.",
+      "tags": [
+        "vulnérabilité",
+        "cybercriminalité",
+        "PME"
+      ]
+    },
+    {
       "id": "1166036b3173",
       "date": "2026-11-30",
       "titre": "L’Inde veut un cadre de cybersécurité pour les électrolyseurs",
