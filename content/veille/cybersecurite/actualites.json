@@ -1,6 +1,79 @@
 {
-  "miseAJour": "2026-11-23",
+  "miseAJour": "2026-11-30",
   "actualites": [
+    {
+      "id": "1166036b3173",
+      "date": "2026-11-30",
+      "titre": "L’Inde veut un cadre de cybersécurité pour les électrolyseurs",
+      "source": "InCyber",
+      "url": "https://incyber.org/article/linde-veut-cadre-cybersecurite-pour-electrolyseurs/",
+      "resume": "Le ministère indien des Énergies nouvelles et renouvelables consulte les industriels pour préparer un cadre de cybersécurité visant les électrolyseurs et leurs systèmes de contrôle et de communication. Intégrer ces mesures dès la conception ou la construction est présenté comme moins coûteux que de le faire ultérieurement.",
+      "tags": [
+        "systèmes industriels (OT)",
+        "réglementation"
+      ]
+    },
+    {
+      "id": "da1335850686",
+      "date": "2026-11-27",
+      "titre": "Cyberattaque chez SAP : des soupçons d'accès au code source sur GitHub",
+      "source": "Le Monde Informatique, sécurité",
+      "url": "https://www.lemondeinformatique.fr/cybersecurite-conformite/cyberattaque-chez-sap-des-soupcons-d-acces-au-code-source-sur-github",
+      "resume": "SAP enquête sur des activités suspectes et sur de possibles accès à son code source hébergé sur GitHub au moyen de jetons d’authentification dérobés, selon plusieurs médias. L’éditeur indique n’avoir trouvé aucune preuve d’accès non autorisé aux données métier de ses clients ; l’incident rappelle l’importance de protéger les accès et la chaîne de développement.",
+      "tags": [
+        "contrôle d’accès",
+        "chaîne d'approvisionnement"
+      ]
+    },
+    {
+      "id": "319c1c19a440",
+      "date": "2026-11-26",
+      "titre": "Jusqu’à 50 navires piratés via des failles FortiGate : l’Iran soupçonné par les États-Unis",
+      "source": "IT-Connect",
+      "url": "https://www.it-connect.fr/navires-pirates-iran-fortigate/",
+      "resume": "Jusqu’à 50 navires auraient été attaqués au moyen de pare-feu FortiGate non corrigés, et les autorités américaines soupçonnent notamment l’Iran. Les attaquants auraient pu atteindre les systèmes de bord liés à la propulsion ou à la navigation, illustrant les conséquences possibles d’une faille informatique sur des opérations industrielles.",
+      "tags": [
+        "vulnérabilité",
+        "systèmes industriels (OT)",
+        "cybercriminalité"
+      ]
+    },
+    {
+      "id": "bda20ece7895",
+      "date": "2026-11-24",
+      "titre": "Le non-respect des normes de sécurité informatique entraîne la perte de contrats pour 1/4 des PME françaises",
+      "source": "UnderNews",
+      "url": "https://www.undernews.fr/reseau-securite/le-non-respect-des-normes-de-securite-informatique-entraine-la-perte-de-contrats-pour-1-4-des-pme-francaises.html",
+      "resume": "Une étude indique que de nombreuses PME intégrées à une chaîne d’approvisionnement ne satisfont pas aux exigences de cybersécurité de leurs partenaires. Cela peut entraîner des retards, l’exclusion d’appels d’offres ou des dépenses imprévues, ce qui fait de la conformité un enjeu commercial pour les PME industrielles.",
+      "tags": [
+        "PME",
+        "chaîne d'approvisionnement"
+      ]
+    },
+    {
+      "id": "a7337cb25039",
+      "date": "2026-11-24",
+      "titre": "Shadow AI : quand la fuite de données passe par un copier-coller",
+      "source": "UnderNews",
+      "url": "https://www.undernews.fr/reseau-securite/shadow-ai-quand-la-fuite-de-donnees-passe-par-un-copier-coller.html",
+      "resume": "L’article décrit le shadow AI : des salariés peuvent transmettre des données professionnelles sensibles à des assistants d’IA grand public sans cadre défini. Selon les services et les réglages, ces informations ou l’historique des conversations peuvent être conservés ou exposés, ce qui concerne aussi les PME industrielles manipulant des données sensibles.",
+      "tags": [
+        "fuite de données",
+        "intelligence artificielle",
+        "sensibilisation"
+      ]
+    },
+    {
+      "id": "ef0922b4cf8a",
+      "date": "2026-11-23",
+      "titre": "Bulletin d'actualité CERTFR-2026-ACT-049 (23 novembre 2026)",
+      "source": "CERT-FR (ANSSI)",
+      "url": "https://www.cert.cyber.gouv.fr/actualite/CERTFR-2026-ACT-049/",
+      "resume": "Le CERT-FR recense les vulnérabilités significatives de la semaine et rappelle que son bulletin ne remplace pas l’analyse des avis publiés. Les entreprises doivent évaluer les risques pour leurs systèmes et prévoir des actions correctives, notamment l’application des correctifs pertinents.",
+      "tags": [
+        "vulnérabilité"
+      ]
+    },
     {
       "id": "7913f8c4c2d8",
       "date": "2026-11-23",

@@ -1,0 +1,83 @@
+{
+  "miseAJour": "2026-11-30",
+  "actualites": [
+    {
+      "id": "334bc4ceca10",
+      "date": "2026-11-28",
+      "titre": "SAP : des pirates ciblent son code source sur GitHub avec l'aide de l'IA",
+      "source": "ZDNet France",
+      "url": "https://www.zdnet.fr/actualites/sap-des-pirates-ciblent-son-code-source-sur-github-avec-laide-de-lia-508869.htm#xtor=RSS-1",
+      "resume": "SAP confirme un incident visant ses dépôts GitHub ; selon des sources citées, des jetons d’authentification auraient été dérobés, probablement avec l’aide d’une IA agentique. L’entreprise ne relève pas d’indice d’accès aux données commerciales des clients, mais une modification malveillante de code pourrait menacer les organisations utilisant ses composants.",
+      "tags": [
+        "agents IA",
+        "cybersécurité",
+        "usages en entreprise"
+      ]
+    },
+    {
+      "id": "4f87cbc64c69",
+      "date": "2026-11-27",
+      "titre": "Les agents IA révèlent les angles morts du contrôle des accès",
+      "source": "Journal du Net",
+      "url": "https://www.journaldunet.com/cybersecurite/1558607-les-agents-ia-revelent-les-angles-morts-du-controle-des-acces/",
+      "resume": "Un agent IA chargé d’analyser des documents peut être détourné par des instructions malveillantes qui y sont dissimulées, même si ses accès sont autorisés. Les entreprises doivent donc contrôler ses actions et limiter les risques d’accès ou de transmission non souhaités de données.",
+      "tags": [
+        "agents IA",
+        "cybersécurité",
+        "données personnelles"
+      ]
+    },
+    {
+      "id": "5f7f53f20eaa",
+      "date": "2026-11-27",
+      "titre": "GLPI AI : découvrez comment l’IA peut aider vos techniciens au quotidien",
+      "source": "IT-Connect",
+      "url": "https://www.it-connect.fr/tuto-glpi-ai/",
+      "resume": "La version 2 de GLPI AI ajoute notamment un assistant conversationnel, plusieurs fournisseurs d’IA, une option d’IA locale et un serveur MCP pour les tickets et actifs. Le plugin nécessite une souscription GLPI Network et les services d’IA peuvent entraîner des coûts à l’usage, à prendre en compte avant un déploiement en PME.",
+      "tags": [
+        "usages en entreprise",
+        "ERP",
+        "coûts"
+      ]
+    },
+    {
+      "id": "459a729b95a9",
+      "date": "2026-11-26",
+      "titre": "Les Mousquetaires préparent l’arrivée de Claude dans 500 magasins avec AWS",
+      "source": "ZDNet France",
+      "url": "https://www.zdnet.fr/actualites/les-mousquetaires-preparent-larrivee-de-claude-dans-500-magasins-avec-aws-508704.htm#xtor=RSS-1",
+      "resume": "Le Groupement Mousquetaires prévoit une première phase de déploiement de Claude dans 500 magasins et auprès de 300 collaborateurs support, avec AWS Bedrock. Cette démarche progressive vise à identifier des usages concrets adaptés aux métiers, une approche utile aux PME pour évaluer la valeur de l’IA avant de l’étendre.",
+      "tags": [
+        "IA générative",
+        "usages en entreprise",
+        "productivité"
+      ]
+    },
+    {
+      "id": "28d113fe6f91",
+      "date": "2026-11-26",
+      "titre": "La Poste signe son premier accord social dédié à l’IA",
+      "source": "Silicon",
+      "url": "https://www.silicon.fr/emploi-formation-1373/la-poste-signe-son-premier-accord-social-dedie-a-lia-230689",
+      "resume": "La Poste a signé avec quatre syndicats un accord-cadre sur les usages de l’IA, qui prévoit notamment formation, dialogue social et supervision humaine. Il s’appuie sur des dispositifs de conformité liés à l’AI Act et illustre l’importance d’anticiper les risques et les effets de l’IA sur les métiers.",
+      "tags": [
+        "AI Act",
+        "réglementation",
+        "emploi"
+      ]
+    },
+    {
+      "id": "c73735cdb9d6",
+      "date": "2026-11-26",
+      "titre": "Les outils IA accélèrent la livraison logicielle… et la hausse des coûts IT (étude)",
+      "source": "LeMagIT",
+      "url": "https://www.lemagit.fr/actualites/366655558/Les-outils-IA-accelerent-la-livraison-logicielle-et-la-hausse-des-couts-IT-etude",
+      "resume": "Une étude menée auprès de responsables IT et logiciels en France, au Royaume-Uni et en Allemagne indique que 71 % des répondants estiment que l’IA accélère le développement logiciel. Elle relève aussi des inquiétudes sur les vulnérabilités, les fuites de données, la qualité du code et sa traçabilité, enjeux à encadrer pour maîtriser les risques et les coûts.",
+      "tags": [
+        "productivité",
+        "cybersécurité",
+        "coûts"
+      ]
+    }
+  ]
+}
