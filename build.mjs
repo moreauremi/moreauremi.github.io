@@ -1231,7 +1231,12 @@ export async function build({ drafts = !!process.env.DRAFTS } = {}) {
   const t0 = Date.now();
   const rawConfig = await importFresh(path.join(CONTENT, 'site.config.js'));
   const rawAccueil = await importFresh(path.join(CONTENT, 'accueil.js'));
-  const rawFiches = await importFresh(path.join(CONTENT, 'fiches.js')).catch(() => ({}));
+  // fiches.js est facultatif, mais un fichier présent et invalide doit arrêter
+  // le build : sinon les pages courtes disparaîtraient sans un mot.
+  const rawFiches = await importFresh(path.join(CONTENT, 'fiches.js')).catch((e) => {
+    if (e.code === 'ERR_MODULE_NOT_FOUND') return {};
+    throw new Error(`content/fiches.js invalide : ${e.message}`);
+  });
 
   await fs.rm(DIST, { recursive: true, force: true });
   await copyDir(path.join(ROOT, 'public'), DIST);
