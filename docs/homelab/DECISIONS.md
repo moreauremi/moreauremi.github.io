@@ -33,6 +33,12 @@
 | API pilote | `127.0.0.1:3100`, publiée par `tailscale serve` en `https://portfolio.<tailnet>.ts.net` |
 | Remote git sur le Mac | `homelab` → `portfolio@portfolio:/srv/portfolio/repo.git` (par Tailscale) |
 | Fuseau | `Europe/Paris` |
+| Hôte Proxmox | nœud `pve` (Tailscale `100.81.161.44`), Proxmox VE 9.2 |
+| Numéro du CT | **102** (100 = hermes, 101 = dashu, VM 200 = projet-bts) |
+| Réseau du CT | `vmbr0` en **DHCP**, comme dashu et hermes : aucune IP fixe nécessaire (tout passe par Tailscale et le tunnel sortant) |
+| Stockages | racine sur `local-lvm` (8 Go), sauvegardes sur `ssd2` (5 Go, `mp0`) |
+| Tailscale | nœud `portfolio` = `100.90.185.89` / `fd7a:115c:a1e0::c748:b95a`, tailnet `tailb0920f.ts.net` (MagicDNS actif) |
+| SSH du CT | écoute **seulement** sur les adresses Tailscale ; utilisateur `portfolio` seul, par clé ; administration par `pct enter 102` |
 
 ### Publication
 - **Chaque modification de `main` passe par un push vers `repo.git`** (depuis le Mac, le pilote ou la veille). Le hook `post-receive` lance `portfolio-deploy`. Il n'existe qu'un seul chemin de publication.

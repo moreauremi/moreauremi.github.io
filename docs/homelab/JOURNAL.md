@@ -62,3 +62,35 @@ Vérifié (sur le Mac, Node 24.21) :
 Accords de Rémi obtenus :
 - Cloner le dépôt à côté de `original/` et y travailler.
 
+## 2026-12-01 — Phase 2 : le conteneur
+Fait :
+- Accès : clé `~/.ssh/claude_pve` du Mac, `root@100.81.161.44` (nœud Tailscale `pve`). Première tentative sur `100.87.60.74`, qui est la VM « projet-bts » (refusée, rien de fait).
+- Inventaire en lecture : Proxmox VE 9.2, CT 100 hermes et 101 dashu (vmbr0, DHCP, mêmes lignes TUN), VM 200 projet-bts (vmbr1 isolé) ; stockages `local-lvm` et `ssd2` (LVM-thin, second disque) ; modèle `debian-13-standard_13.6-1`.
+- CT 102 « portfolio » créé (`deploy/proxmox/create-ct.sh`) : non privilégié, nesting, 2 vCPU, 1 Go, 8 Go sur `local-lvm`, `mp0` 5 Go sur `ssd2` → `/var/backups/portfolio`, TUN, démarrage auto. Aucun autre CT ni VM touché.
+- `deploy/lxc/bootstrap.sh` : Node 24.23, nginx 1.26.3, git, sqlite3, polkitd, Tailscale 1.104.7, cloudflared 2026.11.2, Copilot CLI 1.0.94 ; utilisateur `portfolio` (groupe `systemd-journal`), dossiers, dépôt nu `/srv/portfolio/repo.git`, identité git « Veille automatique ».
+- Tailscale : `tailscale up --hostname=portfolio --ssh=false`, appareil validé par Rémi → `100.90.185.89`.
+- SSH : `sshd` sur les adresses Tailscale seulement, `ssh.socket` désactivé, root et mots de passe refusés, `AllowUsers portfolio` ; clé du Mac (`remi-mac`) en `restrict,from=… ,command="git-shell …"`.
+- nginx : `deploy/nginx/` installés, site par défaut retiré ; version de test (`releases/00000000-000000-test`, build local, `health.txt` = `test-ea0072f`) pointée par `current`, en attendant la phase 3.
+- polkit : `deploy/lxc/polkit-portfolio.rules`.
+Vérifié :
+- `pct config 102` → `unprivileged: 1`, `nesting=1`, `onboot: 1`, `mp0: ssd2:…`, lignes TUN.
+- Versions (ci-dessus) ; `id portfolio` → membre de `systemd-journal` ; `tailscale status` → `portfolio` en ligne.
+- Mac : `ssh portfolio@portfolio` → `fatal: unrecognized command ''` (pas de shell) ; `ssh portfolio@portfolio id` → refusé ; `git ls-remote portfolio@portfolio:/srv/portfolio/repo.git` → code 0 (dépôt vide).
+- `nginx -t` → ok ; `curl -sI -H 'Host: remim.me' http://127.0.0.1:8080/` → `200`, CSP, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` ; assets `immutable` 1 an ; 404 et `/.git/` → 404 ; journal d'accès : `203.0.113.57` enregistré `203.0.113.0`.
+- `ss -tlnp` → nginx sur `127.0.0.1:8080` ; hors localhost, seulement sshd (adresses Tailscale) et les ports de `tailscaled` sur `tailscale0`. Depuis le LAN (hôte pve) : ports 22, 80, 8080 du CT (`192.168.1.28`) fermés.
+- polkit : `runuser -u portfolio -- systemctl restart nginx` → « Interactive authentication required » ; avec une unité `veille.service` temporaire (supprimée ensuite) : `start` autorisé, `stop` refusé.
+- `pct reboot 102` → ssh, nginx, tailscaled actifs, aucune unité en échec, sshd de nouveau sur les adresses Tailscale.
+Écarts / à reprendre :
+- Réseau en DHCP (comme dashu et hermes) au lieu d'une IP fixe : rien ne s'adresse au CT par son IP locale.
+- Bootstrap : dépôts APT signés ajoutés directement, au lieu d'exécuter les scripts d'installation téléchargés ; `runuser` au lieu de `sudo` (absent du modèle Debian).
+- `sshd` limité à Tailscale : adresses fixes dans `sshd-portfolio.conf` + `ip_nonlocal_bind=1` (sinon sshd échoue au démarrage si tailscaled n'a pas encore son adresse) ; `ssh.socket` désactivé (avec lui, `ListenAddress` est ignoré). Si l'adresse Tailscale du nœud change, mettre à jour ce fichier.
+- `from=` de la clé du Mac étendu à la plage IPv6 de Tailscale (`fd7a:115c:a1e0::/48`), MagicDNS résolvant aussi en IPv6.
+- `authorized_keys` : seulement le modèle dans `deploy/` ; la clé d'Hermès viendra en phase 7.
+- Rotation des journaux : celle de Debian (`daily`, `rotate 14`) suffit, pas de fichier ajouté.
+- Avertissements de locale (perl) dans le CT : sans effet ; installer `locales` plus tard si besoin.
+- Version de test dans `/srv/portfolio/releases/00000000-000000-test` : sera remplacée par la première vraie publication (phase 3), puis supprimée par la rotation des versions.
+Accords de Rémi obtenus :
+- Connexion root à `pve` avec la clé `claude_pve`, et création du conteneur (« sans rien casser »).
+- sshd du CT limité à Tailscale.
+- Validation de l'appareil `portfolio` dans la console Tailscale (faite par Rémi).
+

@@ -165,7 +165,7 @@ Les noms et chemins sont fixés dans `DECISIONS.md`. Les vérifications de chaqu
 ## Suivi
 
 - [x] Phase 1 : un seul code (1er décembre 2026, branche `homelab`, non poussée)
-- [ ] Phase 2 : le conteneur
+- [x] Phase 2 : le conteneur (1er décembre 2026, CT 102 sur « pve »)
 - [ ] Phase 3 : publier par git push
 - [ ] Phase 4 : mise en ligne publique
 - [ ] Phase 5 : la veille dans le conteneur

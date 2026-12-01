@@ -1,6 +1,6 @@
 # Exploitation courante
 
-À tenir à jour pendant et après l'exécution du plan. Les commandes « CT » se lancent dans le conteneur (`pct enter <CTID>` depuis l'hôte, ou SSH d'administration de Rémi).
+À tenir à jour pendant et après l'exécution du plan. Les commandes « CT » se lancent dans le conteneur : `pct enter 102` sur l'hôte Proxmox `pve`. Le SSH du CT n'accepte que l'utilisateur `portfolio` (git et commandes forcées), par Tailscale : pas de shell d'administration par SSH.
 
 ## Publier
 
