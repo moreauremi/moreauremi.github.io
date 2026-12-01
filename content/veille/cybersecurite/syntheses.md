@@ -19,6 +19,19 @@ titre: Mes synthèses
   `git pull` avant de le modifier à la main. Voir le README.
 -->
 
+## 01/12/2026 - La cybersécurité, un enjeu concret pour l’industrie
+
+Les frigos piratés montrent qu’une faiblesse informatique peut avoir des conséquences bien réelles : des cycles de dégivrage ont perturbé des supermarchés, entraînant des pertes de marchandises et des perturbations. Le cas de Cacti m’interpelle aussi : cet outil de supervision, censé aider à protéger le réseau, peut lui-même devenir une porte d’entrée, avec une faille permettant l’exécution de commandes sans authentification et sans correctif indiqué.
+
+Pour une PME, surtout industrielle, avec des équipements connectés en atelier, il faut savoir ce qui est exposé à Internet, supprimer les mots de passe faibles et corriger les failles selon leur urgence. Je traiterais d’abord celles déjà exploitées, comme WP Rocket, puis je surveillerais et isolerais celles sans correctif, comme Cacti, en m’appuyant sur les bulletins du CERT-FR. Chez les clients industriels que j’accompagne sur l’ERP, je vais faire plus attention aux équipements d’atelier reliés au système.
+
+**Sources**
+
+- [Frigos piratés : quand le risque cyber devient un risque physique](https://www.undernews.fr/hacking-hacktivisme/frigos-pirates-quand-le-risque-cyber-devient-un-risque-physique.html) (UnderNews, 30 novembre 2026)
+- [Bulletin d'actualité CERTFR-2026-ACT-050 (30 novembre 2026)](https://www.cert.cyber.gouv.fr/actualite/CERTFR-2026-ACT-050/) (CERT-FR (ANSSI), 30 novembre 2026)
+- [4HTTP2SHELL : une faille zero-day dans Cacti permet d’exécuter des commandes sans authentification](https://www.it-connect.fr/4http2shell-cacti-faille-zero-day/) (IT-Connect, 30 novembre 2026)
+- [WP Rocket : cette faille critique (CVE-2026-125812) est exploitée pour pirater des sites WordPress](https://www.it-connect.fr/wp-rocket-cve-2026-125812-faille-rce-exploitee/) (IT-Connect, 30 novembre 2026)
+
 ## 17/11/2026 - Les PME industrielles face à la hausse du hameçonnage
 
 Le hameçonnage est en forte hausse en Europe : les détections ont été multipliées par 4,5 en un an, contre 1,5 à l’échelle mondiale, dans un contexte de menaces liées au cloud et à l’intelligence artificielle. Les PME industrielles sont directement visées, notamment par des attaques ciblant leurs utilisateurs et leurs accès. La correction par Microsoft de 1 235 failles, dont une vulnérabilité d’Outlook déjà exploitée pour dérober des identifiants à l’aide d’un fichier piégé, montre également le risque lié aux pièces jointes. Je considère donc qu’il faut appliquer rapidement les correctifs et former les utilisateurs à la prudence face aux fichiers et aux liens reçus.
