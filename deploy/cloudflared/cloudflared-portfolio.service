@@ -1,0 +1,41 @@
+# =============================================================================
+# /etc/systemd/system/cloudflared-portfolio.service — tunnel Cloudflare du site
+# -----------------------------------------------------------------------------
+# Même méthode que dashu : tunnel géré depuis le tableau de bord Cloudflare
+# (Zero Trust › Networks › Tunnels › « portfolio »), avec son jeton. Les routes
+# (preview.remim.me, puis remim.me et www) se règlent dans ce tableau de bord,
+# toutes vers http://127.0.0.1:8080 (nginx) : aucun port ouvert sur la box.
+#
+# Différences avec dashu : le jeton est un credential systemd
+# (/etc/portfolio/credentials/cloudflared-token, root 0600, déposé par Rémi),
+# et cloudflared tourne sous un utilisateur dynamique sans privilèges, pas root.
+# Mises à jour de cloudflared : par apt (unattended-upgrades), pas d'autoupdate.
+# =============================================================================
+[Unit]
+Description=Portfolio — tunnel Cloudflare (remim.me → nginx 127.0.0.1:8080)
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+Type=notify
+DynamicUser=yes
+LoadCredential=cloudflared-token:/etc/portfolio/credentials/cloudflared-token
+ExecStart=/usr/bin/cloudflared --no-autoupdate tunnel run --token-file ${CREDENTIALS_DIRECTORY}/cloudflared-token
+Restart=on-failure
+RestartSec=5s
+TimeoutStartSec=0
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target
