@@ -1533,6 +1533,10 @@ html[data-theme='light'] .carousel__slide img {
     transform 0.7s var(--ease) calc(var(--i, 0) * 70ms);
 }
 .js [data-reveal].is-in { opacity: 1; transform: none; }
+/* Décalage entre éléments voisins : classes plutôt que style="--i:N" (CSP) */
+.d1 { --i: 1; }
+.d2 { --i: 2; }
+.d3 { --i: 3; }
 
 /* --- Petits écrans ------------------------------------------------------ */
 

@@ -567,14 +567,21 @@ export default {
   // l'économie numérique, article 6). L'éditeur et le contact viennent des
   // rubriques « identite » et « contact » ci-dessus.
   mentionsLegales: {
-    // Hébergeur du site. Si le site est servi par le homelab (Docker), mettre
-    // ici ses propres coordonnées à la place de celles de GitHub.
+    // Hébergeur du site : le homelab de Rémi (conteneur LXC sur Proxmox),
+    // derrière Cloudflare (CDN et tunnel), voir docs/homelab/.
     hebergeur: {
-      nom: 'GitHub, Inc. (service GitHub Pages)',
-      adresse: '88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis',
-      site: 'https://pages.github.com',
-      confidentialite: 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
+      nom: 'Auto-hébergé par Rémi Moreau',
+      adresse: 'Nantes, France',
     },
+    // Intermédiaire technique entre les visiteurs et le serveur
+    intermediaire: {
+      nom: 'Cloudflare, Inc.',
+      adresse: '101 Townsend St, San Francisco, CA 94107, États-Unis',
+      confidentialite: 'https://www.cloudflare.com/privacypolicy/',
+    },
+    // Journaux nginx (adresses IP tronquées) : durée de conservation, en jours.
+    // Doit rester égale à la rotation configurée sur le serveur (deploy/).
+    journaux: { jours: 14 },
     // Dépôt public du code source du site (il contient le fichier LICENSE)
     codeSource: 'https://github.com/moreauremi/moreauremi.github.io',
   },
@@ -616,7 +623,10 @@ export default {
     },
     mentionsLegales: {
       hebergeur: {
-        adresse: '88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States',
+        nom: 'Self-hosted by Rémi Moreau',
+      },
+      intermediaire: {
+        adresse: '101 Townsend St, San Francisco, CA 94107, United States',
       },
     },
   },

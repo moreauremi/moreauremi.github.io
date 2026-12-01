@@ -11,6 +11,7 @@
 // s'affiche en français, avec une mention).
 // =============================================================================
 
+import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -109,6 +110,10 @@ function toAbs(href) {
   return `/${href}`;
 }
 const isExternal = (href) => /^https?:/.test(href);
+
+// Décalage d'apparition (0 à 3) : une classe .d1 à .d3 plutôt qu'un attribut
+// style="--i:N", que la CSP (style-src 'self', sans 'unsafe-inline') bloquerait.
+const delay = (i) => (i % 4 ? ` d${i % 4}` : '');
 
 const ARROW = '<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>';
 
@@ -368,7 +373,10 @@ async function loadVeille(config, drafts) {
 // --- Gabarit commun -----------------------------------------------------------
 
 // `path` : adresse de la page sans le préfixe de langue (/, /veille/…)
-function layout({ config, title, description, kind, body, path: p = '/', active = '' }) {
+// Noms des fichiers de /assets/, avec empreinte (rempli par build())
+let assets = {};
+
+function layout({ config, title, description, kind, body, path: p = '/', active = '', head = '' }) {
   const site = (config.urlPublique || '').replace(/\/$/, '');
   const frHref = p;
   const enHref = `/en${p}`;
@@ -380,14 +388,15 @@ function layout({ config, title, description, kind, body, path: p = '/', active 
   ];
   const current = (id) => (id === active ? ' aria-current="page"' : '');
   // Thème par défaut : sombre, sauf la vue jury (clair). Le choix du visiteur,
-  // mémorisé dans son navigateur, l'emporte (script ci-dessous, avant l'affichage).
+  // mémorisé dans son navigateur, l'emporte (theme-init.js, chargé sans defer
+  // dans <head> : le thème est posé avant l'affichage, sans script en ligne).
   const theme = kind === 'jury' ? 'light' : 'dark';
   return `<!doctype html>
 <html lang="${lang}" data-theme="${theme}" data-default-theme="${theme}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')d.dataset.theme=t}catch(e){}})()</script>
+<script src="/assets/${assets['theme-init.js']}"></script>
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <meta name="author" content="${esc(config.identite.nom)}">
@@ -407,9 +416,9 @@ ${site ? `<meta property="og:url" content="${esc(site + url(p))}">
 <link rel="alternate" hreflang="en" href="${esc(site + enHref)}">` : ''}
 ${goat && config.urlPublique ? `<meta name="goatcounter" content="${esc(new URL(goat).origin)}/count" data-host="${esc(new URL(config.urlPublique).hostname)}">` : ''}
 <link rel="preload" href="/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/styles.css">
-<script type="module" src="/assets/main.js"></script>
-</head>
+<link rel="stylesheet" href="/assets/${assets['styles.css']}">
+<script type="module" src="/assets/${assets['main.js']}"></script>
+${head}</head>
 <body class="page-${kind}">
 <a class="skip" href="#contenu">${t('Aller au contenu', 'Skip to content')}</a>
 <header class="site-header">
@@ -480,7 +489,7 @@ function footer(config, { frHref, enHref }) {
 // --- Blocs partagés ---------------------------------------------------------------
 
 function rowHtml(r, i) {
-  return `<article class="row" data-type="${esc(r.type)}" data-reveal style="--i:${i % 4}">
+  return `<article class="row${delay(i)}" data-type="${esc(r.type)}" data-reveal>
       <div class="row__meta">
         <p class="row__index" aria-hidden="true">${r.index}</p>
         <h3><a class="row__link" href="${url(`/realisations/${r.slug}/`)}">${esc(r.nom)}</a></h3>
@@ -575,11 +584,11 @@ function pageAccueil({ config, accueil, realisations }) {
     <p class="intro__sub">${esc(accueil.intro.sousTitre)}</p>
     <p class="status"><span class="status__dot" aria-hidden="true"></span>${t('En alternance', 'Work-study')} · ${esc(c.localisation)}</p>
   </div>
-  <div class="intro__text" data-reveal style="--i:1">
+  <div class="intro__text d1" data-reveal>
     ${accueil.intro.paragraphes.map((p) => `<p>${md(p)}</p>`).join('\n    ')}
     <p class="intro__mail">${t('Me contacter :', 'Get in touch:')} <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></p>
   </div>
-  <div class="intro__links" data-reveal style="--i:2">
+  <div class="intro__links d2" data-reveal>
     <p class="eyebrow">${t('Liens', 'Links')}</p>
     <ul class="link-list">
       <li>${linkHtml(c.github, 'GitHub', { cls: 'text-link' })}</li>
@@ -608,7 +617,7 @@ function pageAccueil({ config, accueil, realisations }) {
     <p class="section-lead">${t('Des niveaux honnêtes, sur une échelle de 1 à 4 :', 'Honest levels, on a scale from 1 to 4:')} ${niveaux.map((n, i) => `<span class="legend"><b>${i + 1}</b> ${esc(n.nom.toLowerCase())}</span>`).join(', ')}.</p>
   </header>
   <div class="rows">
-    ${config.savoirFaire.domaines.map((d, i) => `<div class="row row--skills" data-reveal style="--i:${i % 3}">
+    ${config.savoirFaire.domaines.map((d, i) => `<div class="row row--skills${delay(i % 3)}" data-reveal>
       <div class="row__meta"><h3>${esc(d.nom)}</h3></div>
       <ul class="skills">
         ${d.items.map((it) => `<li><span class="skill">${esc(it.nom)}</span>${meterHtml(config, it.niveau)}</li>`).join('\n        ')}
@@ -699,7 +708,7 @@ function pageRealisations({ accueil, realisations }) {
   // Réalisations mises en avant sans captures : cartes de texte, deux par ligne
   const textOnly = selection.filter((f) => !f.images?.length).map((f, i) => {
     const r = bySlug[f.slug];
-    return `<article class="feature feature--text" data-reveal style="--i:${i}">
+    return `<article class="feature feature--text${delay(i)}" data-reveal>
       <p class="feature__meta">${esc(r.typeLabel)} · ${esc(r.dateLabel)}</p>
       <h3 class="feature__title"><a href="${ficheHref(r)}">${esc(f.nom)}</a></h3>
       <p class="feature__lead">${md(f.accroche)}</p>
@@ -772,7 +781,7 @@ function pageParcours({ accueil, pages }) {
     titre: t('Du service en salle au conseil ERP', 'From serving tables to ERP consulting'),
     lead: t("D'abord le client, puis l'outil qui le sert.", 'The customer first, then the tool that serves them.'),
   })}
-  <div class="page-section jobs" data-reveal style="--i:1">
+  <div class="page-section jobs d1" data-reveal>
     <h2 class="list-label">${t('expérience', 'experience')}</h2>
     ${accueil.experience.map(jobHtml).join('\n    ')}
     <h2 class="list-label">${t('formation', 'education')}</h2>
@@ -861,7 +870,7 @@ function ficheCourte(fiche, ficheLang) {
   const schema = fiche.schema?.src
     ? `<figure><a class="zoom" href="/${esc(fiche.schema.src)}" aria-label="${t('Agrandir', 'Enlarge')} : ${esc(fiche.schema.alt)}"><img src="/${esc(fiche.schema.src)}" alt="${esc(fiche.schema.alt)}" loading="lazy" decoding="async"></a></figure>`
     : '';
-  return `<div class="prose"${langAttr(ficheLang)} data-reveal style="--i:2">
+  return `<div class="prose d2"${langAttr(ficheLang)} data-reveal>
     <h2 id="projet">${t('Le projet', 'The project')}</h2>
     <p>${md(fiche.projet)}</p>
     <h2 id="architecture">Architecture</h2>
@@ -886,7 +895,7 @@ function pageFiche({ config, r, fiche, ficheLang, prev, next }) {
     ${r.sousTitre ? `<p class="page-intro__sub"${langAttr(r.lang)}>${esc(r.sousTitre)}</p>` : ''}
     ${fiche ? '' : `<p class="lead"${langAttr(r.lang)}>${esc(r.resume)}</p>`}
   </header>
-  <dl class="meta" data-reveal style="--i:1">
+  <dl class="meta d1" data-reveal>
     ${r.statut ? `<div><dt>${t('Statut', 'Status')}</dt><dd${langAttr(r.lang)}>${esc(r.statut)}</dd></div>` : ''}
     ${comps.length ? `<div><dt>${t('Compétences', 'Skills')}</dt><dd class="comps-inline">${comps.map((c) => `<abbr title="${esc(libelles[c])}">${esc(c)}</abbr>`).join(' · ')}</dd></div>` : ''}
     ${liens.length ? `<div><dt>${t('Liens', 'Links')}</dt><dd class="meta-links">${liens.join('')}</dd></div>` : ''}
@@ -894,7 +903,7 @@ function pageFiche({ config, r, fiche, ficheLang, prev, next }) {
   ${fiche
     ? ficheCourte(fiche, ficheLang)
     : `${untranslated(r.lang, 'This page has not been translated yet: it is shown in French.')}
-  <div class="prose"${langAttr(r.lang)} data-reveal style="--i:2">
+  <div class="prose d2"${langAttr(r.lang)} data-reveal>
     ${r.html}
   </div>`}
   <nav class="pager" aria-label="${t('Autres réalisations', 'Other projects')}">
@@ -1050,7 +1059,11 @@ function pageMentions(config) {
       <li>${t('Contact :', 'Contact:')} ${mail}</li>
     </ul>
     <h2 id="hebergement">${t('Hébergement', 'Hosting')}</h2>
-    <p>${esc(m.hebergeur.nom)}<br>${esc(m.hebergeur.adresse)}<br>${l(m.hebergeur.site, esc(m.hebergeur.site.replace('https://', '')))}</p>
+    <p>${esc(m.hebergeur.nom)}<br>${esc(m.hebergeur.adresse)}<br>${t('Contact :', 'Contact:')} ${mail}</p>
+    ${m.intermediaire ? `<p>${t(
+      `Le site passe par ${esc(m.intermediaire.nom)} (${esc(m.intermediaire.adresse)}), intermédiaire technique qui le protège et le met en cache (CDN), et le relie au serveur par un tunnel chiffré : voir sa ${l(m.intermediaire.confidentialite, 'politique de confidentialité')}.`,
+      `The website goes through ${esc(m.intermediaire.nom)} (${esc(m.intermediaire.adresse)}), a technical intermediary that protects and caches it (CDN) and connects it to the server through an encrypted tunnel: see its ${l(m.intermediaire.confidentialite, 'privacy policy')}.`,
+    )}</p>` : ''}
     <h2 id="propriete">${t('Propriété intellectuelle', 'Intellectual property')}</h2>
     <p>${t(
       `Les textes, photos, captures d'écran et documents (CV, documentations) de ce site appartiennent à ${nom} : leur reproduction nécessite son accord.`,
@@ -1071,10 +1084,13 @@ function pageMentions(config) {
       `Ce site ne dépose aucun cookie${audience ? '' : ", n'utilise aucun outil de mesure d'audience"} et ne charge aucune ressource extérieure (police, script, image).`,
       `This website sets no cookies${audience ? '' : ', uses no audience measurement tool'} and loads no external resources (fonts, scripts, images).`,
     )}</p>
-    <p>${t(
-      `Comme tout hébergeur, ${esc(m.hebergeur.nom)} enregistre l'adresse IP des visiteurs pour la sécurité de son service : voir sa ${l(m.hebergeur.confidentialite, 'déclaration de confidentialité')}.`,
-      `Like any host, ${esc(m.hebergeur.nom)} records visitors’ IP addresses for the security of its service: see its ${l(m.hebergeur.confidentialite, 'privacy statement')}.`,
-    )}</p>
+    <p id="journaux">${t(
+      `Pour la sécurité du serveur, chaque visite est inscrite dans un journal technique (date, page demandée, navigateur), avec une adresse IP tronquée qui ne permet pas d'identifier le visiteur. Ces journaux sont effacés au bout de ${m.journaux?.jours || 14} jours.`,
+      `For the security of the server, each visit is written to a technical log (date, page requested, browser), with a truncated IP address that cannot identify the visitor. These logs are deleted after ${m.journaux?.jours || 14} days.`,
+    )}${m.intermediaire ? ` ${t(
+      `${esc(m.intermediaire.nom)} traite aussi l'adresse IP complète des visiteurs, pour acheminer les pages et protéger le site.`,
+      `${esc(m.intermediaire.nom)} also processes visitors’ full IP addresses, to deliver the pages and protect the website.`,
+    )}` : ''}</p>
     ${audience ? `<h2 id="audience">${t("Mesure d'audience", 'Audience measurement')}</h2>
     <p>${t(
       `Pour connaître la fréquentation du site, chaque page consultée est comptée avec GoatCounter, un outil de statistiques open source qui ne dépose aucun cookie et ne conserve ni l'adresse IP ni d'identifiant des visiteurs. Seuls des totaux sont enregistrés : page consultée, date, site d'origine, navigateur, système, taille d'écran et pays. Voir sa ${l('https://www.goatcounter.com/help/privacy', 'politique de confidentialité')}.`,
@@ -1134,6 +1150,54 @@ function dataJson({ config, accueil, realisations }) {
   };
 }
 
+// --- Référencement : JSON-LD, robots.txt, sitemap.xml -------------------------
+
+// Données structurées schema.org de l'accueil (personne, formation, employeur).
+// <script type="application/ld+json"> n'est pas exécuté : la CSP l'accepte.
+function personJsonLd({ config, accueil }) {
+  const site = (config.urlPublique || '').replace(/\/$/, '');
+  if (!site) return '';
+  const c = config.contact;
+  const data = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: config.identite.nom,
+    url: `${site}${url('/')}`,
+    image: `${site}/${config.identite.photo}`,
+    jobTitle: accueil.intro.sousTitre,
+    email: `mailto:${c.email}`,
+    address: { '@type': 'PostalAddress', addressLocality: c.localisation },
+    sameAs: [c.github, c.linkedin].filter(Boolean),
+  };
+  // « </ » échappé : le texte ne peut pas fermer la balise <script>
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/<\//g, '<\\/')}</script>\n`;
+}
+
+// Le CV contient le numéro de téléphone de Rémi : téléchargeable depuis le
+// site, mais pas indexé. La page « Message envoyé » n'a rien à faire dans un index.
+function robotsTxt(config) {
+  const site = config.urlPublique.replace(/\/$/, '');
+  return [
+    'User-agent: *',
+    `Disallow: /${config.documents.cv}`,
+    'Disallow: /message-envoye/',
+    'Disallow: /en/message-envoye/',
+    '',
+    `Sitemap: ${site}/sitemap.xml`,
+    '',
+  ].join('\n');
+}
+
+// Chaque page en français, avec sa version anglaise (hreflang), et l'inverse.
+function sitemapXml(config, paths) {
+  const site = config.urlPublique.replace(/\/$/, '');
+  const alt = (p) => `    <xhtml:link rel="alternate" hreflang="fr" href="${esc(site + p)}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${esc(`${site}/en${p}`)}"/>`;
+  const entries = paths
+    .filter((p) => p !== '/message-envoye/')
+    .flatMap((p) => [site + p, `${site}/en${p}`].map((loc) => `  <url>\n    <loc>${esc(loc)}</loc>\n${alt(p)}\n  </url>`));
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join('\n')}\n</urlset>\n`;
+}
+
 // --- Construction -------------------------------------------------------------
 
 async function importFresh(file) {
@@ -1170,12 +1234,22 @@ export async function build({ drafts = !!process.env.DRAFTS } = {}) {
 
   await fs.rm(DIST, { recursive: true, force: true });
   await copyDir(path.join(ROOT, 'public'), DIST);
+  // Assets avec une empreinte de leur contenu dans le nom (styles.<hash8>.css) :
+  // ils peuvent être mis en cache un an (immutable), un changement change le nom.
   await fs.mkdir(path.join(DIST, 'assets'), { recursive: true });
-  await fs.copyFile(path.join(ROOT, 'src/styles.css'), path.join(DIST, 'assets/styles.css'));
-  await fs.copyFile(path.join(ROOT, 'src/main.js'), path.join(DIST, 'assets/main.js'));
+  assets = {};
+  for (const name of ['styles.css', 'main.js', 'theme-init.js']) {
+    const data = await fs.readFile(path.join(ROOT, 'src', name));
+    const hash = crypto.createHash('sha256').update(data).digest('hex').slice(0, 8);
+    const ext = path.extname(name);
+    assets[name] = `${path.basename(name, ext)}.${hash}${ext}`;
+    await fs.writeFile(path.join(DIST, 'assets', assets[name]), data);
+  }
 
   const stats = [];
+  let pages_ = [];
   for (const l of LANGS) {
+    pages_ = [];
     lang = l;
     const config = localize(rawConfig);
     const accueil = localize(rawAccueil);
@@ -1185,11 +1259,14 @@ export async function build({ drafts = !!process.env.DRAFTS } = {}) {
     const pages = await loadPages(drafts);
     const nbFlux = new Set((config.veille?.sujets || []).flatMap((s) => s.flux.map((f) => f.url))).size;
     const nom = config.identite.nom;
-    const page = (p, { kind = 'page', active = '', title, description, body }) =>
-      writePage(p, layout({ config, kind, active, title, description, body, path: p }));
+    const page = (p, { kind = 'page', active = '', title, description, body, head = '' }) => {
+      pages_.push(p);
+      return writePage(p, layout({ config, kind, active, title, description, body, path: p, head }));
+    };
 
     await page('/', {
       kind: 'home',
+      head: personJsonLd({ config, accueil }),
       title: `${nom} · ${accueil.intro.sousTitre}`,
       description: config.referencement.description,
       body: pageAccueil({ config, accueil, realisations }),
@@ -1248,6 +1325,10 @@ export async function build({ drafts = !!process.env.DRAFTS } = {}) {
       await writePage('/404.html', layout({ config, kind: 'page', title: `${t('Page introuvable', 'Page not found')} · ${nom}`, description: t('Page introuvable.', 'Page not found.'), body: page404(), path: '/' }));
       await write('remi.json', `${JSON.stringify(dataJson({ config, accueil, realisations }), null, 2)}\n`);
       if (config.urlPublique) await write('CNAME', `${new URL(config.urlPublique).hostname}\n`);
+    }
+    if (lang === 'fr' && config.urlPublique) {
+      await write('robots.txt', robotsTxt(config));
+      await write('sitemap.xml', sitemapXml(config, pages_));
     }
     stats.push(`${lang} : ${realisations.length} réalisations (${realisations.filter((r) => r.lang === lang).length} traduites)`);
   }

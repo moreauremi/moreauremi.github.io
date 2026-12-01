@@ -32,7 +32,15 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-const RELOAD = `<script>new EventSource('/__reload').onmessage = () => location.reload()</script>`;
+// Rechargement automatique : script externe (pas en ligne), pour que la CSP
+// ci-dessous reste celle du serveur et révèle tout script ou style en ligne.
+const RELOAD = '<script src="/__reload.js"></script>';
+const RELOAD_JS = "new EventSource('/__reload').onmessage = () => location.reload();\n";
+
+// Même CSP que l'en-tête envoyé par nginx en production
+// (docs/homelab/examples/nginx/security-headers.conf, puis deploy/) : une
+// violation apparaît dès le développement, dans la console du navigateur.
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://remim.goatcounter.com; font-src 'self'; connect-src 'self' https://api.web3forms.com https://remim.goatcounter.com; form-action 'self' https://api.web3forms.com; frame-ancestors 'none'; base-uri 'self'; object-src 'none'";
 const clients = new Set();
 
 const server = http.createServer((req, res) => {
@@ -42,6 +50,10 @@ const server = http.createServer((req, res) => {
     res.write(': ok\n\n');
     clients.add(res);
     req.on('close', () => clients.delete(res));
+    return;
+  }
+  if (url.pathname === '/__reload.js') {
+    res.writeHead(200, { 'Content-Type': TYPES['.js'], 'Cache-Control': 'no-store' }).end(RELOAD_JS);
     return;
   }
   let file = path.join(DIST, decodeURIComponent(url.pathname));
@@ -58,7 +70,7 @@ const server = http.createServer((req, res) => {
   const ext = path.extname(file);
   let body = fs.readFileSync(file);
   if (ext === '.html') body = body.toString().replace('</body>', `${RELOAD}</body>`);
-  res.writeHead(status, { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+  res.writeHead(status, { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': 'no-store', 'Content-Security-Policy': CSP });
   res.end(body);
 });
 
