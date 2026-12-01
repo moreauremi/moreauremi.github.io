@@ -151,4 +151,6 @@ Reste :
 - Vérification en 4G par Rémi ; formulaire en envoi réel (🔒) ; HSTS ; redirection `www` → `remim.me` ; règle de cache HTML.
 - Scan des ports de la box : aucun port n'a été ouvert ni modifié (le tunnel est sortant) ; non mesuré depuis l'extérieur.
 - Formulaire (accord de Rémi pour un envoi réel) : deux essais automatisés depuis remim.me (homelab vérifié), **aucun message parti**. `api.web3forms.com` est derrière la protection anti-robots de Cloudflare : tout client automatisé reçoit un défi (`403`, `cf-mitigated: challenge`, page « Just a moment… »), sans en-tête CORS, d'où l'erreur `No 'Access-Control-Allow-Origin'` côté navigateur. Vérifié sans rien envoyer (requête préalable `OPTIONS`, puis `POST` sans clé, avec un agent de navigateur normal ou headless : défi dans les deux cas). Pas de contournement : le test réel se fait depuis le téléphone de Rémi, en 4G (en même temps que la vérification de la bascule).
+- Vérifié par Rémi depuis son téléphone, en données mobiles (5G, Wi-Fi coupé) : remim.me affiche le nouveau site ; formulaire envoyé (« Merci, votre message a bien été envoyé… ») et e-mail reçu dans Gmail.
+Reste pour clore la phase 4 : HSTS (6 mois), redirection `www` → `remim.me`, règle de cache HTML. GitHub Pages et le fichier `CNAME` : phase 8.
 
