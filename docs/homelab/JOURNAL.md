@@ -179,4 +179,6 @@ Vérifié :
 - **Sur le Mac, toujours `git pull --rebase homelab main` avant de modifier** : la veille commite maintenant sur le serveur chaque lundi.
 Accords de Rémi obtenus :
 - Dépôt du jeton de l'IA (fait par Rémi).
+- GitHub (accord de Rémi) : `gh workflow disable` sur « Veille automatique » (`veille.yml`, id 377171098) → `disabled_manually`. Retour arrière : `gh workflow enable 377171098 --repo moreauremi/moreauremi.github.io`. Les autres workflows et GitHub Pages restent actifs jusqu'à la phase 8 ; le secours Apps Script qui relançait ce workflow échouera sans effet (suppression en phase 7).
+Phase 5 close (le critère « une collecte du lundi passée toute seule » sera vérifié le lundi 7 décembre).
 

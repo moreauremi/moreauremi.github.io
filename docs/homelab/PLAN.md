@@ -168,7 +168,7 @@ Les noms et chemins sont fixés dans `DECISIONS.md`. Les vérifications de chaqu
 - [x] Phase 2 : le conteneur (1er décembre 2026, CT 102 sur « pve »)
 - [x] Phase 3 : publier par git push (1er décembre 2026)
 - [x] Phase 4 : mise en ligne publique (1er décembre 2026 ; GitHub Pages coupé en phase 8)
-- [ ] Phase 5 : la veille dans le conteneur
+- [x] Phase 5 : la veille dans le conteneur (1er décembre 2026 ; à confirmer par la collecte du lundi 7 décembre)
 - [ ] Phase 6 : API pilote et tableau de bord
 - [ ] Phase 7 : Hermès et e-mails
 - [ ] Phase 8 : exploitation et sortie de GitHub
