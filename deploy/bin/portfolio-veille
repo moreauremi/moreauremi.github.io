@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# =============================================================================
+# /usr/local/bin/portfolio-veille — lancé par veille.service
+# -----------------------------------------------------------------------------
+# Remplace .github/workflows/veille.yml :
+#   1. collecte et résumés (scripts/veille.mjs) ;
+#   2. commit des actualités, push vers repo.git → le hook publie le site ;
+#   3. annonce par e-mail (veille-mail.mjs --annonce : boîte aux lettres locale,
+#      envoyée par le relais dans les 10 minutes) ;
+#   4. rappel des synthèses en retard (e-mail + Hermès).
+# Un sujet en échec n'empêche pas les autres : le script finit alors en erreur,
+# et la notification d'échec part (scripts/lib/notify.mjs).
+# Jeton de l'IA : fichier transmis par systemd (LoadCredential=ia-cle).
+# =============================================================================
+set -uo pipefail
+cd /srv/portfolio/work
+
+export VEILLE_IA_CLE
+VEILLE_IA_CLE=$(cat "$CREDENTIALS_DIRECTORY/ia-cle")
+export VEILLE_NOUVELLES=/var/lib/portfolio/veille-nouvelles.json
+# Liste de la semaine précédente effacée : si la collecte échoue avant de
+# l'écrire, l'annonce ne renverra pas d'anciennes actualités.
+rm -f "$VEILLE_NOUVELLES"
+
+# Verrou partagé avec le pilote (scripts/lib/git-lock.mjs) : un dossier créé
+# de façon atomique ; abandonné depuis plus de 10 minutes = repris.
+VERROU=/var/lib/portfolio/locks/git.d
+prendre_verrou() {
+  for _ in $(seq 1 120); do
+    mkdir "$VERROU" 2>/dev/null && return 0
+    [ -n "$(find "$VERROU" -maxdepth 0 -mmin +10 2>/dev/null)" ] && rmdir "$VERROU" 2>/dev/null
+    sleep 1
+  done
+  echo "Verrou git occupé depuis 2 minutes." >&2
+  return 1
+}
+rendre_verrou() { rmdir "$VERROU" 2>/dev/null || true; }
+trap rendre_verrou EXIT
+
+statut=0
+prendre_verrou || exit 1
+git pull -q --rebase origin main
+
+node scripts/veille.mjs || statut=$?
+
+git add content/veille
+if ! git diff --cached --quiet; then
+  git -c user.name="Veille automatique" -c user.email=veille@remim.me \
+    commit -q -m "veille: actualités du $(date +%d/%m/%Y)"
+  git push -q origin main || statut=1 # le hook publie, sa sortie arrive ici
+fi
+rendre_verrou
+
+node scripts/veille-mail.mjs --annonce || statut=1
+node scripts/rappel-syntheses.mjs || statut=1
+
+if [ "$statut" -ne 0 ]; then
+  node scripts/lib/notify.mjs --echec "La veille du $(date +%d/%m) a échoué (journalctl -u veille)." || true
+fi
+exit "$statut"
