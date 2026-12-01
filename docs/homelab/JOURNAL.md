@@ -158,3 +158,25 @@ Reste pour clore la phase 4 : HSTS (6 mois), redirection `www` → `remim.me`, r
 - Non fait : règle de cache HTML (`s-maxage` 600), facultative (Lighthouse 100 sans elle).
 Phase 4 close. GitHub Pages et le fichier `CNAME` : phase 8.
 
+## 2026-12-01 — Phase 5 : la veille dans le conteneur
+Fait :
+- `deploy/bin/portfolio-veille` → `/usr/local/bin/`, `deploy/systemd/veille.service` et `veille.timer` → `/etc/systemd/system/`.
+- Rémi : jeton Copilot à grain fin dédié au conteneur (`portfolio-veille-homelab`, permission « Copilot Requests » seulement), déposé dans `/etc/portfolio/credentials/ia-cle` (root 0600).
+- Collecte à la main (`systemctl start veille.service`), puis `systemctl enable --now veille.timer`.
+- Mac : branche `homelab` remise au-dessus du commit de veille du CT (`git rebase homelab/main`), puis publiée.
+Vérifié :
+- Collecte en 1 min 47 (14:00:46 → 14:02:33), résultat `success`, 16,8 s de CPU, 368 Mo au plus haut (le CT en a 1 Go).
+- `git -C /srv/portfolio/work log -1` → `Veille automatique <veille@remim.me> | veille: actualités du 01/12/2026` (10 actualités : cybersécurité et IA ; aucune nouvelle en facturation électronique).
+- Publication par le hook : `En ligne : 20261201-140222-93a9312` ; `https://remim.me/veille/` affiche les actualités du 1er décembre.
+- Annonce : échange 1 (`2026-12-01`, étape `a-envoyer`) dans `/var/lib/portfolio/pilot.db`, en attente du relais (phase 7).
+- Rappel : Facturation électronique en retard (22 jours) ; notification affichée seulement (aucun canal avant la phase 7).
+- Jeton : 0 occurrence dans `/var/log`, `/srv/portfolio/work`, `/var/lib/portfolio` et le journal systemd.
+- `systemctl list-timers veille.timer` → lundi 7 décembre 2026, 07:00 (heure de Paris).
+Écarts / à reprendre :
+- `veille.service` : `LoadCredential=smtp` commenté jusqu'à la phase 7 (systemd refuse de démarrer si le fichier manque). À réactiver avec le dépôt du mot de passe d'application.
+- `portfolio-veille` : efface `veille-nouvelles.json` avant la collecte (sinon une collecte échouée tôt laissait l'annonce renvoyer les actualités de la semaine précédente).
+- L'échange 1 sera envoyé par le relais dès la phase 7 : s'il part après lundi, il portera sur les actualités du 1er décembre.
+- **Sur le Mac, toujours `git pull --rebase homelab main` avant de modifier** : la veille commite maintenant sur le serveur chaque lundi.
+Accords de Rémi obtenus :
+- Dépôt du jeton de l'IA (fait par Rémi).
+
