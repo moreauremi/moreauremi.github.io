@@ -54,6 +54,12 @@ rendre_verrou
 node scripts/veille-mail.mjs --annonce || statut=1
 node scripts/rappel-syntheses.mjs || statut=1
 
+# Résultat de la collecte, lu par le pilote (/api/etat) : systemd oublie les
+# horaires d'un service oneshot une fois inactif.
+resultat=success; [ "$statut" -ne 0 ] && resultat=failed
+printf '{"derniere":"%s","resultat":"%s"}\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$resultat" \
+  > /var/lib/portfolio/veille-derniere.json
+
 if [ "$statut" -ne 0 ]; then
   node scripts/lib/notify.mjs --echec "La veille du $(date +%d/%m) a échoué (journalctl -u veille)." || true
 fi

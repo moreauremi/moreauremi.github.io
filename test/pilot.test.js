@@ -17,6 +17,7 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'pilote-'));
 const CURRENT = path.join(TMP, 'current');
 fs.mkdirSync(CURRENT);
 fs.writeFileSync(path.join(CURRENT, 'health.txt'), 'abc1234def\n');
+fs.writeFileSync(path.join(TMP, 'veille-derniere.json'), '{"derniere":"2026-11-30 07:09:31","resultat":"success"}\n');
 
 const db = openPilotDb(path.join(TMP, 'pilot.db'));
 const TOKENS = { dashu: 'd'.repeat(43), hermes: 'h'.repeat(43), lecteur: 'l'.repeat(43), ancien: 'a'.repeat(43) };
@@ -34,6 +35,7 @@ let goatToken = null;
 const deps = {
   work: ROOT,
   current: CURRENT,
+  veilleState: path.join(TMP, 'veille-derniere.json'),
   mailbox: memoryMailbox(),
   auteurs: { pilote: { name: 'Tableau de bord', email: 'pilote@remim.me' }, hermes: { name: 'Hermès', email: 'hermes@remim.me' } },
   writeDraft: async (req) => (calls.ai.push(req), { titre: 'Titre proposé', texte: `Synthèse mise en forme : ${req.avis}` }),
@@ -49,7 +51,7 @@ const deps = {
   run: async (cmd, args) => {
     if (cmd === 'systemctl') {
       calls.systemctl.push(args);
-      return { stdout: 'ExecMainExitTimestamp=Mon 2026-11-30 07:09:31 CET\nResult=success\nNextElapseUSecRealtime=Mon 2026-12-07 07:00:00 CET\n' };
+      return { stdout: 'Mon 2026-12-07 07:00:00 CET\n' };
     }
     calls.deploy.push(args);
     if (deployFails) throw Object.assign(new Error('code 1'), { stdout: 'Publication de f00dcaf…\nÉchec de la publication de f00dcaf : le site reste sur 20261201-x.\n' });
@@ -101,7 +103,7 @@ test('état : version en ligne, collecte, sujets à traiter, échanges e-mail', 
   const { status, data } = await call('GET', '/api/etat', { token: 'dashu' });
   assert.equal(status, 200);
   assert.equal(data.site.sha, 'abc1234def');
-  assert.deepEqual(data.collecte, { derniere: 'Mon 2026-11-30 07:09:31 CET', resultat: 'success', prochaine: 'Mon 2026-12-07 07:00:00 CET' });
+  assert.deepEqual(data.collecte, { derniere: '2026-11-30 07:09:31', resultat: 'success', prochaine: 'Mon 2026-12-07 07:00:00 CET' });
   assert.deepEqual(data.sujets.map((s) => s.id), site.veille.sujets.map((s) => s.id));
   for (const s of data.sujets) assert.ok(Number.isInteger(s.aTraiter));
   assert.equal(data.echangesEmail, 0);

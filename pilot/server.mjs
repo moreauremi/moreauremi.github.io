@@ -81,6 +81,7 @@ export const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex')
 // --- Pilote ------------------------------------------------------------------------
 // deps :
 //   work, current            dossiers de la copie de travail et de la version en ligne
+//   veilleState              fichier JSON de la dernière collecte (portfolio-veille)
 //   mailbox                  boîte aux lettres (openMailbox / memoryMailbox)
 //   writeDraft, rephrase     IA (veille-mail.mjs, reformuler.mjs)
 //   commitContent, auteurs   écriture sous verrou (git-lock.mjs) et ses auteurs
@@ -126,14 +127,19 @@ export function createPilot({ db, deps }) {
   };
   const authorOf = (caller) => deps.auteurs[caller.nom === 'hermes' ? AUTEURS_PILOTE.hermes : AUTEURS_PILOTE.autre];
 
-  async function systemdState() {
+  // Dernière collecte : écrite par portfolio-veille (systemd oublie les horaires
+  // d'un service oneshot une fois inactif) ; prochaine : minuterie systemd.
+  async function collecteState() {
+    let last = { derniere: null, resultat: null };
     try {
-      const { stdout } = await deps.run('systemctl', ['show', 'veille.service', 'veille.timer', '-p', 'ExecMainExitTimestamp', '-p', 'Result', '-p', 'NextElapseUSecRealtime']);
-      const props = Object.fromEntries(stdout.trim().split('\n').filter((l) => l.includes('=')).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
-      return { derniere: props.ExecMainExitTimestamp || null, resultat: props.Result || null, prochaine: props.NextElapseUSecRealtime || null };
-    } catch {
-      return { derniere: null, resultat: null, prochaine: null }; // pas de systemd (Mac, tests)
-    }
+      last = { ...last, ...JSON.parse(fs.readFileSync(deps.veilleState, 'utf8')) };
+    } catch { /* aucune collecte encore faite par le conteneur */ }
+    let prochaine = null;
+    try {
+      const { stdout } = await deps.run('systemctl', ['show', 'veille.timer', '-p', 'NextElapseUSecRealtime', '--value']);
+      prochaine = stdout.trim() || null;
+    } catch { /* pas de systemd (Mac, tests) */ }
+    return { derniere: last.derniere, resultat: last.resultat, prochaine };
   }
 
   async function deploy(args, caller, action) {
@@ -205,7 +211,7 @@ export function createPilot({ db, deps }) {
       } catch { /* aucune version en ligne (tests, première installation) */ }
       return {
         site: { sha, version },
-        collecte: await systemdState(),
+        collecte: await collecteState(),
         sujets: site.veille.sujets.map((s) => {
           const derniere = lastSynthesisDate(readSyntheses(s.id));
           const data = readNews(s.id);
@@ -398,6 +404,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     deps: {
       work: process.env.PORTFOLIO_WORK ?? '/srv/portfolio/work',
       current: process.env.PORTFOLIO_CURRENT ?? '/srv/portfolio/current',
+      veilleState: '/var/lib/portfolio/veille-derniere.json',
       mailbox: openMailbox(dbFile),
       writeDraft,
       rephrase,
