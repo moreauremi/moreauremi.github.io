@@ -164,7 +164,7 @@ Les noms et chemins sont fixés dans `DECISIONS.md`. Les vérifications de chaqu
 
 ## Suivi
 
-- [ ] Phase 1 : un seul code
+- [x] Phase 1 : un seul code (1er décembre 2026, branche `homelab`, non poussée)
 - [ ] Phase 2 : le conteneur
 - [ ] Phase 3 : publier par git push
 - [ ] Phase 4 : mise en ligne publique

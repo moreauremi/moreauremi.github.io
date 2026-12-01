@@ -58,6 +58,7 @@ build.mjs              générateur : content/ → dist/ (FR à la racine, EN so
 dev.mjs                serveur de développement (http://localhost:4321, rechargement auto)
 src/styles.css         mise en forme (thème sombre par défaut, clair sur html[data-theme='light'])
 src/main.js            trame de points, carrousels, filtres, onglets, formulaire, GoatCounter, thème
+src/theme-init.js      thème posé avant l'affichage (externe : CSP sans script en ligne)
 content/               TOUT le contenu (partagé avec RémiOS, même format)
   site.config.js       identité, contact, compétences, certifications, veille (sujets, flux, IA)
   accueil.js           textes propres au site (accueil, parcours, réalisations mises en avant)
@@ -65,7 +66,10 @@ content/               TOUT le contenu (partagé avec RémiOS, même format)
   realisations/*.md    fiches complètes (titres, dates, résumés, compétences) + .en.md
   pages/*.md           présentation, alternance, veille (+ .en.md)
   veille/<sujet>/      sujet.md, syntheses.md, actualites.json
-scripts/               veille.mjs, veille-mail.mjs, rappel-syntheses.mjs, ia.mjs (+ lib/)
+scripts/               veille.mjs, veille-mail.mjs, rappel-syntheses.mjs, reformuler.mjs, ia.mjs
+  lib/                 mailbox, git-lock, mail (SMTP/IMAP), notify, credentials, dates, html, tags
+  check-*.mjs          contrôles de dist/ (liens et ancres ; CSP, [À COMPLÉTER], empreintes)
+test/                  tests des scripts (node --test)
 pilot/                 API pilote (Node, node:sqlite), créée en phase 6
 deploy/                configurations du serveur (nginx, systemd, scripts) versionnées
 docs/homelab/          ce kit : plan, contexte, décisions, tests, exploitation, exemples
@@ -74,10 +78,10 @@ docs/homelab/          ce kit : plan, contexte, décisions, tests, exploitation,
 ## Commandes utiles
 
 ```bash
-npm install            # dépendances (marked, gray-matter ; + outils de contrôle en phase 1)
+npm install            # dépendances (build : marked, gray-matter ; e-mails : nodemailer, imapflow, mailparser)
 npm run dev            # site local, http://localhost:4321
 npm run build          # dist/
-npm run check          # build + contrôles (liens, HTML, [À COMPLÉTER], tests) — à créer en phase 1
+npm run check          # build + contrôles (liens, HTML, CSP, [À COMPLÉTER], tests) : lancé avant chaque publication
 DRAFTS=1 npm run dev   # brouillons et repères visibles
 ```
 
