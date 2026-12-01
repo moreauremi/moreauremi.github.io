@@ -39,6 +39,7 @@
 | Stockages | racine sur `local-lvm` (8 Go), sauvegardes sur `ssd2` (5 Go, `mp0`) |
 | Tailscale | nœud `portfolio` = `100.90.185.89` / `fd7a:115c:a1e0::c748:b95a`, tailnet `tailb0920f.ts.net` (MagicDNS actif) |
 | SSH du CT | écoute **seulement** sur les adresses Tailscale ; utilisateur `portfolio` seul, par clé ; administration par `pct enter 102` |
+| Cloudflare (remim.me) | DNS chez Cloudflare (NS `joyce`/`ryan`), domaine toujours chez Namecheap ; tunnel `portfolio` géré depuis le tableau de bord (routes `remim.me`, `www`, `preview` → `http://127.0.0.1:8080`) ; SSL **Full**, *Always Use HTTPS*, HSTS 6 mois sans sous-domaines ni preload ; redirection 301 `www` → apex ; MX et TXT de Namecheap gardés |
 
 ### Publication
 - **Chaque modification de `main` passe par un push vers `repo.git`** (depuis le Mac, le pilote ou la veille). Le hook `post-receive` lance `portfolio-deploy`. Il n'existe qu'un seul chemin de publication.
