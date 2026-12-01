@@ -94,3 +94,24 @@ Accords de Rémi obtenus :
 - sshd du CT limité à Tailscale.
 - Validation de l'appareil `portfolio` dans la console Tailscale (faite par Rémi).
 
+## 2026-12-01 — Phase 3 : publier par git push
+Fait :
+- `deploy/bin/portfolio-deploy` → `/usr/local/bin/` (root, 0755) ; `deploy/git/post-receive` → `repo.git/hooks/` (portfolio, 0755).
+- Mac : remote `homelab` = `portfolio@portfolio:/srv/portfolio/repo.git` ; `git push homelab homelab:main`.
+- `/srv/portfolio/work` cloné depuis `repo.git` (identité par défaut « Veille automatique », config globale de `portfolio`) ; tenu à jour par le hook.
+- `build.mjs` : un `content/fiches.js` présent mais invalide arrête maintenant le build (avant, l'erreur était avalée et les pages courtes disparaissaient sans un mot).
+Vérifié :
+- Premier push → `[publication] En ligne : 20261201-120457-ac303d5.` en 7 s (npm ci + check + bascule + vérification).
+- `curl -s -H 'Host: remim.me' http://127.0.0.1:8080/health.txt` → le sha poussé ; `work` au même commit.
+- Commit cassé poussé (`7addd79`, fiches.js invalide) → `Échec de la publication de 7addd79 : le site reste sur 20261201-120529-aaf915f.` ; `health.txt` inchangé, site en 200 ; annulé par un `git revert` (`fb34463`), republié.
+- `portfolio-deploy --rollback` → `current` = version précédente, `health.txt` = ancien sha (`aaf915f`) ; republication ensuite.
+- Deux publications lancées à 0,3 s d'écart → la seconde commence 30 ms après la fin de la première (verrou), les deux en ligne dans l'ordre.
+- Après 7 publications et plus : 5 versions dans `releases/`, celle en service gardée, la version de test de la phase 2 supprimée.
+Écarts / à reprendre :
+- `portfolio-deploy`, par rapport à l'exemple : message « Échec de la publication de <sha> : le site reste sur <version> » (trap ERR avant la bascule) ; redémarrage du pilote seulement si `portfolio-pilot.service` existe et si l'ancienne version est un commit connu (sinon `set -e` faisait échouer une publication réussie).
+- RUNBOOK : `sudo` n'existe pas dans le CT → `runuser -u portfolio -- /usr/local/bin/…` (le `PATH` de `pct exec` n'a pas `/usr/local/bin`).
+- Deux commits de test dans l'historique (`test: build cassé volontairement…` et son annulation), comme le prévoit le plan (« annuler le commit »).
+- Piège rencontré sur le Mac : le serveur `npm run dev` resté lancé reconstruit `dist/` à chaque modification de `content/`, en pleine exécution de `npm run check` → échecs aléatoires. Arrêter `npm run dev` avant `npm run check`.
+- Le test « deux pushs presque simultanés » est fait par deux `portfolio-deploy` simultanés dans le CT : deux pushs vers `main` depuis le même Mac ne peuvent pas être concurrents (le second serait refusé, non fast-forward). Le verrou est le même.
+- La branche `main` du CT a maintenant de l'avance sur GitHub : c'est voulu (le CT est la référence jusqu'à la phase 8). Rien n'a été poussé sur GitHub.
+

@@ -6,11 +6,13 @@
 
 | Situation | Commande |
 |---|---|
-| Après une modification sur le Mac | `git push homelab main` (sortie de la publication dans le terminal) |
-| Republier sans changement | CT : `sudo -u portfolio portfolio-deploy` · Hermès : `ssh portfolio@portfolio publier` |
-| Revenir à la version précédente | CT : `sudo -u portfolio portfolio-deploy --rollback` · Hermès : `retour-arriere` |
+| Après une modification sur le Mac | `git push homelab homelab:main` jusqu'à la bascule (phase 4), puis `git push homelab main` ; la sortie de la publication s'affiche dans le terminal (`[publication] En ligne : …`), en une dizaine de secondes |
+| Republier sans changement | CT : `runuser -u portfolio -- /usr/local/bin/portfolio-deploy` · Hermès : `ssh portfolio@portfolio publier` |
+| Revenir à la version précédente | CT : `runuser -u portfolio -- /usr/local/bin/portfolio-deploy --rollback` · Hermès : `retour-arriere` |
 | Voir la version en ligne | `curl -s https://remim.me/health.txt` ; CT : `readlink /srv/portfolio/current` |
 | Suivre une publication | `journalctl -t portfolio-deploy -f` |
+
+Dans le CT, `sudo` n'est pas installé : on passe par `runuser -u portfolio -- …`, avec le chemin complet des commandes de `/usr/local/bin` (absent du `PATH` de `pct exec`).
 
 ⚠ Avant de modifier sur le Mac : `git pull homelab main`. La veille et le tableau de bord commitent sur le serveur. Si `git push` est refusé : `git pull --rebase homelab main`, puis `git push`.
 
@@ -18,11 +20,11 @@
 
 | Situation | Commande |
 |---|---|
-| Relancer la collecte | `sudo -u portfolio systemctl start veille.service` (ou bouton du tableau de bord) |
+| Relancer la collecte | `runuser -u portfolio -- systemctl start veille.service` (ou bouton du tableau de bord) |
 | Journal de la collecte | `journalctl -u veille -n 200` |
 | Prochaine collecte | `systemctl list-timers veille.timer` |
-| Vérifier les flux sans IA | `cd /srv/portfolio/work && sudo -u portfolio node scripts/veille.mjs --sans-ia` |
-| Recevoir un e-mail d'essai | `sudo -u portfolio node scripts/veille-mail.mjs --annonce --essai` |
+| Vérifier les flux sans IA | `cd /srv/portfolio/work && runuser -u portfolio -- node scripts/veille.mjs --sans-ia` |
+| Recevoir un e-mail d'essai | `runuser -u portfolio -- node scripts/veille-mail.mjs --annonce --essai` |
 | Échanges e-mail en cours | `sqlite3 /var/lib/portfolio/pilot.db 'select id, semaine, etape from echanges'` |
 | Ajouter un sujet | `content/site.config.js` (`veille.sujets`) + `content/veille/<id>/` (`sujet.md`, `sujet.en.md`, `syntheses.md`, `actualites.json` vide) ; mettre à jour l'`enum` des sujets dans `api/pilot.openapi.yaml` et `examples/hermes/tools.json` |
 
@@ -31,7 +33,7 @@
 | Situation | Commande |
 |---|---|
 | État du pilote | `systemctl status portfolio-pilot` ; `journalctl -u portfolio-pilot -n 100` |
-| Créer un jeton | `cd /srv/portfolio/work && sudo -u portfolio node pilot/tokens.mjs creer <nom> lecture,veille` (affiché une fois) |
+| Créer un jeton | `cd /srv/portfolio/work && runuser -u portfolio -- node pilot/tokens.mjs creer <nom> lecture,veille` (affiché une fois) |
 | Lister, révoquer | `… tokens.mjs liste` ; `… tokens.mjs revoquer <nom>` |
 | Adresse sur le tailnet | `tailscale serve status` |
 
@@ -61,7 +63,7 @@ systemctl restart portfolio-pilot
 2. `git clone --mirror /var/backups/portfolio/repo-<date>.bundle /srv/portfolio/repo.git`, puis remettre le hook `post-receive` et `chown -R portfolio:`.
 3. `sqlite3 /var/backups/portfolio/pilot-<date>.db ".backup '/var/lib/portfolio/pilot.db'"`.
 4. Reposer les secrets, la configuration nginx, cloudflared, les unités systemd (copies dans `deploy/`).
-5. `git clone /srv/portfolio/repo.git /srv/portfolio/work`, puis `sudo -u portfolio portfolio-deploy`.
+5. `git clone /srv/portfolio/repo.git /srv/portfolio/work`, puis `runuser -u portfolio -- /usr/local/bin/portfolio-deploy`.
 6. Vérifier : `health.txt`, `/api/etat`, une collecte `--sans-ia`.
 
 ## Incidents
