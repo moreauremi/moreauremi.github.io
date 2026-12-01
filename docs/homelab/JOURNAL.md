@@ -138,3 +138,16 @@ Attention :
 Accords de Rémi obtenus :
 - Changements Cloudflare et Namecheap (faits par Rémi) ; bascule de remim.me ; dépôt du jeton du tunnel par Rémi.
 
+## 2026-12-01 — Phase 4 : audits sur remim.me
+Fait :
+- Lighthouse 12.8 (Chrome du Mac, sans interface) et axe-core (via Puppeteer), sur le vrai site : résolution forcée vers Cloudflare (`--host-resolver-rules`), car le cache DNS de macOS donnait encore l'IP de GitHub Pages. Chaque mesure vérifie que la page charge `theme-init.<hash>.js` (donc le homelab). Scripts dans le bac à sable de la session, non versionnés.
+- Corrigé : lien de langue `EN`/`FR`, dont le nom accessible (« English version ») ne contenait pas le texte visible (axe, *serious*, `label-content-name-mismatch`, WCAG 2.5.3) → texte masqué « EN – English version » à la place de l'`aria-label` (commit `ceaca74`, publié).
+Vérifié :
+- Lighthouse (performance, accessibilité, bonnes pratiques, SEO) sur `/`, `/jury/`, `/veille/`, `/en/`, `/realisations/dashu/`, mobile et ordinateur : **100 partout**. Seule exception, un premier passage de l'accueil mobile à 83 (TBT 690 ms, première image d'en-tête via un cache Cloudflare froid) ; deux nouveaux passages : 100 (TBT 20 à 30 ms).
+- axe sur `/`, `/jury/`, `/veille/`, `/en/`, thèmes sombre et clair : 0 violation après correction.
+- Console, sans rien injecter : aucune erreur de CSP dans aucun des deux thèmes ; seul message, l'échec de la requête GoatCounter bloquée volontairement par le test.
+- GoatCounter (requêtes interceptées et bloquées : aucune visite fictive enregistrée ; `navigator.webdriver` masqué, car `main.js` ignore les navigateurs automatisés) : 1 comptage par page sur `remim.me`, 0 sur `preview.remim.me`.
+Reste :
+- Vérification en 4G par Rémi ; formulaire en envoi réel (🔒) ; HSTS ; redirection `www` → `remim.me` ; règle de cache HTML.
+- Scan des ports de la box : aucun port n'a été ouvert ni modifié (le tunnel est sortant) ; non mesuré depuis l'extérieur.
+
