@@ -35,7 +35,8 @@ Dans le CT, `sudo` n'est pas installé : on passe par `runuser -u portfolio -- �
 | État du pilote | `systemctl status portfolio-pilot` ; `journalctl -u portfolio-pilot -n 100` |
 | Créer un jeton | `cd /srv/portfolio/work && runuser -u portfolio -- node pilot/tokens.mjs creer <nom> lecture,veille` (affiché une fois) |
 | Lister, révoquer | `… tokens.mjs liste` ; `… tokens.mjs revoquer <nom>` |
-| Adresse sur le tailnet | `tailscale serve status` |
+| Adresse sur le tailnet | `https://portfolio.tailb0920f.ts.net` (`tailscale serve status`) ; mini-interface de secours à la racine |
+| Activer les visites (GoatCounter) | déposer `/etc/portfolio/credentials/goatcounter` (jeton API en lecture, comme les autres secrets), décommenter `LoadCredential=goatcounter` dans `portfolio-pilot.service`, puis `systemctl daemon-reload && systemctl restart portfolio-pilot` |
 
 ## Secrets
 

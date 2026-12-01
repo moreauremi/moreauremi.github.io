@@ -182,3 +182,27 @@ Accords de Rémi obtenus :
 - GitHub (accord de Rémi) : `gh workflow disable` sur « Veille automatique » (`veille.yml`, id 377171098) → `disabled_manually`. Retour arrière : `gh workflow enable 377171098 --repo moreauremi/moreauremi.github.io`. Les autres workflows et GitHub Pages restent actifs jusqu'à la phase 8 ; le secours Apps Script qui relançait ce workflow échouera sans effet (suppression en phase 7).
 Phase 5 close (le critère « une collecte du lundi passée toute seule » sera vérifié le lundi 7 décembre).
 
+## 2026-12-01 — Phase 6 : API pilote (le module de dashu reste à faire)
+Fait :
+- `pilot/server.mjs` : toutes les routes du contrat, plus `collecte.prochaine`, `DELETE /api/syntheses/{id}` (abandon), erreurs 502 (IA) et 503 (GoatCounter) ; contrat mis à jour (12 routes, YAML vérifié). `createPilot({ db, deps })` reçoit IA, commits, systemctl et GoatCounter en paramètre.
+- `pilot/tokens.mjs` (schéma de base partagé avec le serveur), `pilot/ui/` (mini-interface de secours : HTML + JavaScript sans dépendance, CSP stricte, confirmations, jeton en sessionStorage).
+- `scripts/veille-mail.mjs` exporte `writeDraft` ; `busy_timeout` de 5 s sur la base SQLite partagée (pilote, relais, veille).
+- `deploy/systemd/portfolio-pilot.service` installé et activé ; `tailscale serve --bg --https=443 http://127.0.0.1:3100` → `https://portfolio.tailb0920f.ts.net` (certificat Tailscale obtenu au premier appel ; Funnel non activé).
+- `portfolio-veille` écrit `/var/lib/portfolio/veille-derniere.json` (date, résultat) : systemd oublie les horaires d'un service oneshot une fois inactif, `/api/etat` renvoyait une dernière collecte vide.
+Vérifié :
+- `test/pilot.test.js` : 14 tests (401, 403, 404, 413, 429, 502, 503 ; brouillon sans commit ; auteurs « Tableau de bord » et « Hermès » ; publication refusée → 500 avec la sortie ; mini-interface et CSP) ; `npm run check` : 31 tests, aussi au push.
+- Mac, par le tailnet : `curl https://portfolio.tailb0920f.ts.net/api/etat` sans jeton → `401`. Internet : `https://remim.me/api/etat` → `404` ; `portfolio.tailb0920f.ts.net` inconnu des DNS publics.
+- Dans le CT, jetons d'essai écrits dans des fichiers root 0600, jamais affichés : jeton lecture+veille sur `POST /api/publier` → `403` ; `/api/etat` conforme à `health.txt` et à la minuterie ; `/api/visites` → `503` (pas encore de jeton GoatCounter) ; 70 requêtes → 60 × `200` puis 10 × `429`.
+- Brouillon par la vraie IA (facturation électronique, 2 actualités) : 9,8 s, titre et 2 sources, **aucun commit**, puis abandonné ; le journal ne garde que les actions.
+- Push modifiant `pilot/` → `Pilote redémarré (code modifié).` (règle polkit).
+- Jetons d'essai révoqués (→ `401`) et fichiers effacés (`shred`).
+Écarts / à reprendre :
+- Pas de publication réelle d'une synthèse par l'API (TESTS § 6) : elle mettrait un texte inventé sur le site public. Le chemin est couvert par les tests ; la première vraie synthèse écrite depuis le tableau de bord le validera (critère 2 du module).
+- Mini-interface sans htmx (moins de dépendances à vendre et à tenir à jour).
+- Dans le CT, le nom Tailscale du CT lui-même ne répond pas (boucle vers soi) : tests avec jeton faits sur `127.0.0.1:3100`, et le chemin par le tailnet vérifié depuis le Mac.
+- `aTraiter` compte les actualités **postérieures** à la date de la dernière synthèse : celles du même jour qu'une synthèse ne sont pas comptées (comme dans l'exemple).
+- `LoadCredential=goatcounter` et `smtp` commentés dans `portfolio-pilot.service` jusqu'au dépôt des fichiers.
+Reste :
+- Jeton GoatCounter (Rémi), puis décommenter la ligne et redémarrer le pilote.
+- Jeton `dashu` (créé au moment de configurer dashu) ; module « Portfolio » dans Hermes Dashboard (dépôt `dashu`, branche, PR, déploiement avec accord).
+
