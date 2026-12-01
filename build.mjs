@@ -391,6 +391,8 @@ function layout({ config, title, description, kind, body, path: p = '/', active 
   // mémorisé dans son navigateur, l'emporte (theme-init.js, chargé sans defer
   // dans <head> : le thème est posé avant l'affichage, sans script en ligne).
   const theme = kind === 'jury' ? 'light' : 'dark';
+  // Lien de langue : nom accessible = texte visible (« EN ») + précision masquée.
+  // Un aria-label sans « EN » enfreindrait le critère WCAG 2.5.3 (relevé par axe).
   return `<!doctype html>
 <html lang="${lang}" data-theme="${theme}" data-default-theme="${theme}">
 <head>
@@ -433,8 +435,8 @@ ${head}</head>
       <a class="nav-link nav-link--cv" href="/${esc(config.documents.cv)}" target="_blank" rel="noopener noreferrer">CV${ARROW}</a>
       <span class="site-tools">
         ${lang === 'fr'
-          ? `<a class="lang-switch" href="${enHref}" hreflang="en" lang="en" aria-label="English version">EN</a>`
-          : `<a class="lang-switch" href="${frHref}" hreflang="fr" lang="fr" aria-label="Version française">FR</a>`}
+          ? `<a class="lang-switch" href="${enHref}" hreflang="en" lang="en">EN<span class="visually-hidden"> – English version</span></a>`
+          : `<a class="lang-switch" href="${frHref}" hreflang="fr" lang="fr">FR<span class="visually-hidden"> – version française</span></a>`}
         <button type="button" class="theme-switch" data-theme-toggle
           data-label-light="${t('Passer au thème clair', 'Switch to light theme')}"
           data-label-dark="${t('Passer au thème sombre', 'Switch to dark theme')}"
