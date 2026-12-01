@@ -9,7 +9,7 @@
     "dev": "node dev.mjs",
     "drafts": "DRAFTS=1 node dev.mjs",
     "build": "node build.mjs",
-    "check": "node build.mjs && node scripts/check.mjs && node --test test/",
+    "check": "node build.mjs && node scripts/check-links.mjs && node scripts/check-dist.mjs && html-validate \"dist/**/*.html\" && node --test \"test/*.test.js\"",
     "veille": "node scripts/veille.mjs"
   },
   "engines": {

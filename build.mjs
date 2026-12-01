@@ -452,7 +452,6 @@ ${body}
 ${footer(config, { frHref, enHref })}
 <dialog class="lightbox" aria-label="${t('Image agrandie', 'Enlarged image')}">
   <button class="lightbox__close" type="button">${t('Fermer', 'Close')}</button>
-  <img alt="">
 </dialog>
 </body>
 </html>
@@ -533,7 +532,7 @@ function contactForm(config) {
     <input type="hidden" name="subject" value="${esc(t('Nouveau message depuis le portfolio', 'Nouveau message depuis le portfolio (version anglaise)'))}">
     <input type="hidden" name="from_name" value="Portfolio de ${esc(config.identite.nom)}">
     ${site ? `<input type="hidden" name="redirect" value="${esc(site + url('/message-envoye/'))}">` : ''}
-    <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <input type="checkbox" name="botcheck" class="hp" tabindex="-1" aria-hidden="true">
     <div class="form-row">
       <label class="field"><span>${t('Nom', 'Name')}</span>
         <input type="text" name="name" autocomplete="name" required maxlength="100">
@@ -1223,7 +1222,9 @@ async function write(rel, html) {
 // Page HTML dans la langue en cours : /en/<chemin> pour l'anglais
 async function writePage(p, html) {
   const rel = `${lang === 'en' ? 'en' : ''}${p}${p.endsWith('/') ? 'index.html' : ''}`;
-  await write(rel, lang === 'fr' ? typo(html) : html);
+  // Espaces en fin de ligne (laissés par les gabarits quand un bloc est vide) retirés
+  const out = (lang === 'fr' ? typo(html) : html).replace(/[ \t]+$/gm, '');
+  await write(rel, out);
 }
 
 export async function build({ drafts = !!process.env.DRAFTS } = {}) {

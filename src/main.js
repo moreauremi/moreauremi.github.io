@@ -361,7 +361,9 @@ function initCopy() {
 function initLightbox() {
   const dialog = document.querySelector('.lightbox');
   if (!dialog || typeof dialog.showModal !== 'function') return;
-  const big = dialog.querySelector('img');
+  // L'image est créée ici : une <img> sans src dans le HTML serait invalide
+  const big = dialog.querySelector('img') || dialog.appendChild(document.createElement('img'));
+  big.alt = '';
   const open = (src, alt) => {
     big.src = src;
     big.alt = alt || '';
