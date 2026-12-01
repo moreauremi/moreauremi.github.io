@@ -1,0 +1,83 @@
+{
+  "_commentaire": "Outils du portfolio pour Hermès (exemple). Format générique : nom, description, schéma JSON des paramètres, et l'appel HTTP correspondant à l'API pilote (jeton « hermes » : lecture + veille). À adapter à la façon dont Hermès déclare ses outils (à demander à Rémi) ; la même liste peut devenir un serveur MCP. Hermès n'a PAS la portée « publication » : republier le site ou revenir en arrière passe par le tableau de bord ou par l'accès SSH limité.",
+  "base_url": "https://portfolio.TAILNET.ts.net",
+  "tools": [
+    {
+      "name": "portfolio_etat",
+      "description": "État du portfolio : version en ligne, dernière collecte de veille, et pour chaque sujet la date de la dernière synthèse et le nombre d'actualités à traiter.",
+      "input_schema": { "type": "object", "properties": {}, "additionalProperties": false },
+      "http": { "method": "GET", "path": "/api/etat" }
+    },
+    {
+      "name": "portfolio_actualites",
+      "description": "Actualités d'un sujet de veille, numérotées (1 = la plus récente). Avec a_traiter=true : seulement celles arrivées depuis la dernière synthèse. Toujours montrer à Rémi les numéros, titres et sources.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "sujet": { "type": "string", "enum": ["cybersecurite", "intelligence-artificielle", "facturation-electronique"] },
+          "a_traiter": { "type": "boolean", "default": true }
+        },
+        "required": ["sujet"],
+        "additionalProperties": false
+      },
+      "http": { "method": "GET", "path": "/api/veille/{sujet}/actualites?a_traiter={a_traiter}" }
+    },
+    {
+      "name": "portfolio_brouillon_synthese",
+      "description": "Prépare un BROUILLON de synthèse à partir de l'avis de Rémi sur des actualités choisies (identifiants obtenus par portfolio_actualites). L'avis doit être le texte de Rémi, transmis tel quel : ne jamais l'écrire à sa place. Rien n'est publié : montrer le titre et le texte à Rémi et attendre son accord.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "sujet": { "type": "string", "enum": ["cybersecurite", "intelligence-artificielle", "facturation-electronique"] },
+          "ids": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 6 },
+          "avis": { "type": "string", "minLength": 30, "maxLength": 4000 }
+        },
+        "required": ["sujet", "ids", "avis"],
+        "additionalProperties": false
+      },
+      "http": { "method": "POST", "path": "/api/syntheses" }
+    },
+    {
+      "name": "portfolio_publier_synthese",
+      "description": "Publie un brouillon de synthèse sur le portfolio. À n'appeler QUE si Rémi a répondu explicitement « ok », « publie » ou équivalent au brouillon qui lui a été montré dans cette conversation. Titre et texte retouchés facultatifs (seulement si Rémi les a demandés).",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "titre": { "type": "string" },
+          "texte": { "type": "string" }
+        },
+        "required": ["id"],
+        "additionalProperties": false
+      },
+      "http": { "method": "POST", "path": "/api/syntheses/{id}/publier" }
+    },
+    {
+      "name": "portfolio_retirer_actualite",
+      "description": "Retire une actualité hors sujet de la veille (commit traçable, annulable). Uniquement à la demande de Rémi, en confirmant le titre de l'actualité.",
+      "input_schema": {
+        "type": "object",
+        "properties": { "sujet": { "type": "string" }, "id": { "type": "string" } },
+        "required": ["sujet", "id"],
+        "additionalProperties": false
+      },
+      "http": { "method": "DELETE", "path": "/api/veille/{sujet}/actualites/{id}" }
+    },
+    {
+      "name": "portfolio_relancer_collecte",
+      "description": "Relance la collecte de la veille (quelques minutes). Utile si la collecte du lundi a échoué.",
+      "input_schema": { "type": "object", "properties": {}, "additionalProperties": false },
+      "http": { "method": "POST", "path": "/api/veille/collecte" }
+    },
+    {
+      "name": "portfolio_visites",
+      "description": "Visites du site sur 7, 30 ou 90 jours : total, pages les plus vues, provenance.",
+      "input_schema": {
+        "type": "object",
+        "properties": { "jours": { "type": "integer", "enum": [7, 30, 90], "default": 30 } },
+        "additionalProperties": false
+      },
+      "http": { "method": "GET", "path": "/api/visites?jours={jours}" }
+    }
+  ]
+}

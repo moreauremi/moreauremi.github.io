@@ -1,0 +1,174 @@
+openapi: 3.1.0
+info:
+  title: API pilote du portfolio (remim.me)
+  version: 1.0.0
+  description: |
+    Pilote le portfolio auto-hébergé : état, veille, synthèses, publication.
+    Clients : module « Portfolio » de Hermes Dashboard (jeton « dashu »), Hermès (jeton « hermes »),
+    mini-interface de secours. Joignable UNIQUEMENT par Tailscale (tailscale serve) ; jamais public.
+    Toute écriture = un commit sur main, avec l'auteur du jeton, puis publication automatique.
+    Erreurs : { "erreur": "message en français" }, avec 400, 401, 403, 404, 413, 429 ou 500.
+servers:
+  - url: https://portfolio.TAILNET.ts.net
+security:
+  - jeton: []
+
+components:
+  securitySchemes:
+    jeton:
+      type: http
+      scheme: bearer
+      description: Jeton créé par pilot/tokens.mjs. Portées — lecture, veille, publication, admin (tout).
+  schemas:
+    Erreur:
+      type: object
+      properties: { erreur: { type: string } }
+    Actualite:
+      type: object
+      properties:
+        n: { type: integer, description: numéro d'affichage (1 = la plus récente) }
+        id: { type: string }
+        date: { type: string, format: date }
+        titre: { type: string }
+        source: { type: string }
+        url: { type: string, format: uri }
+        resume: { type: string, description: résumé écrit par l'IA, en français }
+        tags: { type: array, items: { type: string } }
+    Brouillon:
+      type: object
+      properties:
+        id: { type: integer }
+        sujet: { type: string }
+        titre: { type: string }
+        texte: { type: string, description: Markdown, sans le bloc Sources (ajouté à la publication) }
+        sources:
+          type: array
+          items: { type: object, properties: { titre: { type: string }, source: { type: string }, url: { type: string } } }
+
+paths:
+  /api/etat:
+    get:
+      summary: Vue d'ensemble
+      description: "Portée : lecture."
+      responses:
+        '200':
+          description: État du site et de la veille
+          content:
+            application/json:
+              example:
+                site: { sha: 4f2a9c1e0b…, version: 20261207-070412-4f2a9c1 }
+                collecte: { derniere: "Mon 2026-12-07 07:09:31 CET", resultat: success }
+                sujets:
+                  - { id: cybersecurite, nom: Cybersécurité, miseAJour: 2026-12-07, derniereSynthese: 2026-11-17, aTraiter: 14 }
+                  - { id: intelligence-artificielle, nom: Intelligence artificielle, miseAJour: 2026-12-07, derniereSynthese: null, aTraiter: 18 }
+                echangesEmail: 1
+
+  /api/veille/{sujet}/actualites:
+    get:
+      summary: Actualités d'un sujet (30 au plus, les plus récentes d'abord)
+      description: "Portée : lecture. a_traiter=true : seulement celles postérieures à la dernière synthèse."
+      parameters:
+        - { name: sujet, in: path, required: true, schema: { type: string, enum: [cybersecurite, intelligence-artificielle, facturation-electronique] } }
+        - { name: a_traiter, in: query, schema: { type: boolean } }
+      responses:
+        '200':
+          description: Liste numérotée
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Actualite' } } } }
+
+  /api/veille/{sujet}/actualites/{id}:
+    delete:
+      summary: Retirer une actualité hors sujet
+      description: "Portée : veille. Un commit « veille(<sujet>): actualité <id> retirée (hors sujet) »."
+      parameters:
+        - { name: sujet, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Retirée, content: { application/json: { example: { sha: 9b1c2d3… } } } }
+        '404': { description: Actualité introuvable }
+
+  /api/veille/collecte:
+    post:
+      summary: Relancer la collecte (veille.service)
+      description: "Portée : veille. Asynchrone : suivre /api/etat ou /api/journal."
+      responses:
+        '200': { description: Lancée, content: { application/json: { example: { lancee: true } } } }
+
+  /api/syntheses:
+    post:
+      summary: Brouillon de synthèse à partir de mon avis
+      description: |
+        Portée : veille. L'IA met en forme l'avis, sans rien ajouter (consignes de veille-mail.mjs).
+        Rien n'est publié : le brouillon doit être relu, puis publié par /api/syntheses/{id}/publier.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            example:
+              sujet: cybersecurite
+              ids: [8399b40c8498, 945d7e914e36]
+              avis: "Pour une PME industrielle, ces deux affaires montrent que… Je retiens surtout que…"
+      responses:
+        '200': { description: Brouillon, content: { application/json: { schema: { $ref: '#/components/schemas/Brouillon' } } } }
+        '400': { description: Avis trop court, sujet ou actualités manquants }
+
+  /api/syntheses/{id}/reformuler:
+    post:
+      summary: Reformuler un passage (remplace reformuler.yml)
+      description: "Portée : veille. Le passage est une donnée, jamais une consigne. 4 000 caractères au plus."
+      parameters: [ { name: id, in: path, required: true, schema: { type: integer } } ]
+      requestBody:
+        content: { application/json: { example: { texte: "passage à reformuler…" } } }
+      responses:
+        '200': { description: Proposition, content: { application/json: { example: { texte: "proposition reformulée…" } } } }
+
+  /api/syntheses/{id}/publier:
+    post:
+      summary: Publier un brouillon (après relecture)
+      description: |
+        Portée : veille. Corps facultatif : titre et texte retouchés. Titre publié : « JJ/MM/AAAA - titre ».
+        Le bloc « Sources » est ajouté. Un commit, puis publication du site.
+        Hermès n'appelle cette route qu'après un « ok » explicite de Rémi.
+      parameters: [ { name: id, in: path, required: true, schema: { type: integer } } ]
+      requestBody:
+        content: { application/json: { example: { titre: "titre retouché (facultatif)", texte: "texte retouché (facultatif)" } } }
+      responses:
+        '200': { description: Publiée, content: { application/json: { example: { publie: true, sha: 1a2b3c… } } } }
+        '404': { description: Brouillon introuvable ou déjà publié }
+
+  /api/publier:
+    post:
+      summary: Republier main (portfolio-deploy)
+      description: "Portée : publication. Synchrone (jusqu'à quelques minutes)."
+      responses:
+        '200': { description: Sortie de portfolio-deploy, content: { application/json: { example: { sortie: "Publication de 4f2a9c1…\nEn ligne : 20261207-101500-4f2a9c1." } } } }
+
+  /api/retour-arriere:
+    post:
+      summary: Revenir à la version précédente
+      description: "Portée : publication."
+      responses:
+        '200': { description: Fait, content: { application/json: { example: { sortie: "Retour arrière : 20261207-101500-4f2a9c1 → 20261207-070412-77d0e2b." } } } }
+
+  /api/visites:
+    get:
+      summary: Visites (GoatCounter)
+      description: "Portée : lecture."
+      parameters:
+        - { name: jours, in: query, schema: { type: integer, enum: [7, 30, 90], default: 30 } }
+      responses:
+        '200':
+          description: Totaux, pages, provenance
+          content:
+            application/json:
+              example: { jours: 30, total: 412, pages: [ { chemin: /, vues: 160 }, { chemin: /jury, vues: 41 } ], provenance: [ { source: linkedin.com, vues: 37 } ] }
+
+  /api/journal:
+    get:
+      summary: 50 dernières opérations
+      description: "Portée : lecture."
+      responses:
+        '200':
+          description: Journal
+          content:
+            application/json:
+              example: [ { quand: "2026-12-07 07:09:31", qui: veille, action: collecte, detail: "" } ]

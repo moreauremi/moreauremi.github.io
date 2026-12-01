@@ -1,0 +1,16 @@
+# /etc/systemd/system/portfolio-backup.service (exemple) — lancé par portfolio-backup.timer
+[Unit]
+Description=Portfolio — sauvegarde nocturne (bundle git, base du pilote, miroir)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=portfolio
+Group=portfolio
+ExecStart=/usr/local/bin/portfolio-backup
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/backups/portfolio /var/lib/portfolio /srv/portfolio/repo.git

@@ -1,0 +1,15 @@
+# =============================================================================
+# /etc/systemd/system/veille.timer (exemple) — systemctl enable --now veille.timer
+# Persistent=true : si le CT était éteint lundi à 7 h, la collecte part au
+# démarrage suivant (remplace le secours Apps Script de RémiOS).
+# =============================================================================
+[Unit]
+Description=Portfolio — veille chaque lundi à 7 h (heure de Paris)
+
+[Timer]
+OnCalendar=Mon *-*-* 07:00:00 Europe/Paris
+Persistent=true
+RandomizedDelaySec=5min
+
+[Install]
+WantedBy=timers.target

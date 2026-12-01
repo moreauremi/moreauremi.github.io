@@ -1,0 +1,11 @@
+# /etc/systemd/system/portfolio-backup.timer (exemple) — systemctl enable --now portfolio-backup.timer
+# 3 h 45 : après la sauvegarde de dashu (3 h 30), pour ne pas se chevaucher sur le second disque.
+[Unit]
+Description=Portfolio — sauvegarde chaque nuit à 3 h 45
+
+[Timer]
+OnCalendar=*-*-* 03:45:00 Europe/Paris
+Persistent=true
+
+[Install]
+WantedBy=timers.target

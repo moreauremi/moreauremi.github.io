@@ -1,0 +1,20 @@
+// =============================================================================
+// /etc/polkit-1/rules.d/50-portfolio.rules (exemple)
+// -----------------------------------------------------------------------------
+// L'utilisateur « portfolio » peut lancer la veille et redémarrer le pilote,
+// et RIEN d'autre : pas de sudo, pas d'autre service. Utilisé par le pilote
+// (bouton « relancer la collecte »), par portfolio-deploy (redémarrer le pilote
+// après une mise à jour de son code) et par portfolio-admin (Hermès).
+// =============================================================================
+polkit.addRule(function (action, subject) {
+  if (action.id !== 'org.freedesktop.systemd1.manage-units' || subject.user !== 'portfolio') return;
+  var unit = action.lookup('unit');
+  var verb = action.lookup('verb');
+  var allowed = {
+    'veille.service': ['start'],
+    'veille-mail.service': ['start'],
+    'portfolio-pilot.service': ['restart'],
+    'portfolio-backup.service': ['start'],
+  };
+  if (allowed[unit] && allowed[unit].indexOf(verb) !== -1) return polkit.Result.YES;
+});

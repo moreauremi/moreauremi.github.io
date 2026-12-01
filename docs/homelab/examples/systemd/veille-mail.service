@@ -1,0 +1,31 @@
+# =============================================================================
+# /etc/systemd/system/veille-mail.service (exemple) — lancé toutes les 10 minutes
+# -----------------------------------------------------------------------------
+# Remplace le relais Apps Script + .github/workflows/veille-mail.yml :
+#   - envoie (SMTP) les e-mails des échanges à l'étape « a-envoyer » ;
+#   - lit (IMAP) mes réponses dans les fils ouverts par le CT, seulement les
+#     miennes, avec une signature DKIM valide ;
+#   - les traite (respond() de veille-mail.mjs) : brouillons par l'IA, relecture,
+#     publication après « ok » (commit sous verrou → push → publication).
+# =============================================================================
+[Unit]
+Description=Portfolio — veille par e-mail (envoi, lecture des réponses, synthèses)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=portfolio
+Group=portfolio
+WorkingDirectory=/srv/portfolio/work
+ExecStart=/usr/bin/node scripts/veille-mail.mjs --relais
+LoadCredential=ia-cle:/etc/portfolio/credentials/ia-cle
+LoadCredential=smtp:/etc/portfolio/credentials/smtp
+TimeoutStartSec=20min
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/portfolio /var/lib/portfolio
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX

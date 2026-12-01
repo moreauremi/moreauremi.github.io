@@ -1,0 +1,12 @@
+# =============================================================================
+# /var/lib/portfolio/.ssh/authorized_keys (exemple ; 0600, propriétaire portfolio)
+# -----------------------------------------------------------------------------
+# Chaque clé n'a droit qu'à une chose. « restrict » coupe le reste (redirection
+# de ports, agent, X11, terminal). from= : uniquement par Tailscale (100.64.0.0/10).
+# =============================================================================
+
+# Mac de Rémi : git push / git fetch uniquement (git remote « homelab »)
+restrict,from="100.64.0.0/10",command="git-shell -c \"$SSH_ORIGINAL_COMMAND\"" ssh-ed25519 AAAA…clé-du-mac… remi@mac
+
+# Hermès : les six actions de portfolio-admin, rien d'autre
+restrict,from="100.64.0.0/10",command="/usr/local/bin/portfolio-admin" ssh-ed25519 AAAA…clé-d-hermes… hermes

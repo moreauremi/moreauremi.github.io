@@ -1,0 +1,10 @@
+# /etc/systemd/system/veille-mail.timer (exemple) — systemctl enable --now veille-mail.timer
+[Unit]
+Description=Portfolio — relais de la veille par e-mail, toutes les 10 minutes
+
+[Timer]
+OnCalendar=*:0/10
+Persistent=false
+
+[Install]
+WantedBy=timers.target

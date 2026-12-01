@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# =============================================================================
+# /usr/local/bin/portfolio-backup (exemple) — lancé chaque nuit par portfolio-backup.timer
+# -----------------------------------------------------------------------------
+# Ce qu'il faut pour tout reconstruire :
+#   - le dépôt (contenu + code), en bundle git vérifié ;
+#   - la base du pilote (échanges de veille, jetons, journal), copiée à chaud
+#     par SQLite et vérifiée ;
+# sur /var/backups/portfolio (second disque), gardés 14 jours. Puis, si la
+# remote « github » existe (phase 8), le miroir du dépôt (décision D3).
+# Les secrets (/etc/portfolio/credentials) ne sont pas copiés ici : ils se
+# ressaisissent ; la sauvegarde Proxmox (vzdump) du CT les contient.
+# =============================================================================
+set -euo pipefail
+
+DEST=/var/backups/portfolio
+JOUR=$(date +%Y%m%d)
+REPO=/srv/portfolio/repo.git
+
+git --git-dir="$REPO" bundle create "$DEST/repo-$JOUR.bundle" --all
+git bundle verify -q "$DEST/repo-$JOUR.bundle"
+
+sqlite3 /var/lib/portfolio/pilot.db ".backup '$DEST/pilot-$JOUR.db'"
+[ "$(sqlite3 "$DEST/pilot-$JOUR.db" 'PRAGMA integrity_check;')" = ok ]
+
+find "$DEST" -maxdepth 1 \( -name 'repo-*.bundle' -o -name 'pilot-*.db' \) -mtime +14 -delete
+
+if git --git-dir="$REPO" remote get-url github >/dev/null 2>&1; then
+  git --git-dir="$REPO" push -q --mirror github
+fi
+
+echo "Sauvegarde du $JOUR : $(du -sh "$DEST" | cut -f1) sur le second disque."

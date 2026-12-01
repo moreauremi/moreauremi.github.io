@@ -1,0 +1,28 @@
+# =============================================================================
+# /etc/cloudflared/config.yml (exemple, tunnel géré en local)
+# -----------------------------------------------------------------------------
+# Le CT ouvre une connexion SORTANTE vers Cloudflare ; aucun port n'est ouvert
+# sur la box. Faire comme pour dashu : si son tunnel est géré depuis le tableau
+# de bord Cloudflare (jeton), créer celui-ci de la même façon et ignorer ce
+# fichier (les routes se règlent alors dans le tableau de bord).
+#
+# Création (avec accord de Rémi) :
+#   cloudflared tunnel login
+#   cloudflared tunnel create portfolio            → écrit <UUID>.json
+#   cloudflared tunnel route dns portfolio preview.remim.me
+#   (à la bascule) cloudflared tunnel route dns portfolio remim.me
+#                  cloudflared tunnel route dns portfolio www.remim.me
+#   cloudflared service install
+# =============================================================================
+tunnel: <UUID-DU-TUNNEL>
+credentials-file: /etc/cloudflared/<UUID-DU-TUNNEL>.json
+
+ingress:
+  - hostname: preview.remim.me
+    service: http://127.0.0.1:8080
+  - hostname: remim.me
+    service: http://127.0.0.1:8080
+  - hostname: www.remim.me
+    service: http://127.0.0.1:8080
+  # Tout le reste : refusé. L'API pilote n'est JAMAIS publiée ici (Tailscale seulement).
+  - service: http_status:404

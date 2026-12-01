@@ -1,0 +1,9 @@
+# robots.txt (exemple, à générer par build.mjs dans dist/)
+# Le CV contient le numéro de téléphone de Rémi : il reste téléchargeable
+# depuis le site, mais n'est pas indexé par les moteurs de recherche.
+User-agent: *
+Disallow: /docs/cv-remi-moreau.pdf
+Disallow: /message-envoye/
+Disallow: /en/message-envoye/
+
+Sitemap: https://remim.me/sitemap.xml

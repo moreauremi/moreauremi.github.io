@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# =============================================================================
+# /usr/local/bin/portfolio-admin (exemple) — commande forcée SSH d'Hermès
+# -----------------------------------------------------------------------------
+# Dans authorized_keys : restrict,from="100.64.0.0/10",command="/usr/local/bin/portfolio-admin"
+# Quelle que soit la commande demandée, c'est ce script qui s'exécute : il ne
+# connaît que ces six actions (même principe que l'accès d'Hermès à dashu).
+#   ssh portfolio@portfolio etat
+# =============================================================================
+set -uo pipefail
+
+case "${SSH_ORIGINAL_COMMAND:-aide}" in
+  etat)
+    for s in nginx cloudflared portfolio-pilot; do printf '%-16s %s\n' "$s" "$(systemctl is-active "$s")"; done
+    printf '%-16s %s\n' "en ligne" "$(basename "$(readlink -f /srv/portfolio/current)")"
+    printf '%-16s %s\n' "dernière veille" "$(systemctl show veille.service -p ExecMainExitTimestamp --value) ($(systemctl show veille.service -p Result --value))"
+    printf '%-16s %s\n' "prochaine veille" "$(systemctl show veille.timer -p NextElapseUSecRealtime --value)"
+    ;;
+  journal)
+    journalctl -u portfolio-pilot -u veille -u veille-mail -u cloudflared -n 100 --no-pager -o short-iso
+    ;;
+  publier)
+    /usr/local/bin/portfolio-deploy
+    ;;
+  retour-arriere)
+    /usr/local/bin/portfolio-deploy --rollback
+    ;;
+  collecte)
+    systemctl start --no-block veille.service && echo "Collecte lancée (suivre : journal)."
+    ;;
+  sauvegarde)
+    systemctl start portfolio-backup.service && echo "Sauvegarde faite."
+    ;;
+  *)
+    echo "Actions possibles : etat, journal, publier, retour-arriere, collecte, sauvegarde"
+    exit 2
+    ;;
+esac

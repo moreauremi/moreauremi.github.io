@@ -1,32 +1,23 @@
 {
-  "name": "remios-portfolio",
+  "name": "remim-portfolio",
   "private": true,
-  "version": "0.1.0",
-  "description": "RémiOS — portfolio BTS SIO SISR de Rémi Moreau, façon démarrage Linux",
+  "version": "2.0.0",
+  "description": "Portfolio BTS SIO SISR de Rémi Moreau (remim.me), auto-hébergé sur le homelab",
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
-    "lint": "eslint . && stylelint \"src/**/*.css\"",
-    "test": "html-validate \"dist/*.html\" && node --experimental-vm-modules --disable-warning=ExperimentalWarning --test \"test/*.test.js\"",
-    "check": "npm run lint && npm run build && npm test",
+    "dev": "node dev.mjs",
+    "drafts": "DRAFTS=1 node dev.mjs",
+    "build": "node build.mjs",
+    "check": "node build.mjs && node scripts/check.mjs && node --test test/",
     "veille": "node scripts/veille.mjs"
   },
   "engines": {
-    "node": "^22.22.2 || >=24.15.0"
+    "node": ">=24"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "eslint": "^10.12.0",
-    "globals": "^17.13.0",
     "gray-matter": "^4.0.3",
     "html-validate": "^11.16.2",
-    "jsdom": "^30.1.2",
-    "marked": "^18.0.14",
-    "stylelint": "^17.16.0",
-    "stylelint-config-recommended": "^18.0.0",
-    "vite": "^8.3.1"
+    "marked": "^18.0.14"
   }
 }

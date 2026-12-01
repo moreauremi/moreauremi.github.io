@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# =============================================================================
+# /usr/local/bin/portfolio-deploy (exemple) — publication du site
+# -----------------------------------------------------------------------------
+#   portfolio-deploy                 publie main
+#   portfolio-deploy --ref <sha>     publie ce commit (utilisé par post-receive)
+#   portfolio-deploy --rollback      revient à la version précédente
+#
+# Étapes : checkout dans /srv/portfolio/build → npm ci → npm run check (build +
+# contrôles) → copie dans releases/<date>-<sha7> → bascule atomique du lien
+# « current » → vérification que nginx sert bien ce sha → sinon retour à la
+# version précédente. Un seul lancement à la fois (verrou). 5 versions gardées.
+# Tourne en tant que « portfolio » ; ne touche qu'à /srv/portfolio.
+# =============================================================================
+set -euo pipefail
+
+ROOT=/srv/portfolio
+REPO=$ROOT/repo.git
+BUILD=$ROOT/build
+RELEASES=$ROOT/releases
+KEEP=5
+SITE=http://127.0.0.1:8080
+
+exec 9>/var/lib/portfolio/locks/deploy.lock
+flock -w 900 9 || { echo "Une autre publication est en cours depuis trop longtemps."; exit 1; }
+
+log() { echo "$*"; logger -t portfolio-deploy -- "$*" 2>/dev/null || true; }
+en_service() { basename "$(readlink -f "$ROOT/current" 2>/dev/null || echo aucune)"; }
+basculer() { ln -sfn "$1" "$ROOT/current.nouveau" && mv -T "$ROOT/current.nouveau" "$ROOT/current"; }
+verifier() { # $1 : sha attendu
+  [ "$(curl -fsS -H 'Host: remim.me' "$SITE/health.txt")" = "$1" ] &&
+    curl -fsS -o /dev/null -H 'Host: remim.me' "$SITE/" &&
+    curl -fsS -o /dev/null -H 'Host: remim.me' "$SITE/en/"
+}
+
+# --- Retour arrière -------------------------------------------------------------
+if [ "${1:-}" = "--rollback" ]; then
+  actuelle=$(en_service)
+  precedente=$(ls -1 "$RELEASES" | sort | awk -v a="$actuelle" '$0 == a { print p; exit } { p = $0 }')
+  [ -n "$precedente" ] || { log "Aucune version précédente à $actuelle."; exit 1; }
+  basculer "$RELEASES/$precedente"
+  log "Retour arrière : $actuelle → $precedente."
+  exit 0
+fi
+
+# --- Publication ----------------------------------------------------------------
+REF=main
+[ "${1:-}" = "--ref" ] && REF=${2:?sha manquant}
+SHA=$(git --git-dir="$REPO" rev-parse "$REF^{commit}")
+NOM="$(date +%Y%m%d-%H%M%S)-${SHA:0:7}"
+PRECEDENTE=$(en_service)
+ANCIEN_SHA=$(cat "$ROOT/current/health.txt" 2>/dev/null || echo "")
+
+log "Publication de ${SHA:0:7}…"
+[ -d "$BUILD/.git" ] || git clone -q "$REPO" "$BUILD"
+git -C "$BUILD" fetch -q origin
+git -C "$BUILD" checkout -qf "$SHA"
+git -C "$BUILD" clean -qfdx -e node_modules
+
+cd "$BUILD"
+npm ci --no-audit --no-fund --loglevel=error
+npm run check # build + liens + HTML + [À COMPLÉTER] + tests : un échec arrête tout ici
+
+cp -a dist "$RELEASES/$NOM"
+echo "$SHA" > "$RELEASES/$NOM/health.txt"
+
+basculer "$RELEASES/$NOM"
+if verifier "$SHA"; then
+  log "En ligne : $NOM."
+else
+  log "Vérification échouée : retour à $PRECEDENTE."
+  [ "$PRECEDENTE" != aucune ] && basculer "$RELEASES/$PRECEDENTE"
+  exit 1
+fi
+
+# Le code du pilote ou des scripts a changé : redémarrer le pilote (règle polkit)
+if [ -n "$ANCIEN_SHA" ] && ! git -C "$BUILD" diff --quiet "$ANCIEN_SHA" "$SHA" -- pilot scripts content/site.config.js package.json; then
+  systemctl restart portfolio-pilot.service && log "Pilote redémarré (code modifié)."
+fi
+
+# Ménage : les KEEP versions les plus récentes, jamais celle en service
+ls -1 "$RELEASES" | sort | head -n -"$KEEP" | while read -r ancienne; do
+  [ "$ancienne" = "$(en_service)" ] || rm -rf -- "${RELEASES:?}/$ancienne"
+done
