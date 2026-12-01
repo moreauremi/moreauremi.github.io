@@ -164,15 +164,19 @@ export function createPilot({ db, deps }) {
     const base = new URL(site.audience.goatcounter).origin;
     const end = today();
     const start = today(new Date(Date.now() - jours * 24 * 60 * 60_000));
-    const get = async (p) => {
-      const res = await deps.fetch(`${base}/api/v0/stats/${p}?start=${start}&end=${end}&limit=10`, {
+    // `limit` est refusé par stats/total (400) : seulement pour les listes
+    const get = async (p, limit = true) => {
+      const res = await deps.fetch(`${base}/api/v0/stats/${p}?start=${start}&end=${end}${limit ? '&limit=10' : ''}`, {
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(10_000),
       });
       if (!res.ok) throw new HttpError(503, `GoatCounter a répondu ${res.status}.`);
       return res.json();
     };
-    const [total, hits, refs] = await Promise.all([get('total'), get('hits'), get('toprefs')]);
+    // Appels l'un après l'autre : en parallèle, GoatCounter répond 429
+    const total = await get('total', false);
+    const hits = await get('hits');
+    const refs = await get('toprefs');
     const data = {
       jours,
       total: total.total ?? 0,

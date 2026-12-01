@@ -20,9 +20,9 @@ Environment=NODE_ENV=production PILOT_HOST=127.0.0.1 PILOT_PORT=3100
 Environment=PILOT_DB=/var/lib/portfolio/pilot.db
 # Secrets : lisibles dans $CREDENTIALS_DIRECTORY, par ce service seulement
 LoadCredential=ia-cle:/etc/portfolio/credentials/ia-cle
-# Décommenter quand le fichier existe : systemd refuse de démarrer un service
-# dont un credential manque. Sans goatcounter, /api/visites répond 503.
-#LoadCredential=goatcounter:/etc/portfolio/credentials/goatcounter
+LoadCredential=goatcounter:/etc/portfolio/credentials/goatcounter
+# smtp : décommenter en phase 7, quand le fichier existe (systemd refuse de
+# démarrer un service dont un credential manque).
 #LoadCredential=smtp:/etc/portfolio/credentials/smtp
 Restart=on-failure
 RestartSec=5

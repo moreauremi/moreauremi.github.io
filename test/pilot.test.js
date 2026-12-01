@@ -58,7 +58,7 @@ const deps = {
     return { stdout: args[0] === '--rollback' ? 'Retour arrière : b → a.\n' : 'Publication de f00dcaf…\nEn ligne : 20261201-120000-f00dcaf.\n' };
   },
   goatcounter: () => goatToken,
-  fetch: async (url) => ({
+  fetch: async (url) => (assert.equal(url.includes('/total') && url.includes('limit='), false, 'pas de limit sur stats/total'), {
     ok: true,
     json: async () => (url.includes('/total') ? { total: 412 } : url.includes('/hits') ? { hits: [{ path: '/', count: 160 }, { path: '/jury', count: 41 }] } : { stats: [{ name: 'linkedin.com', count: 37 }, { name: '', count: 5 }] }),
   }),
