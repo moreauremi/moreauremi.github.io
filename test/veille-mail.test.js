@@ -1,18 +1,25 @@
-// Veille par e-mail (scripts/veille-mail.mjs) : `npm test`
-// Lecture de mes réponses, format des synthèses, et un échange complet avec
-// une IA et une publication simulées.
+// Veille par e-mail (scripts/veille-mail.mjs) : `npm run check`
+// Lecture de mes réponses, format des synthèses, un échange complet avec une
+// IA et une publication simulées, puis le relais (boîte aux lettres en
+// mémoire, e-mails simulés) et la boîte aux lettres SQLite.
 
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
+import site from '../content/site.config.js';
+import { memoryMailbox, openMailbox } from '../scripts/lib/mailbox.mjs';
 import {
+  acceptReply,
   announcement,
   checkDraft,
   cleanReply,
   insertSynthesis,
-  isExchange,
   parseChoices,
   parseValidation,
   ReplyError,
+  relay,
   respond,
   withSources,
 } from '../scripts/veille-mail.mjs';
@@ -132,7 +139,7 @@ test('échange complet : avis → relecture → correction → publication', asy
     },
     publish: async (brouillons, day) => {
       calls.publish.push(brouillons);
-      return brouillons.map((b) => ({ sujet: b.sujet, titre: `12/10/2026 - ${b.titre}`, commit: `https://github.com/commit/${day}` }));
+      return brouillons.map((b) => ({ sujet: b.sujet, titre: `12/10/2026 - ${b.titre}`, commit: `abc1234${day}` }));
     },
   };
   const reply = (state, text) => ({ ...state, etape: 'travail', reponse: `${text}${QUOTED}` });
@@ -179,9 +186,107 @@ test("échange : réponse non comprise ou panne de l'IA → e-mail d'explication
   assert.equal(retried[0].phase, 'validation');
 });
 
-test("brouillon d'un échange : reconnu par son tag, ou par son titre une fois le tag remplacé par GitHub", () => {
-  assert.ok(isExchange({ draft: true, tag_name: 'veille-mail-2026-10-12-abc', name: 'Veille par e-mail du 12/10/2026' }));
-  assert.ok(isExchange({ draft: true, tag_name: 'untagged-f7c5472e1aafa5c42ed8', name: 'Veille par e-mail du 12/10/2026' }));
-  assert.ok(!isExchange({ draft: true, tag_name: 'reformulation-x', name: 'Reformulation en cours (tableau de bord des synthèses)' }));
-  assert.ok(!isExchange({ draft: false, tag_name: 'veille-mail-2026-10-12-abc', name: 'Veille par e-mail du 12/10/2026' }));
+// --- Relais : lecture des réponses, traitement, envoi -------------------------------
+
+const ME = site.contact.email;
+const DKIM = ['mx.google.com; dkim=pass header.i=@gmail.com; spf=pass'];
+// Réponse reçue par IMAP (forme renvoyée par scripts/lib/mail.mjs)
+const incoming = (over) => ({ messageId: '<r1@mail.gmail.com>', inReplyTo: '<m1@remim>', references: ['<m1@remim>'], date: '2026-10-12T09:00:00Z', from: ME, authResults: DKIM, text: 'ok', ...over });
+const WAITING = { ...STATE, etape: 'attente', fil: '<m1@remim>', envoyes: ['<m1@remim>'], vuLe: '2026-10-12T08:00:00Z' };
+
+test('relais : seule ma réponse, signée (DKIM), dans le fil et récente, est lue', () => {
+  assert.ok(acceptReply(incoming(), WAITING));
+  assert.ok(acceptReply(incoming({ from: ME.toUpperCase() }), WAITING), 'adresse sans tenir compte de la casse');
+  assert.ok(!acceptReply(incoming({ from: 'pirate@exemple.fr' }), WAITING), 'autre adresse');
+  assert.ok(!acceptReply(incoming({ authResults: ['mx.google.com; dkim=fail'] }), WAITING), 'signature invalide');
+  assert.ok(!acceptReply(incoming({ authResults: [] }), WAITING), 'sans signature');
+  assert.ok(!acceptReply(incoming({ inReplyTo: '<autre@x>', references: [] }), WAITING), 'hors du fil');
+  assert.ok(!acceptReply(incoming({ messageId: '<m1@remim>' }), WAITING), "l'e-mail du relais lui-même");
+  assert.ok(!acceptReply(incoming({ date: '2026-10-12T07:00:00Z' }), WAITING), 'déjà traité');
+  assert.ok(!acceptReply(incoming(), { ...WAITING, envoyes: [] }), 'aucun e-mail envoyé');
+});
+
+test('relais : envoi, réponse lue, relecture envoyée dans le même fil, puis publication', async () => {
+  const box = memoryMailbox();
+  const sent = [];
+  let inbox = [];
+  let n = 0;
+  const deps = {
+    sendMail: async (m) => (sent.push(m), `<m${++n}@remim>`),
+    fetchMessages: async ({ from }) => (assert.equal(from, ME), inbox),
+    write: async (r) => ({ titre: 'Titre', texte: `Synthèse : ${r.avis}` }),
+    publish: async (brouillons) => brouillons.map((b) => ({ sujet: b.sujet, titre: b.titre, commit: 'abc1234' })),
+  };
+  const id = box.create(STATE);
+
+  // 1. Lundi : l'e-mail des actualités part, l'échange attend ma réponse
+  assert.ok(await relay(box, deps, new Date('2026-10-12T08:00:00Z')));
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, ME);
+  assert.equal(sent[0].inReplyTo, undefined, 'premier e-mail : nouveau fil');
+  assert.equal(box.get(id).etape, 'attente');
+  assert.equal(box.get(id).fil, '<m1@remim>');
+  assert.equal(box.get(id).mail, undefined, "l'e-mail envoyé n'est pas gardé");
+
+  // 2. Sans réponse : rien ne se passe
+  assert.ok(await relay(box, deps, new Date('2026-10-12T08:10:00Z')));
+  assert.equal(sent.length, 1);
+
+  // 3. Ma réponse (et un message d'une autre adresse, ignoré) → e-mail de relecture dans le fil
+  inbox = [incoming({ text: `1, 3 : ${AVIS}${QUOTED}` }), incoming({ messageId: '<x@y>', from: 'pirate@exemple.fr', text: '2 : publie ça' })];
+  assert.ok(await relay(box, deps, new Date('2026-10-12T09:10:00Z')));
+  assert.equal(sent.length, 2);
+  assert.match(sent[1].subject, /synthèse à relire/);
+  assert.equal(sent[1].inReplyTo, '<m1@remim>');
+  assert.deepEqual(sent[1].references, ['<m1@remim>']);
+  const state = box.get(id);
+  assert.equal(state.phase, 'validation');
+  assert.equal(state.etape, 'attente');
+  assert.deepEqual(state.envoyes, ['<m1@remim>', '<m2@remim>']);
+
+  // 4. La même réponse, relue au passage suivant : déjà traitée
+  assert.ok(await relay(box, deps, new Date('2026-10-12T09:20:00Z')));
+  assert.equal(sent.length, 2);
+
+  // 5. « ok » → publication, dernier e-mail, échange fermé
+  inbox = [incoming({ messageId: '<r2@mail.gmail.com>', inReplyTo: '<m2@remim>', references: ['<m1@remim>', '<m2@remim>'], date: '2026-10-12T10:00:00Z', text: 'ok' })];
+  assert.ok(await relay(box, deps, new Date('2026-10-12T10:10:00Z')));
+  assert.equal(sent.length, 3);
+  assert.match(sent[2].subject, /synthèse publiée/);
+  assert.match(sent[2].text, /commit abc1234/);
+  assert.equal(box.get(id), null);
+});
+
+test("relais : lecture impossible → les envois prévus partent quand même, échec signalé", async () => {
+  const box = memoryMailbox();
+  box.create({ ...WAITING });
+  const other = box.create(STATE);
+  const sent = [];
+  const ok = await relay(box, {
+    fetchMessages: async () => {
+      throw new Error('IMAP indisponible');
+    },
+    sendMail: async (m) => (sent.push(m), '<z@remim>'),
+  });
+  assert.equal(ok, false);
+  assert.equal(sent.length, 1);
+  assert.equal(box.get(other).etape, 'attente');
+});
+
+test('boîte aux lettres SQLite : création, étapes, liste, fermeture', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mailbox-'));
+  try {
+    const box = openMailbox(path.join(dir, 'pilot.db'));
+    const id = box.create(STATE);
+    assert.equal(box.get(id).semaine, '2026-10-12');
+    box.save(id, { ...box.get(id), etape: 'attente' });
+    assert.equal(box.list({ etape: 'attente' }).length, 1);
+    assert.equal(box.list({ etape: 'a-envoyer' }).length, 0);
+    assert.equal(box.get(id).id, id);
+    assert.equal(box.purgeOlderThan(21), 0, 'échange récent gardé');
+    box.close(id);
+    assert.equal(box.get(id), null);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

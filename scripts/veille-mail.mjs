@@ -6,43 +6,47 @@
 // l'IA le met en forme de synthèse, sans rien y ajouter, et me la renvoie à
 // relire ; je réponds « ok » et elle est publiée, comme depuis le tableau de bord.
 //
-//   lundi    .github/workflows/veille.yml lance ce script (--annonce) : il
-//            crée une version (release) brouillon « veille-mail-… » avec les
-//            actualités et l'e-mail à envoyer
-//   relais   apps-script/veille-mail.js, dans mon compte Gmail, toutes les
-//            10 minutes : envoie l'e-mail du brouillon, puis attend ma réponse
-//            dans le même fil ; quand elle arrive, la range dans le brouillon
-//            et lance .github/workflows/veille-mail.yml
-//   réponse  ce script (sans option) lit ma réponse, selon la phase :
-//              choix       « 1, 3 : mon avis… » → une synthèse par ligne,
-//                          rédigée par l'IA → e-mail de relecture
-//              validation  « ok » → synthèses publiées (un commit chacune) ;
-//                          « annule » → rien ; autre texte → correction par l'IA
+//   lundi    portfolio-veille lance ce script (--annonce) : il range dans la
+//            boîte aux lettres locale (scripts/lib/mailbox.mjs, base du pilote)
+//            un échange avec les actualités et l'e-mail à envoyer
+//   relais   veille-mail.timer, toutes les 10 minutes (--relais) :
+//              1. lit (IMAP) mes réponses aux fils ouverts par le relais ;
+//              2. les traite, selon la phase :
+//                   choix       « 1, 3 : mon avis… » → une synthèse par ligne,
+//                               rédigée par l'IA → e-mail de relecture
+//                   validation  « ok » → synthèses publiées (un commit chacune,
+//                               poussé vers repo.git : le site est republié) ;
+//                               « annule » → rien ; autre texte → correction par l'IA
+//              3. envoie (SMTP) les e-mails prêts.
 //
-// Le brouillon sert de boîte aux lettres, comme pour la reformulation
-// (scripts/reformuler.mjs) : il n'est visible que des personnes qui peuvent
-// écrire dans le dépôt. Mon avis et les synthèses ne sont jamais écrits dans
-// les journaux du workflow, publics comme le dépôt.
+// Seules mes réponses sont lues (acceptReply) : venant de mon adresse, dans un
+// fil ouvert par le relais, avec une signature DKIM valide. Tout le reste est
+// ignoré. Mon avis et les synthèses ne sont jamais écrits dans les journaux.
 //
-// Contenu du brouillon (JSON) :
+// État d'un échange (JSON, dans la boîte aux lettres) :
 //   etape       a-envoyer : le relais envoie `mail`, puis passe à « attente »
-//                           (ou supprime le brouillon si `fin`)
-//               attente   : le relais attend ma réponse dans le fil Gmail
-//               travail   : ma réponse est dans `reponse`, ce script la traite
+//                           (ou ferme l'échange si `fin`)
+//               attente   : le relais attend ma réponse dans le fil
+//               travail   : ma réponse est dans `reponse`, à traiter
 //   phase       choix (réponse à l'e-mail des actualités) ou validation
 //               (réponse à l'e-mail de relecture)
 //   semaine     date de la collecte (AAAA-MM-JJ)
 //   actualites  actualités de l'e-mail, numérotées (n) à partir de 1
 //   brouillons  synthèses proposées : { sujet, numeros, avis, titre, texte }
 //   mail        e-mail à envoyer : { objet, texte, html }
-//   fil, vuLe   fil Gmail et date du dernier message traité (écrits par le relais)
-//   reponse     texte brut de ma dernière réponse (écrit par le relais)
+//   fil         Message-ID du premier e-mail (les suivants y répondent)
+//   envoyes     Message-ID de tous les e-mails envoyés (une réponse doit en citer un)
+//   vuLe        date du dernier message traité
+//   reponse     texte brut de ma dernière réponse
 //
-// `node scripts/veille-mail.mjs --annonce` : crée le brouillon du lundi
+// `node scripts/veille-mail.mjs --annonce` : échange du lundi
 //   (VEILLE_NOUVELLES : fichier des actualités ajoutées, écrit par veille.mjs)
-// `node scripts/veille-mail.mjs` : traite ma réponse (VEILLE_MAIL_ID : numéro du brouillon ;
-//   « essai » : prépare un e-mail des dernières actualités, sans attendre lundi)
-// `node scripts/veille-mail.mjs --echec` : prévient par e-mail que la tâche a échoué
+// `node scripts/veille-mail.mjs --annonce --essai` : les 3 dernières actualités
+//   de chaque sujet, sans attendre lundi
+// `node scripts/veille-mail.mjs --relais` : lecture, traitement, envoi
+//
+// (Dans RémiOS, la boîte aux lettres était une version brouillon GitHub, et le
+// relais un script Apps Script dans le compte Gmail : même logique, autre transport.)
 // =============================================================================
 
 import fs from 'node:fs';
@@ -51,16 +55,14 @@ import { fileURLToPath } from 'node:url';
 import site from '../content/site.config.js';
 import { formatDate } from './lib/dates.js';
 import { escapeHtml } from './lib/html.js';
+import { iaKey } from './lib/credentials.mjs';
 import { askAi } from './ia.mjs';
 
-export const PREFIX = 'veille-mail-';
-const NAME = 'Veille par e-mail du ';
-// Brouillon d'un échange : reconnu par son tag, ou par son titre, car GitHub
-// remplace le tag d'un brouillon modifié par « untagged-… »
-export const isExchange = (release) => Boolean(release.draft && (release.tag_name?.startsWith(PREFIX) || release.name?.startsWith(NAME)));
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = (site.urlPublique || 'https://remim.me/').replace(/\/$/, '');
-const DASHBOARD = 'https://dashboard.remim.me';
+// Tableau de bord (module « Portfolio » de Hermes Dashboard, par Tailscale) :
+// son adresse est donnée par le service, elle n'est pas publique
+const DASHBOARD = process.env.PORTFOLIO_TABLEAU_DE_BORD ?? '';
 const DAY = 24 * 60 * 60 * 1000;
 
 const MAX_NEWS = 30; // actualités dans un e-mail
@@ -68,13 +70,7 @@ const MAX_SYNTHESES = 6; // synthèses demandées dans une réponse
 const MIN_AVIS = 30; // caractères : au moins une vraie phrase
 const MAX_AVIS = 4000;
 const KEEP_DAYS = 21; // au-delà, un échange sans réponse est abandonné
-const MAX_BODY = 120_000; // taille maximale du texte d'une version GitHub (125 000)
-
-const REPOSITORY = process.env.GITHUB_REPOSITORY ?? '';
-// Le jeton du dépôt est retiré de l'environnement : Copilot CLI, lancé plus
-// loin, n'en hérite pas.
-const TOKEN = process.env.GH_TOKEN ?? '';
-delete process.env.GH_TOKEN;
+const ME = site.contact.email.toLowerCase(); // seule adresse dont les réponses sont lues
 
 // Réponse que je dois reformuler (format non compris) : le message m'est
 // renvoyé tel quel, avec le rappel du format attendu
@@ -304,7 +300,7 @@ async function writeDraft({ sujet, items, avis, brouillon, correction }) {
   };
   const answer = await askAi(rules(topic, Boolean(correction)), JSON.stringify(data), {
     settings: site.veille.ia,
-    apiKey: process.env.VEILLE_IA_CLE,
+    apiKey: iaKey(),
     attempts: 2,
     retryDelay: 20_000,
     timeout: 180_000,
@@ -382,7 +378,11 @@ export async function respond(state, deps, day = today()) {
 // Chaque e-mail existe en texte brut et en HTML. Tout texte venu des flux, de
 // l'IA ou de ma réponse est échappé ; seules les adresses http(s) deviennent des liens.
 
-const FOOTER = `RémiOS · veille technologique de ${SITE.replace(/^https?:\/\//, '')}`;
+const FOOTER = `Veille technologique de ${SITE.replace(/^https?:\/\//, '')}`;
+const VEILLE_URL = `${SITE}/veille/`;
+// Phrase vers le tableau de bord, avec son lien s'il est connu
+const dashboardText = (debut) => (DASHBOARD ? `${debut} : ${DASHBOARD}` : `${debut} (module Portfolio).`);
+const dashboardHtml = (debut) => (DASHBOARD ? `${escapeHtml(debut)} : ${link(DASHBOARD)}` : escapeHtml(`${debut} (module Portfolio).`));
 
 const link = (url, label = url) => (/^https?:\/\//i.test(url) ? `<a href="${escapeHtml(url)}" style="color:#0b5cad">${escapeHtml(label)}</a>` : escapeHtml(label));
 
@@ -537,26 +537,28 @@ function draftMail(state, brouillons, day, corrected = false) {
   return { objet: `Veille du ${shortDate(state.semaine)} : synthèse à relire`, texte, html };
 }
 
+// `commit` : sha du commit (7 premiers caractères affichés), ou null si la
+// synthèse était déjà publiée
 function publishedMail(published) {
   const lines = published.map((p) => ({
-    text: `- ${topicName(p.sujet)} : « ${p.titre} »\n  ${SITE}/#/veille/${p.sujet}${p.commit ? `\n  (commit : ${p.commit})` : '\n  (déjà publiée)'}`,
-    html: `<li>${escapeHtml(topicName(p.sujet))} : ${link(`${SITE}/#/veille/${p.sujet}`, `« ${p.titre} »`)}${p.commit ? ` <span style="color:#6b6b6b">(${link(p.commit, 'commit')})</span>` : ' <span style="color:#6b6b6b">(déjà publiée)</span>'}</li>`,
+    text: `- ${topicName(p.sujet)} : « ${p.titre} »\n  ${VEILLE_URL}${p.commit ? `\n  (commit ${p.commit.slice(0, 7)})` : '\n  (déjà publiée)'}`,
+    html: `<li>${escapeHtml(topicName(p.sujet))} : ${link(VEILLE_URL, `« ${p.titre} »`)} <span style="color:#6b6b6b">(${p.commit ? `commit ${escapeHtml(p.commit.slice(0, 7))}` : 'déjà publiée'})</span></li>`,
   }));
-  const intro = `C'est publié : le site sera à jour dans 2 à 3 minutes.`;
-  const outro = `Pour modifier ou supprimer une synthèse : ${DASHBOARD}`;
+  const intro = `C'est publié : le site sera à jour d'ici une minute.`;
+  const outro = 'Pour modifier ou supprimer une synthèse, passer par le tableau de bord';
   return {
     objet: 'Veille : synthèse publiée',
-    texte: [intro, '', ...lines.map((l) => l.text), '', outro, `\n${FOOTER}`].join('\n'),
-    html: htmlMail(`<p style="margin:0 0 12px">${escapeHtml(intro)}</p><ul style="padding-left:20px">${lines.map((l) => l.html).join('')}</ul><p>Pour modifier ou supprimer une synthèse : ${link(DASHBOARD)}</p>`),
+    texte: [intro, '', ...lines.map((l) => l.text), '', dashboardText(outro), `\n${FOOTER}`].join('\n'),
+    html: htmlMail(`<p style="margin:0 0 12px">${escapeHtml(intro)}</p><ul style="padding-left:20px">${lines.map((l) => l.html).join('')}</ul><p>${dashboardHtml(outro)}</p>`),
   };
 }
 
 function closingMail(intro) {
-  const outro = `Les actualités restent dans le tableau de bord pour écrire une synthèse plus tard : ${DASHBOARD}`;
+  const outro = 'Les actualités restent dans le tableau de bord pour écrire une synthèse plus tard';
   return {
     objet: 'Veille : échange terminé',
-    texte: `${intro}\n\n${outro}\n\n${FOOTER}`,
-    html: htmlMail(`<p style="margin:0 0 12px">${escapeHtml(intro)}</p><p>Les actualités restent dans le tableau de bord pour écrire une synthèse plus tard : ${link(DASHBOARD)}</p>`),
+    texte: `${intro}\n\n${dashboardText(outro)}\n\n${FOOTER}`,
+    html: htmlMail(`<p style="margin:0 0 12px">${escapeHtml(intro)}</p><p>${dashboardHtml(outro)}</p>`),
   };
 }
 
@@ -577,7 +579,7 @@ function misunderstoodMail(state, message) {
 
 export function failureMail(message) {
   const intro = `Ta réponse n'a pas pu être traitée : ${message}`;
-  const outro = "Réponds « réessaie » pour relancer avec la même réponse, ou envoie une nouvelle réponse. Le détail est dans le journal de la tâche « Veille par e-mail » (onglet Actions du dépôt).";
+  const outro = "Réponds « réessaie » pour relancer avec la même réponse, ou envoie une nouvelle réponse. Le détail est dans le journal du service (journalctl -u veille-mail).";
   return {
     objet: 'Veille : erreur',
     texte: `${intro}\n\n${outro}\n\n${FOOTER}`,
@@ -585,82 +587,130 @@ export function failureMail(message) {
   };
 }
 
-// --- GitHub -----------------------------------------------------------------------------------
+// --- Publication -------------------------------------------------------------------------
 
-async function github(method, url, body) {
-  const response = await fetch(`https://api.github.com/repos/${REPOSITORY}${url}`, {
-    method,
-    headers: {
-      Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${TOKEN}`,
-      'X-GitHub-Api-Version': '2022-11-28',
-      ...(body ? { 'Content-Type': 'application/json' } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (!response.ok) {
-    const error = new Error(`GitHub a répondu ${response.status} (${method} ${url.split('?')[0]}).`);
-    error.status = response.status;
-    throw error;
-  }
-  return response.status === 204 ? null : response.json();
-}
-
-// État → texte du brouillon ; sans le HTML de l'e-mail s'il est trop long
-function serialize(state) {
-  const body = JSON.stringify(state);
-  if (body.length <= MAX_BODY || !state.mail?.html) return body;
-  return JSON.stringify({ ...state, mail: { ...state.mail, html: null } });
-}
-
-function readState(body) {
-  try {
-    const state = JSON.parse(body ?? '');
-    if (Array.isArray(state?.actualites) && ['choix', 'validation'].includes(state.phase)) return state;
-  } catch {
-    // illisible : voir plus bas
-  }
-  throw new Error('brouillon illisible.');
-}
-
-// Publie chaque synthèse : un commit de content/veille/<sujet>/syntheses.md sur
-// main, avec le message du tableau de bord, puis relance la publication du site
-// (un commit fait avec le jeton de GitHub Actions ne la déclenche pas).
+// Publie chaque synthèse : un commit de content/veille/<sujet>/syntheses.md,
+// poussé vers repo.git, dont le hook publie le site (scripts/lib/git-lock.mjs,
+// sous le verrou partagé avec la collecte et le pilote).
+// → [{ sujet, titre, commit }] ; commit = null si la synthèse y était déjà.
 async function publishDrafts(brouillons, day) {
+  const { commitContent, AUTEURS } = await import('./lib/git-lock.mjs');
   const published = [];
   for (const b of brouillons) {
     if (!site.veille.sujets.some((s) => s.id === b.sujet)) throw new Error(`sujet « ${b.sujet} » inconnu.`);
     const titre = `${shortDate(day)} - ${b.titre}`;
-    const file = `content/veille/${b.sujet}/syntheses.md`;
-    const commit = await saveFile(file, (source) => insertSynthesis(source, { titre, texte: b.texte }), `veille(${b.sujet}): nouvelle synthèse « ${titre} »`);
-    published.push({ sujet: b.sujet, titre, commit });
+    const result = await commitContent({
+      edits: [{ file: `content/veille/${b.sujet}/syntheses.md`, edit: (source) => insertSynthesis(source, { titre, texte: b.texte }) }],
+      message: `veille(${b.sujet}): nouvelle synthèse « ${titre} »`,
+      author: AUTEURS.veille,
+    });
+    published.push({ sujet: b.sujet, titre, commit: result?.sha ?? null });
   }
-  if (published.some((p) => p.commit)) await github('POST', '/actions/workflows/deploy.yml/dispatches', { ref: 'main' });
   return published;
 }
 
-// Relit le fichier sur main, le modifie, puis l'enregistre (un commit). Si une
-// autre modification est passée entre-temps (collecte, tableau de bord), un
-// nouvel essai repart du fichier à jour. → adresse du commit, ou null si rien à changer.
-async function saveFile(file, edit, message, attempt = 1) {
-  const current = await github('GET', `/contents/${file}?ref=main`);
-  const next = edit(Buffer.from(current.content, 'base64').toString('utf8'));
-  if (next === null) return null;
-  try {
-    const saved = await github('PUT', `/contents/${file}`, { message, content: Buffer.from(next).toString('base64'), sha: current.sha, branch: 'main' });
-    return saved.commit.html_url;
-  } catch (error) {
-    if ((error.status === 409 || error.status === 422) && attempt < 3) return saveFile(file, edit, message, attempt + 1);
-    throw error;
+// --- Relais : lecture des réponses, traitement, envoi ------------------------------------
+
+// Un message reçu est-il ma réponse à cet échange ?
+//   - il vient de mon adresse ;
+//   - Gmail atteste une signature DKIM valide (sinon l'expéditeur peut être usurpé) ;
+//   - il répond à un e-mail du relais (In-Reply-To ou References) ;
+//   - ce n'est pas un e-mail du relais lui-même (même adresse, même fil) ;
+//   - il est plus récent que le dernier message traité.
+export function acceptReply(message, state) {
+  const envoyes = new Set(state.envoyes ?? []);
+  if (!envoyes.size) return false;
+  if ((message.from ?? '').toLowerCase() !== ME) return false;
+  if (envoyes.has(message.messageId)) return false;
+  if (!message.authResults?.some((h) => /\bdkim=pass\b/i.test(h))) return false;
+  const cites = [message.inReplyTo, ...(message.references ?? [])].filter(Boolean);
+  if (!cites.some((id) => envoyes.has(id))) return false;
+  if (state.vuLe && message.date && new Date(message.date) <= new Date(state.vuLe)) return false;
+  return true;
+}
+
+// Un passage du relais, sur la boîte aux lettres `box`. Les transports et
+// l'IA sont passés en paramètre (deps), pour être remplacés dans les tests :
+//   fetchMessages({ from, since }) → messages (voir scripts/lib/mail.mjs)
+//   sendMail({ to, subject, text, html, inReplyTo, references }) → Message-ID
+//   write, publish : voir respond()
+// → true si tout s'est bien passé
+export async function relay(box, deps, now = new Date()) {
+  let ok = true;
+
+  // 1. Mes réponses aux échanges en attente
+  const waiting = box.list({ etape: 'attente' });
+  let messages = [];
+  if (waiting.length) {
+    const since = new Date(Math.min(...waiting.map((s) => Date.parse(s.vuLe ?? s.envoyeLe ?? now))) - DAY);
+    try {
+      messages = await deps.fetchMessages({ from: ME, since });
+    } catch (error) {
+      // Lecture impossible (réseau, Gmail) : les envois prévus partent quand même
+      ok = false;
+      console.error(`Lecture des réponses impossible : ${error.message.split('\n')[0]}`);
+    }
   }
+  if (messages.length) {
+    for (const state of waiting) {
+      const replies = messages.filter((m) => acceptReply(m, state)).sort((a, b) => new Date(a.date) - new Date(b.date));
+      const last = replies.at(-1);
+      if (!last) continue;
+      // Plusieurs réponses depuis le dernier passage : seule la dernière compte
+      const { id, ...rest } = state;
+      box.save(id, { ...rest, etape: 'travail', reponse: last.text, vuLe: new Date(last.date ?? now).toISOString() });
+      console.log(`Échange ${id} : réponse reçue.`);
+    }
+    // Messages de mon adresse qui ne répondent à aucun échange : journal, sans leur contenu
+    const ignored = messages.filter((m) => !waiting.some((s) => acceptReply(m, s)) && !waiting.some((s) => (s.envoyes ?? []).includes(m.messageId))).length;
+    if (ignored) console.log(`${ignored} message(s) ignoré(s) (hors fil, déjà traité ou sans signature DKIM valide).`);
+  }
+
+  // 2. Traitement des réponses
+  for (const state of box.list({ etape: 'travail' })) {
+    const { id, ...rest } = state;
+    const [next, success] = await respond(rest, deps);
+    box.save(id, next);
+    if (!success) ok = false;
+  }
+
+  // 3. Envoi des e-mails prêts, dans le fil de l'échange
+  for (const state of box.list({ etape: 'a-envoyer' })) {
+    const { id, ...rest } = state;
+    if (!rest.mail) {
+      box.close(id);
+      continue;
+    }
+    try {
+      const envoyes = rest.envoyes ?? [];
+      const messageId = await deps.sendMail({
+        to: ME,
+        subject: rest.mail.objet,
+        text: rest.mail.texte,
+        html: rest.mail.html,
+        ...(rest.fil ? { inReplyTo: envoyes.at(-1) ?? rest.fil, references: envoyes } : {}),
+      });
+      if (rest.fin) {
+        box.close(id);
+        console.log(`Échange ${id} : dernier e-mail envoyé, échange terminé.`);
+        continue;
+      }
+      const { mail: _sent, ...kept } = rest;
+      box.save(id, { ...kept, etape: 'attente', fil: rest.fil ?? messageId, envoyes: [...envoyes, messageId], envoyeLe: now.toISOString() });
+      console.log(`Échange ${id} : e-mail envoyé (« ${rest.mail.objet} »).`);
+    } catch (error) {
+      ok = false;
+      console.error(`Échange ${id} : envoi impossible (${error.message.split('\n')[0]}), nouvel essai au prochain passage.`);
+    }
+  }
+  return ok;
 }
 
 // --- Lancement ---------------------------------------------------------------------------------
 
-// Lundi, après la collecte : brouillon des nouvelles actualités.
+// Lundi, après la collecte : nouvel échange des nouvelles actualités.
 // `latest` (essai) : les 3 plus récentes de chaque sujet, sans attendre lundi.
-async function announce(latest = false) {
+export function announce(box, latest = false) {
   const file = process.env.VEILLE_NOUVELLES;
   const added = file && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
   const groups = site.veille.sujets
@@ -671,64 +721,27 @@ async function announce(latest = false) {
     })
     .filter((g) => g.items.length);
 
-  await cleanUp();
+  // Échanges sans réponse depuis plus de KEEP_DAYS jours : abandonnés
+  const purged = box.purgeOlderThan(KEEP_DAYS);
+  if (purged) console.log(`${purged} échange(s) de plus de ${KEEP_DAYS} jours abandonné(s).`);
   if (groups.length === 0) return console.log("Aucune nouvelle actualité : pas d'e-mail cette semaine.");
 
-  const day = today();
-  const state = announcement(groups, day);
-  await github('POST', '/releases', {
-    tag_name: `${PREFIX}${day}-${Date.now().toString(36)}`,
-    name: `${NAME}${shortDate(day)}`,
-    body: serialize(state),
-    draft: true,
-  });
-  console.log(`E-mail de ${state.actualites.length} actualité(s) préparé : le relais Gmail l'enverra dans les 10 minutes.`);
-}
-
-// Échanges de plus de KEEP_DAYS jours : abandonnés, leur brouillon est supprimé
-async function cleanUp() {
-  const limit = today(new Date(Date.now() - KEEP_DAYS * DAY));
-  const releases = await github('GET', '/releases?per_page=100');
-  for (const release of releases.filter(isExchange)) {
-    let semaine = null;
-    try {
-      semaine = JSON.parse(release.body ?? '').semaine;
-    } catch {
-      // brouillon illisible : supprimé aussi
-    }
-    if (!semaine || semaine < limit) {
-      await github('DELETE', `/releases/${release.id}`);
-      console.log(`Échange du ${semaine ? shortDate(semaine) : '?'} abandonné : brouillon supprimé.`);
-    }
-  }
+  const state = announcement(groups, today());
+  const id = box.create(state);
+  console.log(`Échange ${id} : e-mail de ${state.actualites.length} actualité(s) préparé, envoyé par le relais dans les 10 minutes.`);
 }
 
 async function main() {
-  if (process.argv.includes('--annonce')) return announce();
-
-  const id = process.env.VEILLE_MAIL_ID ?? '';
-  // Lancement à la main avec « essai » : un e-mail des dernières actualités
-  if (id === 'essai') return process.argv.includes('--echec') ? undefined : announce(true);
-  if (!/^\d+$/.test(id)) fail('numéro de brouillon invalide.');
-  const release = await github('GET', `/releases/${id}`);
-  // Seul un brouillon de la veille par e-mail peut être modifié ici
-  if (!isExchange(release)) fail("ce n'est pas un échange de la veille par e-mail.");
-  const state = readState(release.body);
-  const save = (next) => github('PATCH', `/releases/${id}`, { body: serialize(next) });
-
-  if (process.argv.includes('--echec')) {
-    // La tâche a échoué avant d'enregistrer sa réponse : je suis prévenu
-    if (state.etape !== 'travail') return;
-    const next = { ...state, etape: 'a-envoyer', fin: false, derniereReponse: state.reponse, mail: failureMail('la tâche GitHub Actions a échoué.') };
-    delete next.reponse;
-    await save(next);
-    return console.log('Échec signalé par e-mail.');
+  const { openMailbox } = await import('./lib/mailbox.mjs');
+  const box = openMailbox();
+  if (process.argv.includes('--annonce')) return announce(box, process.argv.includes('--essai'));
+  if (process.argv.includes('--relais')) {
+    const mail = await import('./lib/mail.mjs');
+    const ok = await relay(box, { fetchMessages: mail.fetchMessages, sendMail: mail.sendMail, write: writeDraft, publish: publishDrafts });
+    if (!ok) process.exitCode = 1;
+    return;
   }
-
-  if (state.etape !== 'travail' || typeof state.reponse !== 'string') return console.log('Aucune réponse à traiter (déjà traitée ?).');
-  const [next, ok] = await respond(state, { write: writeDraft, publish: publishDrafts });
-  await save(next);
-  if (!ok) process.exitCode = 1;
+  fail('option attendue : --annonce [--essai] ou --relais.');
 }
 
 function fail(message) {

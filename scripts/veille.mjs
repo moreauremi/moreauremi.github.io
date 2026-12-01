@@ -1,8 +1,9 @@
 // =============================================================================
 // Veille automatique
 // -----------------------------------------------------------------------------
-// Lancé chaque lundi par GitHub Actions (.github/workflows/veille.yml), ou à la
-// main avec `npm run veille`. Pour chaque sujet de content/site.config.js
+// Lancé chaque lundi par veille.timer dans le conteneur du homelab
+// (portfolio-veille, qui commite et publie ensuite), ou à la main avec
+// `npm run veille`. Pour chaque sujet de content/site.config.js
 // (veille.sujets), l'un après l'autre :
 //
 //   1. lit les flux RSS du sujet et garde les articles des 10 derniers jours
@@ -12,14 +13,13 @@
 //   4. ajoute le résultat en tête de content/veille/<id>/actualites.json.
 //
 // Le site lit ces fichiers au build : chaque onglet de la rubrique « Veille »
-// affiche les dernières actualités de son sujet, et chaque tag mène à la liste
-// des articles qui le portent. Un sujet en échec (IA indisponible…) n'empêche
+// affiche les dernières actualités de son sujet. Un sujet en échec (IA indisponible…) n'empêche
 // pas les autres d'être enregistrés ; le script se termine alors en erreur.
 //
 // L'IA est GitHub Copilot, appelée par Copilot CLI (commande `copilot`, voir
-// scripts/ia.mjs). Le jeton vient de la variable d'environnement VEILLE_IA_CLE
-// (dans GitHub : le secret COPILOT_GITHUB_TOKEN). Il n'est jamais écrit dans le
-// dépôt. En local, sans cette variable, Copilot CLI utilise le compte connecté
+// scripts/ia.mjs). Le jeton vient de la variable d'environnement VEILLE_IA_CLE,
+// ou du credential systemd « ia-cle » (/etc/portfolio/credentials/ia-cle sur
+// le serveur). Il n'est jamais écrit dans le dépôt. En local, sans cette variable, Copilot CLI utilise le compte connecté
 // (`copilot login`).
 //
 // `npm run veille -- --sans-ia` : collecte seulement, sans appeler l'IA ni
@@ -36,6 +36,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tagSlug, withoutAccents } from './lib/tags.js';
+import { iaKey } from './lib/credentials.mjs';
 import { askAi as callAi } from './ia.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -44,7 +45,7 @@ const { ia, sujets } = site.veille;
 
 const DRY_RUN = process.argv.includes('--sans-ia');
 const ONLY = process.argv.includes('--sujet') ? process.argv[process.argv.indexOf('--sujet') + 1] : null;
-const API_KEY = process.env.VEILLE_IA_CLE;
+const API_KEY = iaKey();
 const NEW_ITEMS_FILE = process.env.VEILLE_NOUVELLES;
 const newItems = {}; // sujet → identifiants des actualités ajoutées
 

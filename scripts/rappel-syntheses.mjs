@@ -1,14 +1,12 @@
 // =============================================================================
 // Rappel de régularité des synthèses de veille
 // -----------------------------------------------------------------------------
-// Lancé chaque lundi après la collecte (.github/workflows/veille.yml). Pour
-// chaque sujet de veille, la date de la dernière synthèse est lue dans son
-// titre (« 19/01/2027 - … », format du tableau de bord). Si un sujet n'a
-// aucune synthèse, ou rien depuis 21 jours :
-//   - une issue GitHub « Veille : synthèses à écrire » est ouverte, avec une
-//     mention du propriétaire du dépôt : GitHub le prévient par e-mail ;
-//   - si elle est déjà ouverte, un commentaire la relance (nouvel e-mail).
-// Quand tous les sujets sont à jour, l'issue est fermée.
+// Lancé chaque lundi après la collecte (portfolio-veille). Pour chaque sujet
+// de veille, la date de la dernière synthèse est lue dans son titre
+// (« 19/01/2027 - … », format du tableau de bord). Si un sujet n'a aucune
+// synthèse, ou rien depuis 21 jours, je suis prévenu (scripts/lib/notify.mjs :
+// e-mail, et Hermès). Chaque lundi tant qu'un sujet reste en retard.
+// (Dans RémiOS, une issue GitHub jouait ce rôle.)
 //
 // `node scripts/rappel-syntheses.mjs --essai` : affiche seulement le bilan.
 // =============================================================================
@@ -19,7 +17,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const MAX_DAYS = 21; // au-delà, le sujet est en retard
 const TITLE = 'Veille : synthèses à écrire';
-const DASHBOARD = 'https://dashboard.remim.me';
 const DAY = 24 * 60 * 60 * 1000;
 
 // Texte de syntheses.md → date (AAAA-MM-JJ) de la synthèse la plus récente,
@@ -37,18 +34,18 @@ export function topicStatus(nom, markdown, today = new Date()) {
   return { nom, derniere, jours, enRetard: jours === null || jours > MAX_DAYS };
 }
 
-// Corps de l'issue : un sujet par ligne, ceux en retard d'abord
-export function issueBody(statuses, owner) {
+// Message de rappel : un sujet par ligne, ceux en retard d'abord
+export function reminderText(statuses) {
   const line = (s) =>
     s.derniere
-      ? `- ${s.enRetard ? '⚠️' : '✅'} **${s.nom}** : dernière synthèse il y a ${s.jours} jour${s.jours > 1 ? 's' : ''} (${s.derniere.split('-').reverse().join('/')})`
-      : `- ⚠️ **${s.nom}** : aucune synthèse pour l'instant`;
+      ? `- ${s.enRetard ? '⚠️' : '✅'} ${s.nom} : dernière synthèse il y a ${s.jours} jour${s.jours > 1 ? 's' : ''} (${s.derniere.split('-').reverse().join('/')})`
+      : `- ⚠️ ${s.nom} : aucune synthèse pour l'instant`;
   return [
-    `@${owner} une veille régulière se voit à l'oral : au moins une synthèse par sujet toutes les ${MAX_DAYS / 7} semaines.`,
+    `Une veille régulière se voit à l'oral : au moins une synthèse par sujet toutes les ${MAX_DAYS / 7} semaines.`,
     '',
     ...[...statuses].sort((a, b) => Number(b.enRetard) - Number(a.enRetard)).map(line),
     '',
-    `À écrire depuis le tableau de bord : ${DASHBOARD}. Cette issue se ferme toute seule quand tous les sujets sont à jour (vérification chaque lundi).`,
+    'À écrire depuis le tableau de bord, ou en répondant à l\'e-mail de veille du lundi. Ce rappel revient chaque lundi tant qu\'un sujet est en retard.',
   ].join('\n');
 }
 
@@ -63,40 +60,10 @@ async function main() {
   const late = statuses.filter((s) => s.enRetard);
   if (process.argv.includes('--essai')) return;
 
-  const repository = process.env.GITHUB_REPOSITORY;
-  const owner = process.env.GITHUB_REPOSITORY_OWNER ?? repository.split('/')[0];
-  const github = async (method, url, body) => {
-    const response = await fetch(`https://api.github.com/repos/${repository}${url}`, {
-      method,
-      headers: {
-        Accept: 'application/vnd.github+json',
-        Authorization: `Bearer ${process.env.GH_TOKEN}`,
-        'X-GitHub-Api-Version': '2022-11-28',
-        ...(body ? { 'Content-Type': 'application/json' } : {}),
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-    if (!response.ok) throw new Error(`GitHub a répondu ${response.status} (${method} ${url}) : ${(await response.text()).slice(0, 200)}`);
-    return response.json();
-  };
-
-  const open = (await github('GET', '/issues?state=open&per_page=100')).find((i) => i.title === TITLE && !i.pull_request);
-  if (late.length && !open) {
-    const issue = await github('POST', '/issues', { title: TITLE, body: issueBody(statuses, owner) });
-    console.log(`Rappel ouvert : ${issue.html_url}`);
-  } else if (late.length) {
-    await github('PATCH', `/issues/${open.number}`, { body: issueBody(statuses, owner) });
-    await github('POST', `/issues/${open.number}/comments`, {
-      body: `@${owner} toujours à écrire : ${late.map((s) => s.nom).join(', ')}. ${DASHBOARD}`,
-    });
-    console.log(`Rappel relancé : ${open.html_url}`);
-  } else if (open) {
-    await github('POST', `/issues/${open.number}/comments`, { body: 'Tous les sujets ont une synthèse récente : rappel fermé.' });
-    await github('PATCH', `/issues/${open.number}`, { state: 'closed', state_reason: 'completed' });
-    console.log('Tous les sujets sont à jour : rappel fermé.');
-  } else {
-    console.log('Tous les sujets sont à jour.');
-  }
+  if (!late.length) return console.log('Tous les sujets sont à jour.');
+  const { notify } = await import('./lib/notify.mjs');
+  const canaux = await notify({ titre: TITLE, texte: reminderText(statuses) });
+  console.log(`Rappel envoyé (${canaux.join(', ') || 'aucun canal configuré'}) : ${late.map((s) => s.nom).join(', ')}.`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

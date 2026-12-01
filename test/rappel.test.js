@@ -1,8 +1,8 @@
-// Rappel de régularité des synthèses (scripts/rappel-syntheses.mjs) : `npm test`
+// Rappel de régularité des synthèses (scripts/rappel-syntheses.mjs) : `npm run check`
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { issueBody, lastSynthesisDate, topicStatus } from '../scripts/rappel-syntheses.mjs';
+import { lastSynthesisDate, reminderText, topicStatus } from '../scripts/rappel-syntheses.mjs';
 
 const TODAY = new Date('2026-11-02T06:00:00Z');
 const FILE = `---
@@ -33,10 +33,10 @@ test('en retard au-delà de 21 jours, ou sans aucune synthèse', () => {
   assert.equal(topicStatus('C', 'À venir.', TODAY).enRetard, true);
 });
 
-test('issue de rappel : mention du propriétaire, sujets en retard en tête', () => {
-  const body = issueBody([topicStatus('À jour', FILE, TODAY), topicStatus('Vide', '', TODAY)], 'moreauremi');
-  assert.match(body, /^@moreauremi /);
+test('message de rappel : sujets en retard en tête, sans mention GitHub', () => {
+  const body = reminderText([topicStatus('À jour', FILE, TODAY), topicStatus('Vide', '', TODAY)]);
   assert.ok(body.indexOf('Vide') < body.indexOf('À jour'));
   assert.match(body, /aucune synthèse/);
   assert.match(body, /il y a 13 jours \(20\/10\/2026\)/);
+  assert.ok(!body.includes('@'));
 });

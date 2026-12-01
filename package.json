@@ -19,5 +19,10 @@
     "gray-matter": "^4.0.3",
     "html-validate": "^11.16.2",
     "marked": "^18.0.14"
+  },
+  "dependencies": {
+    "imapflow": "^2.12.2",
+    "mailparser": "^3.15.1",
+    "nodemailer": "^10.6.2"
   }
 }

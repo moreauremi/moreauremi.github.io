@@ -1,32 +1,18 @@
 // =============================================================================
-// Reformulation d'un passage de synthèse, pour le tableau de bord des synthèses
-// (https://dashboard.remim.me, dépôt moreauremi/veille-syntheses)
+// Reformulation d'un passage de synthèse par l'IA de la veille
 // -----------------------------------------------------------------------------
-// Le tableau de bord est une page statique : il n'a pas de serveur pour
-// appeler l'IA. Il passe donc par GitHub Actions (.github/workflows/reformuler.yml) :
-//
-//   1. la page dépose le passage dans une version (release) brouillon de ce
-//      dépôt, qu'elle seule peut voir : un brouillon n'est visible que des
-//      personnes qui ont le droit d'écrire dans le dépôt ;
-//   2. elle lance le workflow avec le numéro de ce brouillon ;
-//   3. ce script lit le passage, le fait reformuler par l'IA de la veille
-//      (scripts/ia.mjs), puis écrit la réponse dans le même brouillon ;
-//   4. la page lit la réponse, puis supprime le brouillon.
-//
-// Le dépôt est public, donc les journaux du workflow aussi : le texte n'y est
-// jamais écrit, seulement l'état de la demande.
+// Module utilisé par l'API pilote (POST /api/syntheses/{id}/reformuler,
+// phase 6), appelée par le tableau de bord et par Hermès.
+// Dans RémiOS, ce script était lancé par GitHub Actions, et la demande passait
+// par une version brouillon du dépôt ; seules les consignes de l'IA et la
+// vérification de la demande sont gardées.
 // =============================================================================
 
 import site from '../content/site.config.js';
+import { iaKey } from './lib/credentials.mjs';
 import { askAi } from './ia.mjs';
 
-const MAX_TEXT = 8000; // passage le plus long accepté (caractères)
-const RELEASE_ID = process.env.REFORMULATION_ID ?? '';
-const REPOSITORY = process.env.GITHUB_REPOSITORY ?? '';
-// Le jeton du dépôt est retiré de l'environnement : Copilot CLI, lancé plus
-// loin, n'en hérite pas.
-const TOKEN = process.env.GH_TOKEN ?? '';
-delete process.env.GH_TOKEN;
+export const MAX_TEXT = 8000; // passage le plus long accepté (caractères)
 
 // Consignes de l'IA, selon le sujet de veille de la synthèse. Le passage est
 // transmis comme une donnée JSON, jamais mêlé aux consignes.
@@ -39,46 +25,20 @@ const rules = (sujet) => [
   'Réponds uniquement par un objet JSON : {"texte": "le passage reformulé"}.',
 ].join('\n');
 
-async function main() {
-  if (!/^\d+$/.test(RELEASE_ID)) fail('numéro de demande invalide.');
-  const release = await github('GET');
-  // Seul un brouillon créé par le tableau de bord peut être modifié ici
-  if (!release.draft || !release.tag_name.startsWith('reformulation-')) fail("ce n'est pas une demande de reformulation.");
-
-  let reponse;
-  try {
-    const demande = readRequest(release.body);
-    reponse = { etat: 'ok', texte: await rephrase(demande.texte, demande.sujet) };
-    console.log('Reformulation faite.');
-  } catch (error) {
-    // Première ligne seulement : la suite peut contenir la réponse de l'IA
-    const message = error.message.split('\n')[0];
-    reponse = { etat: 'erreur', message };
-    console.error(`Reformulation impossible : ${message}`);
-  }
-  await github('PATCH', { body: JSON.stringify(reponse) });
-  if (reponse.etat !== 'ok') process.exitCode = 1;
-}
-
-// Corps du brouillon (JSON écrit par la page) → { texte, sujet }. `sujet` :
-// le sujet de veille de la synthèse (veille.sujets), ou null s'il est inconnu.
-function readRequest(body) {
-  let data;
-  try {
-    data = JSON.parse(body ?? '');
-  } catch {
-    throw new Error('demande illisible (JSON attendu).');
-  }
+// Demande ({ texte, sujet }, reçue par le pilote) → { texte, sujet } vérifiés.
+// `sujet` : le sujet de veille de la synthèse (veille.sujets), ou null s'il est inconnu.
+export function readRequest(data) {
   const texte = String(data?.texte ?? '').trim();
   if (!texte) throw new Error('passage vide.');
   if (texte.length > MAX_TEXT) throw new Error(`passage trop long (${MAX_TEXT} caractères au plus) : en sélectionner une partie.`);
   return { texte, sujet: site.veille.sujets.find((s) => s.id === data.sujet) ?? null };
 }
 
-async function rephrase(texte, sujet) {
+// → le passage reformulé (texte Markdown)
+export async function rephrase(texte, sujet) {
   const answer = await askAi(rules(sujet), JSON.stringify({ texte }), {
     settings: site.veille.ia,
-    apiKey: process.env.VEILLE_IA_CLE,
+    apiKey: iaKey(),
     attempts: 2,
     retryDelay: 10_000, // quelqu'un attend la réponse
     timeout: 120_000,
@@ -86,27 +46,3 @@ async function rephrase(texte, sujet) {
   if (typeof answer?.texte !== 'string' || !answer.texte.trim()) throw new Error("réponse de l'IA sans texte reformulé.");
   return answer.texte.trim();
 }
-
-// API GitHub : la version brouillon de la demande
-async function github(method, body) {
-  const response = await fetch(`https://api.github.com/repos/${REPOSITORY}/releases/${RELEASE_ID}`, {
-    method,
-    headers: {
-      Accept: 'application/vnd.github+json',
-      Authorization: `Bearer ${TOKEN}`,
-      'X-GitHub-Api-Version': '2022-11-28',
-      ...(body ? { 'Content-Type': 'application/json' } : {}),
-    },
-    body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (!response.ok) fail(`GitHub a répondu ${response.status} (${method} sur la demande ${RELEASE_ID}).`);
-  return response.json();
-}
-
-function fail(message) {
-  console.error(`Reformulation : ${message}`);
-  process.exit(1);
-}
-
-await main();
