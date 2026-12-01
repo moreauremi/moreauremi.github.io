@@ -49,8 +49,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import site from '../content/site.config.js';
-import { formatDate } from '../src/utils/dates.js';
-import { escapeHtml } from '../src/utils/html.js';
+import { formatDate } from './lib/dates.js';
+import { escapeHtml } from './lib/html.js';
 import { askAi } from './ia.mjs';
 
 export const PREFIX = 'veille-mail-';

@@ -2,7 +2,7 @@
 // et pour reconnaître deux écritures d'un même tag.
 //   'Fuite de données'          → 'fuite-de-donnees'
 //   'Systèmes industriels (OT)' → 'systemes-industriels-ot'
-// Ce module sert à la fois au script de veille (Node) et dans le navigateur.
+// Ce module sert au script de veille (Node).
 
 export function tagSlug(tag) {
   return withoutAccents(String(tag))

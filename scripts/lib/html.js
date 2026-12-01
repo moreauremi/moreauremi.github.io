@@ -1,7 +1,6 @@
 // Petites fonctions pour fabriquer du HTML en toute sécurité.
-// Ce module sert à la fois au build (plugin Markdown, exécuté par Node) et dans
-// le navigateur : il ne dépend donc d'aucune API propre à l'un ou à l'autre,
-// sauf safe() et placeholder(), réservées au navigateur (voir en fin de fichier).
+// Venu du front RémiOS, il ne sert plus qu'aux scripts de veille (Node) :
+// safe() et placeholder(), propres à Vite, ont été retirés avec le front.
 
 // Repère de contenu à compléter : « [À COMPLÉTER] » ou « [À COMPLÉTER : précision] »
 const PLACEHOLDER = /\[À COMPLÉTER[^\]]*\]/g;
@@ -80,20 +79,4 @@ export function frenchSpacing(html) {
             .replace(/ »/g, '\u00a0»'),
     )
     .join('');
-}
-
-// safe() et placeholder() ne servent que dans le navigateur : import.meta.env
-// n'existe que dans le code passé par Vite (le build n'appelle que les
-// fonctions précédentes).
-
-// Texte brut → HTML sûr. Repères [À COMPLÉTER] : surlignés avec `npm run dev`,
-// retirés du site publié.
-export function safe(value) {
-  return import.meta.env.DEV ? markPlaceholders(escapeHtml(value)) : escapeHtml(withoutPlaceholders(value));
-}
-
-// Repère d'une information absente de la configuration (CV, photo…) :
-// surligné avec `npm run dev`, rien dans le site publié.
-export function placeholder(text) {
-  return import.meta.env.DEV ? `<mark class="ph">${escapeHtml(text)}</mark>` : '';
 }

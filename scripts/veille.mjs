@@ -35,7 +35,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { tagSlug, withoutAccents } from '../src/utils/tags.js';
+import { tagSlug, withoutAccents } from './lib/tags.js';
 import { askAi as callAi } from './ia.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
