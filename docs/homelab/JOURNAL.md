@@ -205,4 +205,8 @@ Vérifié :
 Reste :
 - Jeton GoatCounter (Rémi), puis décommenter la ligne et redémarrer le pilote.
 - Jeton `dashu` (créé au moment de configurer dashu) ; module « Portfolio » dans Hermes Dashboard (dépôt `dashu`, branche, PR, déploiement avec accord).
+- Module « Portfolio » de Hermes Dashboard : fait dans une session dédiée, PR moreauremi/dashu#103 (CI au vert : fmt, clippy, tests, binaires x86_64 et aarch64 ; 13 tests du module, dont « jeton jamais exposé » et « pilote arrêté → Portfolio injoignable »). Fusionnée dans `v1` (`e801694`) et déjà en service sur le CT 101 (`/etc/dashu/deployed-commit`), canal `v1`, mode binaire. dashu joint le pilote par Tailscale (`401` sans jeton).
+- Rémi : jeton `dashu` (lecture, veille, publication) créé dans le CT 102 et saisi dans Réglages › Instance ; jeton GoatCounter déposé (`/etc/portfolio/credentials/goatcounter`).
+- `LoadCredential=goatcounter` activé dans `portfolio-pilot.service`. Corrigé, vu en service : `stats/total` refuse `limit` (400), et trois appels simultanés déclenchent la limite de GoatCounter (429) → appels l'un après l'autre (commit `b66f34d`). Vérifié : `/api/visites?jours=30` → 146 visites, pages et provenance ; `jours=7` → 23.
+Reste pour clore la phase 6 : critères 1 et 2 du module avec Rémi (widget conforme à l'état réel ; synthèse écrite depuis l'iPhone, en ligne en moins de 2 minutes, commit « Tableau de bord ») ; Lighthouse mobile du dashboard.
 
