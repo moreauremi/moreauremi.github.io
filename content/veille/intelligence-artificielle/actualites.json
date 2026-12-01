@@ -1,6 +1,57 @@
 {
-  "miseAJour": "2026-11-30",
+  "miseAJour": "2026-12-01",
   "actualites": [
+    {
+      "id": "4e2ebf3156e5",
+      "date": "2026-12-01",
+      "titre": "L'IA transforme le quotidien des forces de vente dans la distribution",
+      "source": "Le Monde Informatique, IA",
+      "url": "https://www.lemondeinformatique.fr/donnees-ia/l-ia-s-invite-dans-le-quotidien-des-commerciaux",
+      "resume": "Des entreprises de distribution utilisent l’IA pour préparer les visites, organiser les tournées et rassembler des informations, afin de réduire les tâches administratives et de mieux consacrer le temps des commerciaux à la relation client. Ces usages illustrent des gains possibles pour une PME, sous réserve de gouverner les données et de préserver la qualité des échanges.",
+      "tags": [
+        "usages en entreprise",
+        "productivité",
+        "agents IA"
+      ]
+    },
+    {
+      "id": "2a102a582003",
+      "date": "2026-12-01",
+      "titre": "AI Act : dès mercredi, ChatGPT, Claude ou encore Gemini passent au filigrane obligatoire en Europe",
+      "source": "ZDNet France",
+      "url": "https://www.zdnet.fr/actualites/ai-act-des-mercredi-chatgpt-claude-ou-encore-gemini-passent-au-filigrane-obligatoire-en-europe-508979.htm#xtor=RSS-1",
+      "resume": "Le texte indique qu’à partir du 2 décembre 2026, les fournisseurs de plusieurs outils d’IA générative doivent intégrer un marquage numérique aux contenus produits, conformément à des dispositions de l’AI Act. Pour une PME, cette évolution renforce les enjeux de conformité, tandis que les limites techniques décrites invitent à ne pas considérer la détection comme infaillible.",
+      "tags": [
+        "AI Act",
+        "réglementation",
+        "IA générative"
+      ]
+    },
+    {
+      "id": "43b959ff2943",
+      "date": "2026-11-30",
+      "titre": "Ransomware : un affidé Rhysida s’est également mis à l’IA",
+      "source": "LeMagIT",
+      "url": "https://www.lemagit.fr/actualites/366655545/Ransomware-un-affide-Rhysida-sest-egalement-mis-a-lIA",
+      "resume": "Des équipes de CloudSEK ont découvert qu’un opérateur lié au rançongiciel Rhysida utilisait un framework agentique pour reprendre et organiser ses tâches d’attaque. Cette découverte illustre l’usage de l’IA par des cybercriminels et rappelle aux PME l’importance de protéger leurs systèmes et leurs données contre les rançongiciels.",
+      "tags": [
+        "cybersécurité",
+        "agents IA"
+      ]
+    },
+    {
+      "id": "d080614ef1fa",
+      "date": "2026-11-30",
+      "titre": "L'IA n'ira jamais en prison, les humains oui.",
+      "source": "Journal du Net",
+      "url": "https://www.journaldunet.com/cybersecurite/1559257-l-ia-n-ira-jamais-en-prison-les-humains-oui/",
+      "resume": "L’article souligne que les agents autonomes peuvent accéder à des données sensibles et à des applications critiques, parfois sans que l’entreprise sache précisément quels agents sont présents ni quels privilèges ils détiennent. Pour une PME, identifier les agents et encadrer leurs accès est essentiel : un simple bouton d’arrêt ne suffit pas à maîtriser les risques.",
+      "tags": [
+        "agents IA",
+        "cybersécurité",
+        "données personnelles"
+      ]
+    },
     {
       "id": "e52872a13cf4",
       "date": "2026-11-30",
@@ -48,6 +99,19 @@
         "agents IA",
         "cybersécurité",
         "usages en entreprise"
+      ]
+    },
+    {
+      "id": "f25d8320e881",
+      "date": "2026-11-27",
+      "titre": "Appels d'offres : ce que l'IA générative peut préparer, et ce qu'elle ne doit jamais signer",
+      "source": "Journal du Net",
+      "url": "https://www.journaldunet.com/management/formation/1559241-appels-d-offres-ce-que-l-ia-generative-peut-preparer-et-ce-qu-elle-ne-doit-jamais-signer/",
+      "resume": "L’IA générative peut aider à trier un dossier d’appel d’offres, adapter des réponses déjà validées et harmoniser un mémoire technique. Pour une PME, les références, chiffres, certifications et engagements doivent être vérifiés et décidés par des personnes, et les informations sensibles ne doivent pas être transmises sans précaution.",
+      "tags": [
+        "IA générative",
+        "usages en entreprise",
+        "données personnelles"
       ]
     },
     {

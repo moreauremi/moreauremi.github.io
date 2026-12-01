@@ -1,6 +1,58 @@
 {
-  "miseAJour": "2026-11-30",
+  "miseAJour": "2026-12-01",
   "actualites": [
+    {
+      "id": "cf9565557582",
+      "date": "2026-12-01",
+      "titre": "React2Keys : une campagne automatisée exploite React2Shell pour voler plus de 50 000 secrets",
+      "source": "IT-Connect",
+      "url": "https://www.it-connect.fr/react2keys-react2shell-vol-secrets/",
+      "resume": "Une campagne automatisée exploitant la vulnérabilité React2Shell dans des applications Next.js non corrigées aurait permis de voler plus de 50 000 identifiants chez plus de 19 000 victimes, dont des petites structures. Ces identifiants donnent accès à des ressources cloud, des API d’IA et des bases de données, ce qui souligne l’importance de corriger les serveurs exposés.",
+      "tags": [
+        "vulnérabilité",
+        "fuite de données",
+        "PME"
+      ]
+    },
+    {
+      "id": "3db5b82aa1ca",
+      "date": "2026-12-01",
+      "titre": "Les comptes qui ouvrent tout, et les identifiants déjà en circulation",
+      "source": "UnderNews",
+      "url": "https://www.undernews.fr/undernews/les-comptes-qui-ouvrent-tout-et-les-identifiants-deja-en-circulation.html",
+      "resume": "Le texte souligne que l’IA accélère la recherche de services exposés et l’usage d’identifiants volés, mais recommande surtout de protéger les comptes privilégiés, de vérifier les virements par un second canal et d’encadrer les informations saisies dans les outils d’IA. Ces mesures concernent aussi les entreprises moyennes qui fournissent de grandes organisations.",
+      "tags": [
+        "intelligence artificielle",
+        "contrôle d’accès",
+        "sensibilisation"
+      ]
+    },
+    {
+      "id": "514c8d31a84d",
+      "date": "2026-11-30",
+      "titre": "Quand la cyberattaque commence dans les systèmes industriels",
+      "source": "LeMagIT",
+      "url": "https://www.lemagit.fr/actualites/366655567/Quand-la-cyberattaque-commence-dans-les-systemes-industriels",
+      "resume": "Un cybercriminel associé à Booba Project a attaqué le réseau de contrôle d’une station d’eau potable, puis le chiffrement s’est propagé vers le réseau informatique de la collectivité. L’incident rappelle qu’un réseau industriel peut être un point d’entrée et que sa surveillance et son cloisonnement sont importants pour limiter la propagation.",
+      "tags": [
+        "systèmes industriels (OT)",
+        "rançongiciel",
+        "surveillance"
+      ]
+    },
+    {
+      "id": "24de269a5d8c",
+      "date": "2026-11-30",
+      "titre": "Grenoble : un accès à un pare-feu Fortinet mis en vente",
+      "source": "ZATAZ",
+      "url": "https://www.zataz.com/grenoble-un-acces-a-un-pare-feu-fortinet-mis-en-vente/",
+      "resume": "ZATAZ rapporte qu’un pirate propose à la vente un accès administrateur qu’il affirme avoir obtenu sur le pare-feu Fortinet d’une entreprise française à Grenoble. L’origine de la compromission reste inconnue ; la vente de tels accès pourrait faciliter d’autres intrusions.",
+      "tags": [
+        "contrôle d’accès",
+        "cybercriminalité",
+        "PME"
+      ]
+    },
     {
       "id": "8399b40c8498",
       "date": "2026-11-30",
@@ -75,6 +127,19 @@
       "tags": [
         "contrôle d’accès",
         "chaîne d'approvisionnement"
+      ]
+    },
+    {
+      "id": "02e8297098b0",
+      "date": "2026-11-26",
+      "titre": "Cyberattaque chez Inmac Wstore : le site est fermé, les commandes et les livraisons sont perturbées",
+      "source": "Silicon",
+      "url": "https://www.silicon.fr/cybersecurite-1371/cyberattaque-chez-inmac-wstore-le-site-est-ferme-les-commandes-et-les-livraisons-sont-perturbees-230685",
+      "resume": "Après avoir détecté une cyberattaque, le distributeur Inmac Wstore a isolé une partie de ses systèmes ; son site et le traitement des commandes ont été perturbés. Aucune fuite de données n’est confirmée à ce stade, et l’origine ainsi que la nature de l’attaque restent inconnues.",
+      "tags": [
+        "PME",
+        "chaîne d'approvisionnement",
+        "fuite de données"
       ]
     },
     {
