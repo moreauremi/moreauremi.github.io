@@ -1,0 +1,36 @@
+/* Mini-interface de secours du pilote : sobre, lisible, clair ou sombre selon le système */
+:root { --fond: #fbfaf7; --texte: #1a1a1a; --doux: #5d5d5d; --ligne: #d9d6cf; --accent: #1f5fae; --erreur: #a4161a; --ok: #1d6b3a; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  :root { --fond: #111110; --texte: #ecebe6; --doux: #a8a69f; --ligne: #34332f; --accent: #8ab4ff; --erreur: #ff8a8a; --ok: #7fd39a; }
+}
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 52rem; padding: 1rem; background: var(--fond); color: var(--texte); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+h1 { font-size: 1.5rem; margin: 0.5rem 0 0; }
+h2 { font-size: 1.15rem; margin: 2rem 0 0.75rem; border-bottom: 1px solid var(--ligne); padding-bottom: 0.25rem; }
+h3 { font-size: 1rem; margin: 1.5rem 0 0.5rem; }
+a { color: var(--accent); }
+.muted { color: var(--doux); margin: 0; }
+label, legend { display: block; font-weight: 600; margin: 0.75rem 0 0.25rem; }
+input, select, textarea { width: 100%; font: inherit; padding: 0.5rem; border: 1px solid var(--ligne); border-radius: 6px; background: transparent; color: inherit; }
+fieldset { border: 1px solid var(--ligne); border-radius: 6px; margin: 0.75rem 0; padding: 0.5rem 0.75rem; }
+button { font: inherit; padding: 0.5rem 0.9rem; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--fond); cursor: pointer; margin: 0.5rem 0.5rem 0 0; }
+button.secondaire { background: transparent; color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: wait; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.actions-ligne { display: flex; flex-wrap: wrap; align-items: center; }
+.grille { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0; }
+.grille dt { color: var(--doux); }
+.grille dd { margin: 0; }
+.actualites { list-style: none; padding: 0; margin: 0; }
+.actualites li { display: grid; grid-template-columns: auto 1fr auto; gap: 0.5rem; align-items: start; padding: 0.4rem 0; border-bottom: 1px solid var(--ligne); }
+.actualites li:last-child { border-bottom: 0; }
+.actualites input { width: auto; margin-top: 0.35rem; }
+.actualites label { font-weight: 400; margin: 0; }
+.actualites .meta { color: var(--doux); font-size: 0.875rem; }
+.actualites button { margin: 0; padding: 0.2rem 0.5rem; font-size: 0.875rem; }
+.retard { color: var(--erreur); font-weight: 600; }
+.journal { padding-left: 1.25rem; color: var(--doux); font-size: 0.9rem; }
+#statut { position: sticky; bottom: 0; margin: 1rem 0 0; padding: 0.5rem; background: var(--fond); min-height: 2.5rem; }
+#statut.erreur { color: var(--erreur); }
+#statut.ok { color: var(--ok); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }

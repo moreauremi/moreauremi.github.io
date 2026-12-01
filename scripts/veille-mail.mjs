@@ -289,8 +289,9 @@ const rules = (topic, correction) =>
     'Réponds uniquement par un objet JSON : {"titre": "…", "texte": "…"}.',
   ].join('\n');
 
-// Une synthèse rédigée (ou corrigée) par l'IA → { titre, texte }
-async function writeDraft({ sujet, items, avis, brouillon, correction }) {
+// Une synthèse rédigée (ou corrigée) par l'IA → { titre, texte }.
+// Exportée pour l'API pilote (POST /api/syntheses), qui garde les mêmes consignes.
+export async function writeDraft({ sujet, items, avis, brouillon, correction }) {
   const topic = site.veille.sujets.find((s) => s.id === sujet);
   if (!topic) throw new Error(`sujet « ${sujet} » inconnu.`);
   const data = {

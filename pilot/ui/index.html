@@ -1,0 +1,81 @@
+<!doctype html>
+<!--
+  Mini-interface de secours du pilote, si Hermes Dashboard est indisponible.
+  Servie par pilot/server.mjs, joignable par Tailscale seulement. Aucune donnée
+  dans ce fichier : tout passe par l'API, avec le jeton saisi ci-dessous
+  (gardé dans sessionStorage, effacé à la fermeture de l'onglet).
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pilote du portfolio</title>
+<link rel="stylesheet" href="/ui.css">
+<script type="module" src="/ui.js"></script>
+</head>
+<body>
+<header>
+  <h1>Pilote du portfolio</h1>
+  <p class="muted">Interface de secours · <a href="https://remim.me/" target="_blank" rel="noopener noreferrer">remim.me</a></p>
+</header>
+
+<main>
+  <section id="connexion" aria-labelledby="t-connexion">
+    <h2 id="t-connexion">Connexion</h2>
+    <form id="form-jeton">
+      <label for="jeton">Jeton de l'API</label>
+      <input id="jeton" type="password" autocomplete="off" required minlength="20">
+      <button type="submit">Se connecter</button>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <p class="actions-ligne"><button type="button" id="deconnexion" class="secondaire">Se déconnecter</button></p>
+
+    <section aria-labelledby="t-etat">
+      <h2 id="t-etat">État</h2>
+      <dl id="etat" class="grille"></dl>
+      <div class="actions-ligne">
+        <button type="button" id="collecte">Relancer la collecte</button>
+        <button type="button" id="republier" class="secondaire">Republier le site</button>
+        <button type="button" id="retour" class="secondaire">Revenir à la version précédente</button>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-synthese">
+      <h2 id="t-synthese">Écrire une synthèse</h2>
+      <label for="sujet">Sujet</label>
+      <select id="sujet"></select>
+      <fieldset>
+        <legend>Actualités à traiter</legend>
+        <ol id="actualites" class="actualites"></ol>
+      </fieldset>
+      <label for="avis">Mon avis (au moins 30 caractères)</label>
+      <textarea id="avis" rows="6"></textarea>
+      <button type="button" id="preparer">Préparer le brouillon</button>
+
+      <div id="brouillon" hidden>
+        <h3>Brouillon n° <span id="brouillon-id"></span></h3>
+        <label for="titre">Titre</label>
+        <input id="titre" type="text">
+        <label for="texte">Texte (sélectionner un passage pour le faire reformuler)</label>
+        <textarea id="texte" rows="12"></textarea>
+        <div class="actions-ligne">
+          <button type="button" id="reformuler" class="secondaire">Reformuler la sélection</button>
+          <button type="button" id="publier">Publier</button>
+          <button type="button" id="abandonner" class="secondaire">Abandonner</button>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-journal">
+      <h2 id="t-journal">Journal</h2>
+      <ol id="journal" class="journal"></ol>
+    </section>
+  </div>
+
+  <p id="statut" role="status" aria-live="polite"></p>
+</main>
+</body>
+</html>

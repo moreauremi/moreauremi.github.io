@@ -14,6 +14,9 @@ import { DatabaseSync } from 'node:sqlite';
 
 export function openMailbox(file = process.env.PILOT_DB ?? '/var/lib/portfolio/pilot.db') {
   const db = new DatabaseSync(file);
+  // Base partagée avec le pilote et le relais : en cas d'écriture simultanée,
+  // attendre jusqu'à 5 s plutôt qu'échouer (« database is locked »).
+  db.exec('PRAGMA busy_timeout = 5000');
   db.exec(`
     CREATE TABLE IF NOT EXISTS echanges (
       id       INTEGER PRIMARY KEY AUTOINCREMENT,
