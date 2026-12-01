@@ -115,3 +115,26 @@ Vérifié :
 - Le test « deux pushs presque simultanés » est fait par deux `portfolio-deploy` simultanés dans le CT : deux pushs vers `main` depuis le même Mac ne peuvent pas être concurrents (le second serait refusé, non fast-forward). Le verrou est le même.
 - La branche `main` du CT a maintenant de l'avance sur GitHub : c'est voulu (le CT est la référence jusqu'à la phase 8). Rien n'a été poussé sur GitHub.
 
+## 2026-12-01 — Phase 4 : mise en ligne publique (bascule faite, audits à finir)
+Fait :
+- DNS d'origine relevé avant tout changement : NS Namecheap, 4 A GitHub Pages, CNAME `www` et `dashboard` → `moreauremi.github.io`, **5 MX `eforward1-5.registrar-servers.com`** (redirection e-mail Namecheap), TXT SPF et `google-site-verification`.
+- Tunnel de dashu examiné sans afficher de secret : géré depuis le tableau de bord Cloudflare, jeton dans un fichier root 0600, `cloudflared tunnel run --token-file`. Même méthode ici, avec `deploy/cloudflared/cloudflared-portfolio.service` : jeton en credential systemd (`/etc/portfolio/credentials/cloudflared-token`, déposé par Rémi), `DynamicUser=yes`, durcissement systemd. `examples/cloudflared/config.yml` (tunnel géré en local) n'est pas utilisé.
+- Rémi : zone `remim.me` ajoutée à Cloudflare (offre Free), enregistrements recopiés, serveurs de noms changés chez Namecheap (`joyce`/`ryan.ns.cloudflare.com`), tunnel `portfolio` créé, jeton déposé, route `preview.remim.me`.
+- Rémi a supprimé les 4 A GitHub et le CNAME `www` avant que les routes du tunnel existent : remim.me est resté sans réponse quelques minutes.
+- Par le navigateur intégré, Rémi connecté lui-même (Google) : *Always Use HTTPS* activé ; mode SSL/TLS déjà **Full** (inchangé) ; routes du tunnel `remim.me` et `www.remim.me` → `http://127.0.0.1:8080` (enregistrements CNAME vers `df695b64-….cfargotunnel.com` créés par Cloudflare). ⚠ Le formulaire d'ajout de route propose `dashu.dev` par défaut : bien choisir `remim.me`.
+Vérifié :
+- Tunnel : 4 connexions enregistrées (cdg15, cdg16, mrs06, mrs07), service actif et activé au démarrage ; état « Healthy » dans le tableau de bord.
+- `dig @1.1.1.1 remim.me NS` → Cloudflare ; MX et TXT identiques à l'origine.
+- `https://preview.remim.me` puis `https://remim.me` : `health.txt` = `d16f5df` (= `main` du CT), `200`, `server: cloudflare`, CSP complète, `X-Frame-Options: DENY`, `nosniff` ; assets `immutable` 1 an ; 404 et `/en/`, `/jury/`, CV en 200 ; `http://remim.me` → 301 vers `https://`.
+- Journal nginx : IP des visiteurs tronquée (`31.33.27.0`).
+Reste pour finir la phase 4 :
+- Vérification en 4G par Rémi ; scan des ports de la box depuis l'extérieur.
+- Audits : Lighthouse (mobile, ordinateur), axe, console sans erreur CSP dans les deux thèmes, GoatCounter non compté sur `preview` et compté sur `remim.me`.
+- Formulaire : envoi réel (🔒 accord de Rémi).
+- Cloudflare : HSTS (6 mois) une fois la bascule confirmée ; règle de cache HTML (`s-maxage` 600) ; redirection `www` → apex (aujourd'hui `www` sert le site en 200, avec la balise canonique vers `remim.me`).
+- GitHub Pages et le fichier `CNAME` : en phase 8, après la coupure d'Actions.
+Attention :
+- **La veille du lundi tourne encore sur GitHub** (`veille.yml`) et commite dans le dépôt GitHub, plus servi : les actualités du lundi 7 décembre n'apparaîtront pas sur remim.me tant que la phase 5 n'est pas faite. À faire avant lundi, ou rapatrier le commit à la main (`git pull` depuis GitHub, puis push vers `homelab`).
+Accords de Rémi obtenus :
+- Changements Cloudflare et Namecheap (faits par Rémi) ; bascule de remim.me ; dépôt du jeton du tunnel par Rémi.
+
