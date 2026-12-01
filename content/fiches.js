@@ -369,4 +369,3 @@ export default {
     },
   },
 };
-{ cassé volontairement
