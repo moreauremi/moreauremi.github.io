@@ -10,7 +10,24 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 // La photo est réduite à une grille (un pixel = une case), puis chaque case
 // devient un point dont la taille suit la luminosité. Les couleurs vives
 // (câble bleu, attaches rouges, repères jaunes) gardent leur teinte ; le reste
-// prend la couleur du papier. Les voyants des ports du switch clignotent.
+// prend la couleur du papier. Si l'image a des voyants (data-leds), ils
+// clignotent quelques secondes.
+//
+// Deux cadrages possibles :
+//   data-focus : la photo couvre tout le bandeau, recadrée autour de ce point ;
+//   data-repere + data-place : deux hauteurs de la photo (un haut et un bas,
+//     par exemple le haut de la Terre et l'horizon lunaire) et le centre en x
+//     sont posés à des places fixes du bandeau. La photo est mise à l'échelle
+//     pour ça ; si elle devient plus étroite que le bandeau, ses bords se
+//     fondent dans le fond.
+//
+// Animation (data-anim), après l'apparition :
+//   soleil : le soleil (la zone la plus claire de la photo) est teinté de jaune
+//     et ses rayons tournent très lentement de quelques degrés ;
+//   lisere : les points lumineux (le liseré de l'atmosphère) respirent, en
+//     grossissant et rétrécissant à peine.
+// Elle s'arrête d'elle-même au bout d'une dizaine de secondes (WCAG 2.2.2) et
+// n'a pas lieu si le visiteur a demandé moins d'animations.
 
 async function initHero(canvas) {
   const img = new Image();
@@ -22,80 +39,161 @@ async function initHero(canvas) {
     return;
   }
 
-  const [fx, fy] = canvas.dataset.focus.split(',').map(Number);
-  const [lx0, lx1, ly0, ly1] = canvas.dataset.leds.split(',').map(Number);
+  const nums = (v) => (v ? v.split(',').map(Number) : null);
+  const [fx, fy] = nums(canvas.dataset.focus) || [0.5, 0.5];
+  const repere = nums(canvas.dataset.repere), place = nums(canvas.dataset.place);
+  const ledZone = nums(canvas.dataset.leds);
+  const anim = canvas.dataset.anim || '';
   const ctx = canvas.getContext('2d');
+  // dots : trame sans les points animés ; first : trame complète au début de
+  // l'animation (apparition) ; still : trame complète à la fin (au repos)
   const dots = document.createElement('canvas');
   const dctx = dots.getContext('2d');
-  // Couleur des points : papier sur fond sombre, encre sur fond clair
-  const dotRgb = () => (document.documentElement.dataset.theme === 'light' ? '34,31,26' : '242,239,233');
+  const first = document.createElement('canvas');
+  const fctx = first.getContext('2d');
+  const still = document.createElement('canvas');
+  const sctx = still.getContext('2d');
+  // Couleur des points : papier sur fond sombre, encre noire sur fond clair
+  // (sur papier, tout est imprimé dans cette seule encre, sans couleur)
+  const dotRgb = () => (document.documentElement.dataset.theme === 'light' ? '20,20,19' : '242,239,233');
 
-  let W = 0, H = 0, cell = 0, leds = [], start = 0, raf = 0, visible = true, lastTick = 0;
+  let W = 0, H = 0, cell = 0, cols = 0, leds = [], isLight = false;
+  // lit : points du liseré (animation « lisere ») ; sun : cases du soleil
+  // (animation « soleil »), avec leur centre et leur rayon
+  let lit = [], sun = [], sunIdx = null, sunX = 0, sunY = 0, sunR = 0;
+  let start = 0, raf = 0, visible = true, lastTick = 0;
 
   function layout() {
     const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = canvas.width = Math.max(1, Math.round(rect.width * dpr));
     H = canvas.height = Math.max(1, Math.round(rect.height * dpr));
-    dots.width = W;
-    dots.height = H;
+    dots.width = first.width = still.width = W;
+    dots.height = first.height = still.height = H;
     // Trame plus fine sur fond clair, comme une gravure
-    const lightCell = document.documentElement.dataset.theme === 'light';
-    cell = (rect.width < 640 ? 5 : lightCell ? 6 : 7) * dpr;
+    const light = document.documentElement.dataset.theme === 'light';
+    isLight = light;
+    cell = (rect.width < 640 ? 5 : light ? 6 : 7) * dpr;
 
-    const cols = Math.ceil(W / cell);
+    cols = Math.ceil(W / cell);
     const rows = Math.ceil(H / cell);
 
-    // Recadrage « cover » autour du point de focus
+    // Place de la photo dans le bandeau (en pixels du canvas) : dx, dy, dw, dh
     const iw = img.naturalWidth, ih = img.naturalHeight;
-    const ar = W / H;
-    let sw = iw, sh = iw / ar;
-    if (sh > ih) { sh = ih; sw = ih * ar; }
-    const sx = Math.min(Math.max(fx * iw - sw / 2, 0), iw - sw);
-    const sy = Math.min(Math.max(fy * ih - sh / 2, 0), ih - sh);
+    let k, dx, dy;
+    if (repere && place) {
+      // Les deux repères tombent aux hauteurs voulues, le centre en x aussi
+      const [rTop, rBottom, rx] = repere, [pTop, pBottom, px0] = place;
+      k = ((pBottom - pTop) * H) / ((rBottom - rTop) * ih);
+      dx = px0 * W - rx * iw * k;
+      dy = pTop * H - rTop * ih * k;
+    } else {
+      // Recadrage « cover » autour du point de focus
+      k = Math.max(W / iw, H / ih);
+      dx = W / 2 - fx * iw * k;
+      dy = H / 2 - fy * ih * k;
+    }
+    const dw = iw * k, dh = ih * k;
+    // Photo plus large que le bandeau : calée sans bord vide sur les côtés.
+    // En hauteur, seul le recadrage par focus est calé : avec des repères, la
+    // place du sujet compte plus que de remplir le haut du bandeau.
+    if (dw >= W) dx = Math.min(0, Math.max(W - dw, dx));
+    if (!repere && dh >= H) dy = Math.min(0, Math.max(H - dh, dy));
+    // Chaque bord de la photo qui tombe dans le bandeau se fond dans le fond
+    const feather = W * 0.16;
+    const fade = (d) => Math.min(1, Math.max(0, d / feather));
+    const edgeX = (x) => Math.min(dx > 0 ? fade(x - dx) : 1, dx + dw < W ? fade(dx + dw - x) : 1);
+    const edgeY = (y) => Math.min(dy > 0 ? fade(y - dy) : 1, dy + dh < H ? fade(dy + dh - y) : 1);
 
     const grid = document.createElement('canvas');
     grid.width = cols;
     grid.height = rows;
     const g = grid.getContext('2d', { willReadFrequently: true });
     g.imageSmoothingQuality = 'high';
-    g.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
+    g.drawImage(img, dx / cell, dy / cell, dw / cell, dh / cell);
     const px = g.getImageData(0, 0, cols, rows).data;
+
+    // Soleil : la case la plus claire en moyenne sur un carré de 5 × 5 cases
+    const animSun = anim === 'soleil' && !reduceMotion;
+    sun = [];
+    sunIdx = null;
+    if (animSun) {
+      const L = new Float32Array(cols * rows);
+      for (let i = 0; i < cols * rows; i++) {
+        const q = i * 4;
+        L[i] = ((0.2126 * px[q] + 0.7152 * px[q + 1] + 0.0722 * px[q + 2]) / 255) * (px[q + 3] / 255);
+      }
+      let best = -1;
+      for (let r = 2; r < rows - 2; r++) {
+        for (let c = 2; c < cols - 2; c++) {
+          let sum = 0;
+          for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) sum += L[(r + j) * cols + c + i];
+          if (sum > best) { best = sum; sunX = c * cell + cell / 2; sunY = r * cell + cell / 2; }
+        }
+      }
+      sunR = Math.max(W, H) * 0.16;
+      sunIdx = new Int32Array(cols * rows).fill(-1);
+    }
 
     // Dessin de la trame : points regroupés par teinte pour limiter les remplissages.
     //   Thème sombre : points de lumière, d'autant plus gros que la photo est claire.
-    //   Thème clair : trame d'imprimerie, une seule encre légère, trame plus
-    //   fine ; l'image s'efface en ovale (masque dans styles.css).
-    const light = document.documentElement.dataset.theme === 'light';
+    //   Thème clair : trame d'imprimerie, une seule encre noire sur le papier,
+    //   trame plus fine ; seuls les fondus du bord (.hero::after) l'estompent.
     dctx.clearRect(0, 0, W, H);
     const buckets = new Map();
     const spots = [];
+    const rgb = dotRgb();
+    lit = [];
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const k = (r * cols + c) * 4;
-        const R = px[k], G = px[k + 1], B = px[k + 2];
-        const max = Math.max(R, G, B), min = Math.min(R, G, B);
-        const lum = (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255;
-        const sat = max ? (max - min) / max : 0;
-        const spot = sat > 0.45 && max > 80;
         const x = c * cell + cell / 2;
         const y = r * cell + cell / 2;
-        let rad, a;
-        if (light) {
-          // Trame d'imprimerie : point d'encre d'autant plus gros que la photo
-          // est sombre (surface proportionnelle à la densité). Courbe en S : les
-          // gris moyens tranchent vers le papier ou vers l'encre.
-          const t0 = Math.min(1, Math.max(0, (1 - lum - 0.22) / 0.62));
-          const d = t0 * t0 * (3 - 2 * t0);
-          rad = spot ? (cell / 2) * (0.4 + 0.3 * sat) : (cell / 2) * Math.sqrt(d) * 0.74;
-          a = 0.62; // une seule encre, légère : pas de voile gris
-        } else {
-          const v = Math.min(1, Math.pow(lum, 1.3) * 1.45);
-          rad = (cell / 2) * v * 0.86;
-          a = Math.round((0.16 + 0.6 * v) * 10) / 10;
+        // Poids de la case : 0 hors de la photo, entre 0 et 1 sur ses bords fondus
+        const wgt = (px[k + 3] / 255) * edgeX(x) * edgeY(y);
+        const R = px[k], G = px[k + 1], B = px[k + 2];
+        const max = Math.max(R, G, B), min = Math.min(R, G, B);
+        const lum0 = (0.2126 * R + 0.7152 * G + 0.0722 * B) / 255;
+        const lum = lum0 * wgt;
+        const sat = max ? (max - min) / max : 0;
+        const spot = sat > 0.45 && max > 80 && wgt > 0.5;
+        // Couleur gardée seulement sur fond sombre : sur papier, tout est en noir
+        const colored = spot && !light;
+        let rad = 0, a = 0;
+        if (wgt > 0) {
+          if (light) {
+            // Trame d'imprimerie : la lumière de la photo est imprimée à l'encre
+            // sur le papier (point d'autant plus gros que la photo est claire).
+            // Les photos d'espace, presque noires, restent ainsi blanches, avec
+            // seulement l'atmosphère et le soleil, au lieu d'un aplat d'encre grise.
+            const base = spot ? (max / 255) * wgt : lum;
+            const v = Math.min(1, Math.pow(base, 1.3) * 1.45);
+            rad = spot ? (cell / 2) * Math.max(v * 0.8, 0.4 + 0.3 * sat) * wgt : (cell / 2) * v * 0.74;
+            a = 0.82; // une seule encre noire, franche
+          } else {
+            // Couleur vive (bleu de l'atmosphère, voyants) : taille selon l'intensité
+            // de la couleur, sinon un bleu franc, peu lumineux, donnerait des points minuscules
+            const base = spot ? (max / 255) * wgt : lum;
+            const v = Math.min(1, Math.pow(base, 1.3) * 1.45);
+            rad = (cell / 2) * v * 0.86;
+            a = Math.round((0.16 + 0.6 * v) * 10) / 10;
+          }
+        }
+        // Soleil : chaque case du disque est gardée, même vide, car la rotation
+        // peut y amener un point
+        if (animSun && Math.hypot(x - sunX, y - sunY) < sunR) {
+          sunIdx[r * cols + c] = sun.length;
+          sun.push({ x, y, rad, a, spot: colored ? [R, G, B] : null });
+          continue;
         }
         if (rad < cell * 0.07) continue;
-        if (spot) {
+        // Liseré : les points lumineux sur fond sombre, les couleurs vives sur papier.
+        // Couleurs arrondies pour regrouper les remplissages.
+        if (anim === 'lisere' && !reduceMotion && (spot || (!light && a >= 0.4))) {
+          const q = (n) => Math.min(255, Math.round(n / 16) * 16);
+          const fill = colored ? `rgba(${q(R)},${q(G)},${q(B)},0.85)` : `rgba(${rgb},${a})`;
+          lit.push({ x, y, rad, fill });
+        } else if (colored) {
           spots.push([x, y, rad, R, G, B]);
         } else {
           if (!buckets.has(a)) buckets.set(a, new Path2D());
@@ -105,25 +203,27 @@ async function initHero(canvas) {
         }
       }
     }
-    const rgb = dotRgb();
     for (const [a, p] of buckets) {
       dctx.fillStyle = `rgba(${rgb},${a})`;
       dctx.fill(p);
     }
     for (const [x, y, rad, R, G, B] of spots) {
-      // Sur papier, les couleurs vives sont foncées pour garder leur contraste
-      const k = light ? 0.72 : 1;
-      dctx.fillStyle = `rgba(${Math.round(R * k)},${Math.round(G * k)},${Math.round(B * k)},${light ? 1 : 0.85})`;
+      dctx.fillStyle = `rgba(${R},${G},${B},0.85)`;
       dctx.beginPath();
       dctx.arc(x, y, rad, 0, Math.PI * 2);
       dctx.fill();
     }
+    for (const [c, t] of [[fctx, 0], [sctx, ANIM]]) {
+      c.clearRect(0, 0, W, H);
+      c.drawImage(dots, 0, 0);
+      drawAnim(c, t);
+    }
 
     // Voyants : positions tirées dans la zone des ports, calées sur la grille
-    const toCanvasX = (f) => ((f * iw - sx) / sw) * W;
-    const toCanvasY = (f) => ((f * ih - sy) / sh) * H;
-    const x0 = toCanvasX(lx0), x1 = toCanvasX(lx1), y0 = toCanvasY(ly0), y1 = toCanvasY(ly1);
     leds = [];
+    if (!ledZone) return;
+    const [lx0, lx1, ly0, ly1] = ledZone;
+    const x0 = dx + lx0 * dw, x1 = dx + lx1 * dw, y0 = dy + ly0 * dh, y1 = dy + ly1 * dh;
     const n = rect.width < 640 ? 8 : 16;
     for (let i = 0; i < n; i++) {
       const x = Math.floor((x0 + Math.random() * (x1 - x0)) / cell) * cell + cell / 2;
@@ -139,11 +239,14 @@ async function initHero(canvas) {
     }
   }
 
+  // Les voyants clignotent quelques secondes après l'apparition, puis se
+  // figent : un clignotement sans fin à côté du texte gêne la lecture (WCAG 2.2.2).
+  const BLINK = 8000;
   function drawLeds(t) {
     // Sur fond clair : voyants plus soutenus et halo plus discret
     const light = document.documentElement.dataset.theme === 'light';
     for (const l of leds) {
-      if (!reduceMotion) l.on = Math.floor((t + l.phase) / l.period) % 3 !== 0;
+      if (!reduceMotion && t - start < INTRO + BLINK) l.on = Math.floor((t + l.phase) / l.period) % 3 !== 0;
       if (!l.on) continue;
       const color = light ? (l.color === '79,209,107' ? '24,150,64' : '196,128,0') : l.color;
       ctx.fillStyle = `rgba(${color},${light ? 0.16 : 0.22})`;
@@ -157,6 +260,78 @@ async function initHero(canvas) {
     }
   }
 
+  // Durée de l'animation après l'apparition
+  const ANIM = 11000;
+  const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+  const smooth = (a, b, x) => ease((x - a) / (b - a));
+
+  // Points regroupés par remplissage, dessinés d'un coup
+  function fillGroups(c, groups) {
+    for (const [fill, p] of groups) {
+      c.fillStyle = fill;
+      c.fill(p);
+    }
+  }
+  function addDot(groups, fill, x, y, r) {
+    if (!groups.has(fill)) groups.set(fill, new Path2D());
+    const p = groups.get(fill);
+    p.moveTo(x + r, y);
+    p.arc(x, y, r, 0, Math.PI * 2);
+  }
+
+  // Soleil, à l'instant tt. Chaque case du disque reprend la valeur de la case
+  // tournée de -angle autour du centre : les rayons tournent, mais les points
+  // restent sur la grille. L'angle s'annule vers le bord du disque, qui se
+  // raccorde ainsi au reste de la trame. Jaune vers le centre, dès le début.
+  const SPIN = (7 * Math.PI) / 180;
+  function drawSun(c, tt) {
+    const angle = SPIN * ease(tt / ANIM);
+    const groups = new Map();
+    const rgb = dotRgb();
+    for (const d of sun) {
+      const ox = d.x - sunX, oy = d.y - sunY;
+      const dist = Math.hypot(ox, oy);
+      const turn = angle * (1 - smooth(sunR * 0.55, sunR, dist));
+      const cs = Math.cos(-turn), sn = Math.sin(-turn);
+      const col = Math.round((sunX + ox * cs - oy * sn - cell / 2) / cell);
+      const row = Math.round((sunY + ox * sn + oy * cs - cell / 2) / cell);
+      const j = col >= 0 && col < cols && row >= 0 ? sunIdx[row * cols + col] : -1;
+      const s = j >= 0 && sun[j] ? sun[j] : d;
+      if (s.rad < cell * 0.07) continue;
+      // Part de jaune : forte au centre, nulle au bord (paliers pour regrouper)
+      const w = Math.round((1 - smooth(0, sunR, dist)) * 0.9 * 6) / 6;
+      if (isLight) {
+        // Sur papier : le soleil tourne, mais reste à l'encre noire
+        addDot(groups, `rgba(${rgb},${s.a})`, d.x, d.y, s.rad);
+        continue;
+      }
+      const from = s.spot || rgb.split(',').map(Number);
+      const mix = from.map((v, i) => Math.round((v + ([255, 208, 72][i] - v) * w) / 8) * 8);
+      // Un peu plus opaque au centre, pour un jaune franc plutôt que grisé
+      const alpha = Math.min(1, (s.spot ? 0.85 : s.a) + 0.2 * w).toFixed(2);
+      addDot(groups, `rgba(${mix.join(',')},${alpha})`, d.x, d.y, s.rad);
+    }
+    fillGroups(c, groups);
+  }
+
+  // Liseré : tous les points lumineux enflent et dégonflent ensemble, deux fois
+  // et demie, avec un léger décalage le long de l'horizon
+  const BREATH = 0.1;
+  function drawLisere(c, tt) {
+    const env = tt <= 0 || tt >= ANIM ? 0 : smooth(0, 1500, tt) * (1 - smooth(ANIM - 3000, ANIM, tt));
+    const groups = new Map();
+    for (const d of lit) {
+      const wave = Math.sin((tt / 4000) * Math.PI * 2 - (d.x / W) * Math.PI * 0.6);
+      addDot(groups, d.fill, d.x, d.y, d.rad * (1 + BREATH * env * wave));
+    }
+    fillGroups(c, groups);
+  }
+
+  function drawAnim(c, tt) {
+    if (sun.length) drawSun(c, tt);
+    if (lit.length) drawLisere(c, tt);
+  }
+
   // Apparition : balayage de haut en bas, comme un écran qui s'allume
   const INTRO = 1500;
   function frame(now) {
@@ -165,12 +340,15 @@ async function initHero(canvas) {
     const p = reduceMotion ? 1 : Math.min(1, (now - start) / INTRO);
     const e = 1 - Math.pow(1 - p, 3);
 
-    if (p < 1 || now - lastTick > 90) {
+    const tt = now - start - INTRO;
+    const animating = !reduceMotion && (lit.length > 0 || sun.length > 0) && tt < ANIM;
+    // Environ 30 images par seconde pendant l'animation, 11 pour les voyants seuls
+    if (p < 1 || now - lastTick > (animating ? 33 : 90)) {
       lastTick = now;
       ctx.clearRect(0, 0, W, H);
       if (p < 1) {
         const y = e * H;
-        ctx.drawImage(dots, 0, 0, W, y, 0, 0, W, y);
+        ctx.drawImage(first, 0, 0, W, y, 0, 0, W, y);
         const band = Math.max(24, H * 0.08);
         const grad = ctx.createLinearGradient(0, y - band, 0, y);
         grad.addColorStop(0, 'rgba(242,193,78,0)');
@@ -179,12 +357,17 @@ async function initHero(canvas) {
         ctx.fillRect(0, y - band, W, band);
         ctx.fillStyle = 'rgba(242,193,78,0.55)';
         ctx.fillRect(0, y - 1, W, Math.max(1, cell * 0.18));
-      } else {
+      } else if (animating) {
         ctx.drawImage(dots, 0, 0);
+        drawAnim(ctx, tt);
+        drawLeds(now);
+      } else {
+        ctx.drawImage(still, 0, 0);
         drawLeds(now);
       }
     }
-    if ((p < 1 || !reduceMotion) && visible && !document.hidden) raf = requestAnimationFrame(frame);
+    const blinking = leds.length > 0 && !reduceMotion && now - start < INTRO + BLINK;
+    if ((p < 1 || blinking || animating) && visible && !document.hidden) raf = requestAnimationFrame(frame);
   }
   const play = () => { if (!raf) raf = requestAnimationFrame(frame); };
 
@@ -343,10 +526,10 @@ function initCopy() {
     btn.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(btn.dataset.copy);
-        btn.textContent = 'copié';
+        btn.textContent = btn.dataset.done || 'copié';
         btn.classList.add('is-done');
       } catch {
-        btn.textContent = 'impossible';
+        btn.textContent = btn.dataset.fail || 'impossible';
       }
       setTimeout(() => {
         btn.textContent = label;
@@ -370,15 +553,11 @@ function initLightbox() {
     dialog.showModal();
   };
   document.addEventListener('click', (e) => {
-    const zoom = e.target.closest('.prose .zoom');
-    const slide = e.target.closest('.carousel__slide img');
-    if (zoom) {
-      e.preventDefault();
-      const im = zoom.querySelector('img');
-      open(zoom.getAttribute('href'), im?.alt);
-    } else if (slide) {
-      open(slide.currentSrc || slide.src, slide.alt);
-    }
+    const zoom = e.target.closest('a.zoom');
+    if (!zoom) return;
+    e.preventDefault();
+    const im = zoom.querySelector('img');
+    open(im?.currentSrc || zoom.getAttribute('href'), im?.alt);
   });
   dialog.addEventListener('click', () => dialog.close());
 }
@@ -464,8 +643,18 @@ function initAudience() {
 
 // --- Démarrage ----------------------------------------------------------------
 
+// Une photo tirée au hasard parmi celles de l'en-tête : sa légende s'affiche,
+// les autres restent cachées, et son cadrage (data-*) passe sur le canvas.
+// ?heros=2 dans l'adresse force la deuxième, pour vérifier une photo précise.
 const hero = document.querySelector('.hero__canvas');
-if (hero) initHero(hero);
+if (hero) {
+  const captions = $$('.hero__caption');
+  const forced = Number(new URLSearchParams(window.location.search).get('heros'));
+  const pick = captions[forced >= 1 && forced <= captions.length ? forced - 1 : Math.floor(Math.random() * captions.length)];
+  for (const c of captions) c.hidden = c !== pick;
+  if (pick) Object.assign(hero.dataset, pick.dataset);
+  initHero(hero);
+}
 initTheme();
 initHeader();
 initReveal();
@@ -476,4 +665,3 @@ initCopy();
 initLightbox();
 initContactForms();
 initAudience();
-document.querySelector('[data-print]')?.addEventListener('click', () => window.print());

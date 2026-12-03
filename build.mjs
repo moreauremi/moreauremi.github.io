@@ -34,7 +34,7 @@ const t = (fr, en) => (lang === 'en' ? en : fr);
 
 // Adresse d'une page du site dans la langue en cours (les fichiers, eux,
 // captures/…, docs/…, sont communs aux deux langues)
-const PAGE_RE = /^\/(?:$|(?:realisations|parcours|veille|jury|mentions-legales|message-envoye)(?:\/|$))/;
+const PAGE_RE = /^\/(?:$|(?:realisations|parcours|veille|mentions-legales|message-envoye)(?:\/|$))/;
 const url = (p) => (lang === 'en' && PAGE_RE.test(p) ? `/en${p}` : p);
 
 // Texte affiché dans une autre langue que la page : attribut lang
@@ -114,6 +114,18 @@ const isExternal = (href) => /^https?:/.test(href);
 // Décalage d'apparition (0 à 3) : une classe .d1 à .d3 plutôt qu'un attribut
 // style="--i:N", que la CSP (style-src 'self', sans 'unsafe-inline') bloquerait.
 const delay = (i) => (i % 4 ? ` d${i % 4}` : '');
+
+// Voyant d'état, comme sur les ports d'un switch : vert = en service ou en
+// ligne, ambre = en cours. Rien pour un projet terminé. Décoratif (aria-hidden) :
+// l'état est toujours écrit à côté.
+function voyant(statut = '') {
+  const s = String(statut).toLowerCase();
+  const kind = /en service|in service|en ligne|online|alternance|work-study/.test(s) ? 'on'
+    : /en cours|in progress/.test(s) ? 'busy' : '';
+  return kind ? `<span class="led led--${kind}" aria-hidden="true"></span>` : '';
+}
+// Majuscule initiale (statuts et sous-titres écrits en minuscules dans le contenu)
+const cap = (s = '') => String(s).charAt(0).toUpperCase() + String(s).slice(1);
 
 const ARROW = '<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6"/></svg>';
 
@@ -307,12 +319,12 @@ async function loadRealisations(drafts) {
     });
   }
   list.sort((a, b) => sortKey(b.date).localeCompare(sortKey(a.date)) || a.slug.localeCompare(b.slug));
-  list.forEach((r, i) => (r.index = String(list.length - i).padStart(2, '0')));
   return list;
 }
 
 async function loadPages(drafts) {
-  const presentation = await loadMd('pages/presentation', drafts);
+  // pages/presentation.md (lettre de présentation) ne sert plus qu'à RémiOS :
+  // elle n'était affichée que dans la vue jury, retirée.
   const alternance = await loadMd('pages/alternance', drafts);
   const veille = await loadMd('pages/veille', drafts);
   // Alternance : la frise (« Mon parcours ») est remplacée par les lignes dépliables
@@ -323,7 +335,6 @@ async function loadPages(drafts) {
   const lead = (k < 0 ? v : v.slice(0, k)).trim();
   const methode = k < 0 ? '' : dropFirstHeading(v.slice(k)).trim();
   return {
-    presentation: presentation && { ...presentation.data, html: renderBody(presentation.md).html, lang: presentation.lang },
     alternance: alt && { html: renderBody(alt).html, lang: alternance.lang },
     veille: {
       lead: lead ? inlineMd.parseInline(lead.replace(/\n+/g, ' ')) : '',
@@ -387,10 +398,10 @@ function layout({ config, title, description, kind, body, path: p = '/', active 
     ['/veille/', t('Veille', 'Watch'), 'veille'],
   ];
   const current = (id) => (id === active ? ' aria-current="page"' : '');
-  // Thème par défaut : sombre, sauf la vue jury (clair). Le choix du visiteur,
-  // mémorisé dans son navigateur, l'emporte (theme-init.js, chargé sans defer
-  // dans <head> : le thème est posé avant l'affichage, sans script en ligne).
-  const theme = kind === 'jury' ? 'light' : 'dark';
+  // Thème par défaut : sombre. Le choix du visiteur, mémorisé dans son
+  // navigateur, puis le réglage de son appareil l'emportent (theme-init.js,
+  // chargé sans defer dans <head> : thème posé avant l'affichage, sans script en ligne).
+  const theme = 'dark';
   // Lien de langue : nom accessible = texte visible (« EN ») + précision masquée.
   // Un aria-label sans « EN » enfreindrait le critère WCAG 2.5.3 (relevé par axe).
   return `<!doctype html>
@@ -417,6 +428,7 @@ ${site ? `<meta property="og:url" content="${esc(site + url(p))}">
 <link rel="alternate" hreflang="fr" href="${esc(site + frHref)}">
 <link rel="alternate" hreflang="en" href="${esc(site + enHref)}">` : ''}
 ${goat && config.urlPublique ? `<meta name="goatcounter" content="${esc(new URL(goat).origin)}/count" data-host="${esc(new URL(config.urlPublique).hostname)}">` : ''}
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/${assets['styles.css']}">
 <script type="module" src="/assets/${assets['main.js']}"></script>
@@ -431,7 +443,6 @@ ${head}</head>
     </a>
     <nav class="site-nav" aria-label="${t('Navigation principale', 'Main navigation')}">
       ${nav.map(([href, label, id]) => `<a class="nav-link" href="${url(href)}"${current(id)}>${label}</a>`).join('\n      ')}
-      <a class="nav-link nav-link--jury" href="${url('/jury/')}"${current('jury')}>Jury</a>
       <a class="nav-link nav-link--cv" href="/${esc(config.documents.cv)}" target="_blank" rel="noopener noreferrer">CV${ARROW}</a>
       <span class="site-tools">
         ${lang === 'fr'
@@ -469,13 +480,12 @@ function footer(config, { frHref, enHref }) {
       <p class="eyebrow">${t('Cette page existe aussi en données', 'This page also exists as data')}</p>
       <div class="cmd">
         <code>curl -s ${esc(site)}/remi.json | jq</code>
-        <button class="copy" type="button" data-copy="curl -s ${esc(site)}/remi.json | jq">${t('copier', 'copy')}</button>
+        <button class="copy" type="button" aria-live="polite" data-done="${t('copié', 'copied')}" data-fail="${t('impossible', 'failed')}" data-copy="curl -s ${esc(site)}/remi.json | jq">${t('copier', 'copy')}</button>
       </div>
     </div>
     <div class="site-footer__bottom">
       <p>© ${new Date().getFullYear()} ${esc(config.identite.nom)} · ${esc(c.localisation)}</p>
       <p>
-        <a class="text-link" href="${url('/jury/')}">${t('Vue rapide jury', 'Quick jury view')}</a>
         ${lang === 'fr'
           ? `<a class="text-link" href="${enHref}" hreflang="en" lang="en">English</a>`
           : `<a class="text-link" href="${frHref}" hreflang="fr" lang="fr">Français</a>`}
@@ -492,7 +502,6 @@ function footer(config, { frHref, enHref }) {
 function rowHtml(r, i) {
   return `<article class="row${delay(i)}" data-type="${esc(r.type)}" data-reveal>
       <div class="row__meta">
-        <p class="row__index" aria-hidden="true">${r.index}</p>
         <h3><a class="row__link" href="${url(`/realisations/${r.slug}/`)}">${esc(r.nom)}</a></h3>
         <p class="row__status">${esc(r.typeLabel)} · ${esc(r.dateLabel)}</p>
       </div>
@@ -571,19 +580,39 @@ function meterHtml(config, n) {
 function pageAccueil({ config, accueil, realisations }) {
   const c = config.contact;
   const bySlug = Object.fromEntries(realisations.map((r) => [r.slug, r]));
-  const h = accueil.heros;
+  const heros = [].concat(accueil.heros);
   const niveaux = config.savoirFaire.niveaux;
 
-  const hero = `<section class="hero" aria-label="${t("Image d'en-tête", 'Header image')}">
-  <canvas class="hero__canvas" data-src="/${esc(h.image)}" data-focus="${h.focus.join(',')}" data-leds="${[...h.voyants.x, ...h.voyants.y].join(',')}" aria-hidden="true"></canvas>
-  <a class="hero__caption" href="${esc(url(h.lien))}">${esc(h.legende)}<span aria-hidden="true"> →</span></a>
-</section>`;
+  // Dessin décoratif : un simple <div>, pas un repère de navigation. La légende
+  // garde son texte visible (critère 2.5.3) et dit en plus où mène le lien.
+  // Plusieurs photos possibles : chacune a sa légende, qui porte aussi son
+  // cadrage (data-*). Sans JavaScript, la première légende reste seule visible
+  // (pas de trame sans script de toute façon) ; avec, src/main.js en tire une
+  // au hasard, l'affiche et copie ses data-* sur le canvas.
+  const heroCaption = (h, i) => {
+    // Lien externe (source de la photo) : nouvel onglet ; lien interne : la fiche liée
+    const externe = /^https?:/.test(h.lien);
+    const fiche = externe ? null : bySlug[String(h.lien).split('/').filter(Boolean).pop()];
+    // Cadrage (voir content/accueil.js) : point de focus, ou repères posés à des places fixes
+    const data = [
+      `data-src="/${esc(h.image)}"`,
+      h.focus && `data-focus="${h.focus.join(',')}"`,
+      h.repere && h.place && `data-repere="${h.repere.join(',')}" data-place="${h.place.join(',')}"`,
+      h.voyants && `data-leds="${[...h.voyants.x, ...h.voyants.y].join(',')}"`,
+      h.animation && `data-anim="${esc(h.animation)}"`,
+    ].filter(Boolean).join(' ');
+    return `<a class="hero__caption" href="${esc(externe ? h.lien : url(h.lien))}"${externe ? ' target="_blank" rel="noopener noreferrer"' : ''} ${data}${i ? ' hidden' : ''}>${esc(h.legende)}<span aria-hidden="true"> →</span>${fiche ? `<span class="visually-hidden"> : ${t('fiche', 'project')} « ${esc(fiche.nom)} »</span>` : ''}</a>`;
+  };
+  const hero = `<div class="hero">
+  <canvas class="hero__canvas" aria-hidden="true"></canvas>
+  ${heros.map(heroCaption).join('\n  ')}
+</div>`;
 
   const intro = `<section class="shell intro" aria-labelledby="nom">
   <div class="intro__id" data-reveal>
     <h1 id="nom">${esc(config.identite.nom)}</h1>
     <p class="intro__sub">${esc(accueil.intro.sousTitre)}</p>
-    <p class="status"><span class="status__dot" aria-hidden="true"></span>${t('En alternance', 'Work-study')} · ${esc(c.localisation)}</p>
+    <p class="status">${voyant('alternance')}${t('En alternance', 'Work-study')} · ${esc(c.localisation)}</p>
   </div>
   <div class="intro__text d1" data-reveal>
     ${accueil.intro.paragraphes.map((p) => `<p>${md(p)}</p>`).join('\n    ')}
@@ -595,14 +624,13 @@ function pageAccueil({ config, accueil, realisations }) {
       <li>${linkHtml(c.github, 'GitHub', { cls: 'text-link' })}</li>
       <li>${linkHtml(c.linkedin, 'LinkedIn', { cls: 'text-link' })}</li>
       <li>${linkHtml(config.documents.cv, t('CV (PDF)', 'CV (PDF, in French)'), { cls: 'text-link' })}</li>
-      <li><a class="text-link" href="${url('/jury/')}">${t('Vue rapide jury', 'Quick jury view')}</a></li>
     </ul>
   </div>
 </section>`;
 
   const recentes = `<section class="shell section" aria-labelledby="t-recentes">
   <header class="section-head" data-reveal>
-    <p class="eyebrow">01 — ${t('Réalisations', 'Projects')}</p>
+    <p class="eyebrow">${t('Réalisations', 'Projects')}</p>
     <h2 id="t-recentes">${t('Derniers projets', 'Latest projects')}</h2>
   </header>
   <div class="rows">
@@ -613,7 +641,7 @@ function pageAccueil({ config, accueil, realisations }) {
 
   const competences = `<section class="shell section" id="competences" aria-labelledby="t-competences">
   <header class="section-head" data-reveal>
-    <p class="eyebrow">02 — ${t('Compétences', 'Skills')}</p>
+    <p class="eyebrow">${t('Compétences', 'Skills')}</p>
     <h2 id="t-competences">${t('Ce que je sais faire', 'What I can do')}</h2>
     <p class="section-lead">${t('Des niveaux honnêtes, sur une échelle de 1 à 4 :', 'Honest levels, on a scale from 1 to 4:')} ${niveaux.map((n, i) => `<span class="legend"><b>${i + 1}</b> ${esc(n.nom.toLowerCase())}</span>`).join(', ')}.</p>
   </header>
@@ -630,14 +658,14 @@ function pageAccueil({ config, accueil, realisations }) {
   const certs = [...config.certifications].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const certifications = `<section class="shell section" id="certifications" aria-labelledby="t-certifications">
   <header class="section-head" data-reveal>
-    <p class="eyebrow">03 — Certifications</p>
+    <p class="eyebrow">Certifications</p>
     <h2 id="t-certifications">${t('Badges et formations', 'Badges and training')}</h2>
   </header>
   <ul class="certs" data-reveal>
     ${certs.map((ct) => `<li class="cert">
       <span class="cert__date">${esc(fmtDate(ct.date))}</span>
       <span class="cert__main">
-        <span class="cert__title">${esc(ct.titre)}${ct.statut === 'en cours' ? ` <span class="pill">${t('en cours', 'in progress')}</span>` : ''}</span>
+        <span class="cert__title">${esc(ct.titre)}${ct.statut === 'en cours' ? ` <span class="cert__state">${voyant('en cours')}${t('En cours', 'In progress')}</span>` : ''}</span>
         <span class="cert__org">${esc(ct.organisme)}${ct.detail ? ` · ${esc(ct.detail)}` : ''}</span>
       </span>
       <span class="cert__links">
@@ -651,12 +679,12 @@ function pageAccueil({ config, accueil, realisations }) {
 
   const form = contactForm(config);
   const contact = `<section class="shell section contact" id="contact" aria-labelledby="t-contact">
-  <p class="eyebrow" data-reveal>04 — Contact</p>
+  <p class="eyebrow" data-reveal>Contact</p>
   <h2 id="t-contact" data-reveal>${esc(accueil.contact.titre)}</h2>
   <p class="section-lead" data-reveal>${md(accueil.contact.texte)}</p>
   <p class="contact__mail" data-reveal>
     <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>
-    <button class="copy" type="button" data-copy="${esc(c.email)}">${t('copier', 'copy')}</button>
+    <button class="copy" type="button" aria-live="polite" data-done="${t('copié', 'copied')}" data-fail="${t('impossible', 'failed')}" data-copy="${esc(c.email)}">${t('copier', 'copy')}</button>
   </p>
   <ul class="link-list" data-reveal>
     <li>${linkHtml(c.github, 'GitHub', { cls: 'text-link' })}</li>
@@ -664,7 +692,7 @@ function pageAccueil({ config, accueil, realisations }) {
     <li>${linkHtml(config.documents.cv, t('CV (PDF)', 'CV (PDF, in French)'), { cls: 'text-link' })}</li>
   </ul>
   ${form ? `<div class="contact__form" data-reveal>
-    <h3 class="list-label">${t('ou écrire un message', 'or send a message')}</h3>
+    <h3 class="list-label">${t('Ou écrire un message', 'Or send a message')}</h3>
     ${form}
   </div>` : ''}
 </section>`;
@@ -687,7 +715,7 @@ function pageRealisations({ accueil, realisations }) {
   const withImages = selection.filter((f) => f.images?.length).map((f, n) => {
     const r = bySlug[f.slug];
     const slides = f.images
-      .map((im) => `<figure class="carousel__slide" data-fit="${im.fit || 'contain'}"><img src="/${esc(im.src)}" alt="${esc(im.alt)}" loading="${n === 0 ? 'eager' : 'lazy'}" decoding="async"></figure>`)
+      .map((im, k) => `<figure class="carousel__slide" data-fit="${im.fit || 'contain'}"><a class="zoom" href="/${esc(im.src)}" aria-label="${t('Agrandir', 'Enlarge')} : ${esc(im.alt)}"><img src="/${esc(im.src)}" alt="${esc(im.alt)}" loading="${n === 0 && k === 0 ? 'eager' : 'lazy'}" decoding="async"></a></figure>`)
       .join('');
     const dots = f.images.map((_, i) => `<button type="button" class="carousel__dot" aria-label="Image ${i + 1} ${t('sur', 'of')} ${f.images.length}"${i === 0 ? ' aria-current="true"' : ''}></button>`).join('');
     return `<article class="feature" data-reveal>
@@ -783,9 +811,9 @@ function pageParcours({ accueil, pages }) {
     lead: t("D'abord le client, puis l'outil qui le sert.", 'The customer first, then the tool that serves them.'),
   })}
   <div class="page-section jobs d1" data-reveal>
-    <h2 class="list-label">${t('expérience', 'experience')}</h2>
+    <h2 class="list-label">${t('Expérience', 'Experience')}</h2>
     ${accueil.experience.map(jobHtml).join('\n    ')}
-    <h2 class="list-label">${t('formation', 'education')}</h2>
+    <h2 class="list-label">${t('Formation', 'Education')}</h2>
     ${accueil.formation.map(jobHtml).join('\n    ')}
   </div>
   ${alt ? `<section class="page-section" aria-labelledby="t-alternance">
@@ -838,12 +866,12 @@ function pageVeille({ veille, pages, nbFlux }) {
     ${veille.map((s, i) => `<div class="tabpanel" role="tabpanel" id="panel-${esc(s.id)}" aria-labelledby="tab-${esc(s.id)}"${i ? ' hidden' : ''} data-reveal>
       <p class="tabpanel__subject">${esc(s.sujet)}<span>${t('mis à jour le', 'updated')} ${esc(fmtDate(s.miseAJour))}</span></p>
       ${s.pourquoi ? `<div class="tabpanel__why">
-        <h2 class="list-label">${t('pourquoi ce sujet', 'why this topic')}</h2>
+        <h2 class="list-label">${t('Pourquoi ce sujet', 'Why this topic')}</h2>
         <div>${untranslated(s.pourquoi.lang)}<div class="prose prose--flush prose--small"${langAttr(s.pourquoi.lang)}>${s.pourquoi.html}</div></div>
       </div>` : ''}
-      <h2 class="list-label tabpanel__label">${t('mes synthèses', 'my syntheses')} (${s.syntheses.length})</h2>
+      <h2 class="list-label tabpanel__label">${t('Mes synthèses', 'My syntheses')} (${s.syntheses.length})</h2>
       ${synthesesHtml(s)}
-      <h2 class="list-label tabpanel__label">${t('dernières actualités', 'latest news')}</h2>
+      <h2 class="list-label tabpanel__label">${t('Dernières actualités', 'Latest news')}</h2>
       <p class="note">${t("Résumés rédigés par une IA : l'article d'origine fait foi.", 'Summaries written by an AI, in French, from French-language sources: the original article prevails.')}</p>
       ${newsHtml(s.items)}
       <p class="job__tech sources">${t('sources suivies', 'sources followed')} : ${s.flux.map((f) => esc(f.nom)).join(' · ')}</p>
@@ -893,11 +921,11 @@ function pageFiche({ config, r, fiche, ficheLang, prev, next }) {
   <header class="page-intro" data-reveal>
     <p class="eyebrow">${esc(r.typeLabel)} · ${esc(r.dateLabel)}</p>
     <h1${langAttr(r.lang)}>${esc(r.nom)}</h1>
-    ${r.sousTitre ? `<p class="page-intro__sub"${langAttr(r.lang)}>${esc(r.sousTitre)}</p>` : ''}
+    ${r.sousTitre ? `<p class="page-intro__sub"${langAttr(r.lang)}>${esc(cap(r.sousTitre))}</p>` : ''}
     ${fiche ? '' : `<p class="lead"${langAttr(r.lang)}>${esc(r.resume)}</p>`}
   </header>
   <dl class="meta d1" data-reveal>
-    ${r.statut ? `<div><dt>${t('Statut', 'Status')}</dt><dd${langAttr(r.lang)}>${esc(r.statut)}</dd></div>` : ''}
+    ${r.statut ? `<div><dt>${t('Statut', 'Status')}</dt><dd${langAttr(r.lang)}>${voyant(r.statut)}${esc(cap(r.statut))}</dd></div>` : ''}
     ${comps.length ? `<div><dt>${t('Compétences', 'Skills')}</dt><dd class="comps-inline">${comps.map((c) => `<abbr title="${esc(libelles[c])}">${esc(c)}</abbr>`).join(' · ')}</dd></div>` : ''}
     ${liens.length ? `<div><dt>${t('Liens', 'Links')}</dt><dd class="meta-links">${liens.join('')}</dd></div>` : ''}
   </dl>
@@ -914,128 +942,9 @@ function pageFiche({ config, r, fiche, ficheLang, prev, next }) {
 </article>`;
 }
 
-// --- Vue rapide jury ------------------------------------------------------------
-// Une version classique du portfolio pour l'épreuve E5 : fond clair, aucune
-// animation, tout le contenu sur une seule page, imprimable.
-
-function pageJury({ config, accueil, realisations, veille, pages }) {
-  const c = config.contact;
-  // Lignes du neofetch : utilisateur, formation, école, alternance, poste, promo, base
-  const neo = (config.neofetch || []).map(([, v]) => v);
-  const sub = neo.slice(1, 6).filter(Boolean).map(esc).join(' · ');
-  const pres = pages.presentation;
-  const lettre = pres?.lettre || {};
-  const competencesLib = config.competences;
-
-  const parts = [];
-  const part = (id, titre, body) => parts.push({ id, titre, body });
-
-  part('presentation', t('Présentation', 'About me'), `${untranslated(pres?.lang)}
-    <div class="letter"${langAttr(pres?.lang)}>
-      <div class="letter__head">
-        <img src="/${esc(config.identite.photo)}" alt="${esc(config.identite.nom)}" width="72" height="72">
-        <p>${lettre.destinataire ? `${esc(lettre.destinataire)}<br>` : ''}${lettre.date ? esc(lettre.date) : ''}</p>
-      </div>
-      ${lettre.objet ? `<p><strong>${t('Objet :', 'Subject:')}</strong> ${esc(lettre.objet)}</p>` : ''}
-      <div class="prose prose--flush">${pres?.html || ''}</div>
-      ${lettre.formule ? `<p>${esc(lettre.formule)}</p>` : ''}
-      <p class="letter__sign"><strong>${esc(config.identite.nom)}</strong>${(lettre.signataire || []).map((l) => `<br>${esc(l)}`).join('')}</p>
-    </div>`);
-
-  const jobs = (list) => list.map((j) => `<li>
-        <p><strong>${esc(j.lieu)}</strong>${j.poste ? ` — ${esc(j.poste)}` : ''} <span class="jury-date">${esc(j.dates)}${j.ville ? ` · ${esc(j.ville)}` : ''}</span></p>
-        ${j.puces?.length ? `<ul>${j.puces.map((p) => `<li>${md(p)}</li>`).join('')}</ul>` : ''}
-      </li>`).join('');
-  part('parcours', t('Alternance et parcours', 'Work-study and background'), `
-    <h3>${t('Expérience', 'Experience')}</h3>
-    <ul class="jury-list">${jobs(accueil.experience)}</ul>
-    <h3>${t('Formation', 'Education')}</h3>
-    <ul class="jury-list">${jobs(accueil.formation)}</ul>
-    ${pages.alternance ? `${untranslated(pages.alternance.lang)}<div class="prose prose--flush jury-prose"${langAttr(pages.alternance.lang)}>${pages.alternance.html}</div>` : ''}`);
-
-  part('realisations', t('Réalisations', 'Projects'), TYPE_IDS.map((type) => {
-    const items = realisations.filter((r) => r.type === type);
-    if (!items.length) return '';
-    return `<h3>${typeGroup(type)}</h3>
-      <ul class="jury-list">${items.map((r) => `<li${langAttr(r.lang)}>
-        <p><a href="${url(`/realisations/${r.slug}/`)}"><strong>${esc(r.titre)}</strong></a> <span class="jury-date">${esc(r.dateLabel)}${r.statut ? ` · ${esc(r.statut)}` : ''}</span></p>
-        <p>${esc(r.resume)}</p>
-        <p class="jury-meta">${t('Outils', 'Tools')} : ${r.technos.map(esc).join(', ')}${r.competences.length ? ` · ${t('Compétences', 'Skills')} : ${r.competences.map(esc).join(', ')}` : ''}</p>
-      </li>`).join('')}</ul>`;
-  }).join(''));
-
-  part('competences', t('Compétences', 'Skills'), `
-    <p>${t('Niveaux :', 'Levels:')} ${config.savoirFaire.niveaux.map((n, i) => `<strong>${i + 1}. ${esc(n.nom)}</strong> (${esc(n.description)})`).join(', ')}.</p>
-    <div class="table-wrap"><table>
-      <thead><tr><th scope="col">${t('Domaine', 'Area')}</th><th scope="col">${t('Compétence', 'Skill')}</th><th scope="col">${t('Niveau', 'Level')}</th></tr></thead>
-      <tbody>${config.savoirFaire.domaines.map((d) => d.items.map((it, k) => `<tr>${k === 0 ? `<th scope="rowgroup" rowspan="${d.items.length}">${esc(d.nom)}</th>` : ''}<td>${esc(it.nom)}</td><td>${it.niveau == null ? '' : `${esc(config.savoirFaire.niveaux[Math.floor(it.niveau) - 1]?.nom || '')} (${String(it.niveau).replace('.', t(',', '.'))}/4)`}</td></tr>`).join('')).join('')}</tbody>
-    </table></div>`);
-
-  part('synthese', t('Tableau de synthèse E5', 'E5 summary table'), `
-    <p>${t(
-      'Tableau croisé généré à partir des fiches : chaque ligne est une réalisation, chaque colonne une compétence du référentiel (bloc 1).',
-      'Cross-reference table generated from the project pages: each row is a project, each column a skill of the BTS SIO framework (block 1 of the E5 exam).',
-    )}${config.documents.synthese ? ` ${linkHtml(config.documents.synthese, t('Document officiel (PDF)', 'Official document (PDF, in French)'))}` : ''}</p>
-    <div class="table-wrap"><table class="matrix">
-      <thead><tr><th scope="col">${t('Réalisation', 'Project')}</th>${competencesLib.map((x) => `<th scope="col"><abbr title="${esc(x.libelle)}">${esc(x.code)}</abbr></th>`).join('')}</tr></thead>
-      <tbody>${realisations.map((r) => `<tr><th scope="row"><a href="${url(`/realisations/${r.slug}/`)}"${langAttr(r.lang)}>${esc(r.nom)}</a></th>${competencesLib.map((x) => (r.competences.includes(x.code) ? `<td><span aria-hidden="true">✓</span><span class="visually-hidden">${t('oui', 'yes')}</span></td>` : `<td><span class="visually-hidden">${t('non', 'no')}</span></td>`)).join('')}</tr>`).join('')}</tbody>
-    </table></div>
-    <dl class="jury-legend">${competencesLib.map((x) => `<div><dt>${esc(x.code)}</dt><dd>${esc(x.libelle)}${x.criteres?.length ? `<ul>${x.criteres.map((cr) => `<li>${esc(cr)}</li>`).join('')}</ul>` : ''}</dd></div>`).join('')}</dl>`);
-
-  part('veille', t('Veille technologique', 'Technology watch'), `
-    ${pages.veille.lead ? `<p${langAttr(pages.veille.lang)}>${pages.veille.lead}</p>` : ''}
-    ${pages.veille.methode ? `<div class="prose prose--flush jury-prose"${langAttr(pages.veille.lang)}>${pages.veille.methode}</div>` : ''}
-    ${veille.map((s) => `<h3>${esc(s.nom)} — ${esc(s.sujet)}</h3>
-      ${s.pourquoi ? `<div class="prose prose--flush jury-prose"${langAttr(s.pourquoi.lang)}>${s.pourquoi.html}</div>` : ''}
-      <h4>${t('Mes synthèses', 'My syntheses')} (${s.syntheses.length})</h4>
-      ${s.syntheses.length ? `${untranslated(s.synthesesLang, 'My syntheses are written in French and have not been translated yet.')}<div${langAttr(s.synthesesLang)}>${s.syntheses.map((x) => `<article class="jury-synth"><p><strong>${esc(x.titre)}</strong> <span class="jury-date">${esc(fmtDate(x.date))}</span></p><div class="prose prose--flush jury-prose">${x.html}</div></article>`).join('')}</div>` : `<p>${t('Première synthèse à venir.', 'First synthesis coming soon.')}</p>`}
-      <h4>${t('Dernières actualités', 'Latest news')}</h4>
-      <ul class="jury-news"${langAttr('fr')}>${s.items.slice(0, 3).map((a) => `<li>${esc(fmtDate(a.date))} · ${esc(a.source)} — ${/^https?:\/\//i.test(a.url) ? linkHtml(a.url, esc(a.titre)) : esc(a.titre)}</li>`).join('')}</ul>`).join('')}`);
-
-  const certs = [...config.certifications].sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  part('certifications', t('Certifications et formations', 'Certifications and training'), `
-    <ul class="jury-list">${certs.map((ct) => `<li>
-      <p><strong>${esc(ct.titre)}</strong> — ${esc(ct.organisme)} <span class="jury-date">${esc(fmtDate(ct.date))}${ct.statut ? ` · ${esc(ct.statut === 'en cours' ? t('en cours', 'in progress') : t('obtenue', 'obtained'))}` : ''}</span></p>
-      ${ct.description ? `<p>${esc(ct.description)}</p>` : ''}
-      ${ct.lien || ct.justificatif ? `<p class="jury-meta">${[ct.lien && linkHtml(ct.lien, t('Vérifier le badge', 'Verify the badge')), ct.justificatif && linkHtml(ct.justificatif, t('Justificatif (PDF)', 'Certificate (PDF)'))].filter(Boolean).join(' · ')}</p>` : ''}
-    </li>`).join('')}</ul>`);
-
-  part('contact', t('CV et contact', 'CV and contact'), `
-    <dl class="jury-contact">
-      ${c.disponibilite ? `<div><dt>${t('Disponibilité', 'Availability')}</dt><dd>${esc(c.disponibilite)}</dd></div>` : ''}
-      <div><dt>${t('Localisation', 'Location')}</dt><dd>${esc(c.localisation)}</dd></div>
-      <div><dt>E-mail</dt><dd><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></dd></div>
-      <div><dt>GitHub</dt><dd>${linkHtml(c.github, esc(c.github.replace('https://', '')))}</dd></div>
-      <div><dt>LinkedIn</dt><dd>${linkHtml(c.linkedin, esc(c.linkedin.replace('https://www.', '')))}</dd></div>
-      <div><dt>CV</dt><dd>${linkHtml(config.documents.cv, t('Télécharger mon CV (PDF)', 'Download my CV (PDF, in French)'))}</dd></div>
-    </dl>
-    ${contactForm(config)}`);
-
-  const built = fmtDate(new Date().toISOString().slice(0, 10));
-  return `<div class="shell jury">
-  <header class="jury-head">
-    <p class="eyebrow">${t('Portfolio BTS SIO option SISR · épreuve E5 · vue rapide jury', 'BTS SIO portfolio, SISR option · E5 exam · quick jury view')}</p>
-    <h1>${esc(config.identite.nom)}</h1>
-    <p class="jury-sub">${sub}</p>
-    <div class="jury-actions">
-      <button type="button" class="btn" data-print>${t('Imprimer', 'Print')}</button>
-      <a class="btn btn--ghost" href="${url('/')}">${t('Version interactive', 'Interactive version')}</a>
-    </div>
-    <nav class="jury-toc" aria-label="${t('Sommaire', 'Contents')}">
-      <ol>${parts.map((x) => `<li><a href="#jury-${x.id}">${x.titre}</a></li>`).join('')}</ol>
-    </nav>
-  </header>
-  ${parts.map((x) => `<section class="jury-part" aria-labelledby="jury-${x.id}">
-    <h2 id="jury-${x.id}">${x.titre}</h2>
-    ${x.body}
-  </section>`).join('\n  ')}
-  <p class="jury-foot">${t(`Page générée le ${built}.`, `Page generated on ${built}.`)} <a href="${url('/mentions-legales/')}">${t('Mentions légales', 'Legal notice')}</a></p>
-</div>`;
-}
-
 // --- Mentions légales, message envoyé, 404 -------------------------------------
 
-function pageMentions(config) {
+function pageMentions(config, accueil) {
   const m = config.mentionsLegales;
   const c = config.contact;
   const nom = esc(config.identite.nom);
@@ -1067,8 +976,8 @@ function pageMentions(config) {
     )}</p>` : ''}
     <h2 id="propriete">${t('Propriété intellectuelle', 'Intellectual property')}</h2>
     <p>${t(
-      `Les textes, photos, captures d'écran et documents (CV, documentations) de ce site appartiennent à ${nom} : leur reproduction nécessite son accord.`,
-      `The texts, photos, screenshots and documents (CV, documentation) on this website belong to ${nom}: they may not be reproduced without permission.`,
+      `Les textes, photos, captures d'écran et documents (CV, documentations) de ce site appartiennent à ${nom}, sauf mention contraire dans les crédits : leur reproduction nécessite son accord.`,
+      `The texts, photos, screenshots and documents (CV, documentation) on this website belong to ${nom}, unless stated otherwise in the credits: they may not be reproduced without permission.`,
     )}</p>
     <p>${t(
       `Le code source du site est publié sous licence MIT, qui en autorise la réutilisation : ${l(m.codeSource, 'code source')}.`,
@@ -1077,7 +986,8 @@ function pageMentions(config) {
     <h2 id="credits">${t('Crédits', 'Credits')}</h2>
     <ul>
       <li>${t('Police IBM Plex Mono : © IBM Corp., licence SIL Open Font License 1.1, hébergée par le site lui-même.', 'IBM Plex Mono font: © IBM Corp., SIL Open Font License 1.1, hosted by the website itself.')}</li>
-      <li>${t(`Image d'en-tête : photo de la baie du POD02 prise par ${nom}, redessinée en trame de points.`, `Header image: a photo of the POD02 rack taken by ${nom}, redrawn as a dot screen.`)}</li>
+      <li>${t('Police Inter : © The Inter Project Authors, licence SIL Open Font License 1.1, hébergée par le site lui-même.', 'Inter font: © The Inter Project Authors, SIL Open Font License 1.1, hosted by the website itself.')}</li>
+      ${[].concat(accueil.heros).filter((h) => h.credit).map((h) => `<li>${esc(h.credit)}</li>`).join('\n      ')}
       <li>${t('Outils de fabrication du site, non envoyés aux visiteurs : marked et gray-matter, sous licence MIT.', 'Tools used to build the website, never sent to visitors: marked and gray-matter, under the MIT licence.')}</li>
     </ul>
     <h2 id="donnees">${t('Données personnelles et cookies', 'Personal data and cookies')}</h2>
@@ -1142,7 +1052,7 @@ function dataJson({ config, accueil, realisations }) {
     titre: accueil.intro.sousTitre,
     ville: config.contact.localisation,
     disponibilite: config.contact.disponibilite,
-    liens: { email: `mailto:${config.contact.email}`, github: config.contact.github, linkedin: config.contact.linkedin, cv: `${site}/${config.documents.cv}`, jury: `${site}/jury/` },
+    liens: { email: `mailto:${config.contact.email}`, github: config.contact.github, linkedin: config.contact.linkedin, cv: `${site}/${config.documents.cv}` },
     experience: accueil.experience.map(job),
     formation: accueil.formation.map(job),
     realisations: realisations.map((r) => ({ titre: r.titre, type: r.type, date: r.date, statut: r.statut, resume: r.resume, outils: r.technos, competences: r.competences, url: `${site}/realisations/${r.slug}/` })),
@@ -1221,12 +1131,65 @@ async function write(rel, html) {
   await fs.writeFile(file, html);
 }
 
+// --- Retouches de chaque page avant écriture ---------------------------------------
+
+// Dimensions d'une image de public/ (PNG, JPEG, WebP, SVG), lues dans l'en-tête
+// du fichier : sans width/height, la page saute quand l'image arrive.
+const imageSizes = new Map();
+async function imageSize(src) {
+  if (imageSizes.has(src)) return imageSizes.get(src);
+  let size = null;
+  try {
+    const b = await fs.readFile(path.join(ROOT, 'public', decodeURIComponent(src)));
+    if (b.toString('ascii', 1, 4) === 'PNG') size = [b.readUInt32BE(16), b.readUInt32BE(20)];
+    else if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
+      const kind = b.toString('ascii', 12, 16);
+      if (kind === 'VP8 ') size = [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+      else if (kind === 'VP8L') {
+        const n = b.readUInt32LE(21);
+        size = [(n & 0x3fff) + 1, ((n >> 14) & 0x3fff) + 1];
+      } else if (kind === 'VP8X') size = [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+    } else if (b[0] === 0xff && b[1] === 0xd8) {
+      for (let i = 2; i < b.length - 9; ) {
+        const marker = b[i + 1];
+        if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+          size = [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+          break;
+        }
+        i += 2 + b.readUInt16BE(i + 2);
+      }
+    } else if (/\.svg$/i.test(src)) {
+      const head = b.toString('utf8', 0, 2000);
+      const vb = head.match(/viewBox="[\d.\s-]*?([\d.]+)\s+([\d.]+)"/);
+      const w = head.match(/<svg[^>]*\swidth="([\d.]+)"/);
+      const h = head.match(/<svg[^>]*\sheight="([\d.]+)"/);
+      if (w && h) size = [Math.round(w[1]), Math.round(h[1])];
+      else if (vb) size = [Math.round(vb[1]), Math.round(vb[2])];
+    }
+  } catch { /* image absente (brouillon, lien externe) : laissée telle quelle */ }
+  imageSizes.set(src, size);
+  return size;
+}
+
+async function finishPage(html) {
+  // 1. width/height sur les images locales qui n'en ont pas
+  const imgs = [...html.matchAll(/<img src="\/([^"]+)"(?![^>]*\swidth=)/g)];
+  for (const [whole, src] of imgs) {
+    const size = await imageSize(src);
+    if (size) html = html.replace(whole, `${whole} width="${size[0]}" height="${size[1]}"`);
+  }
+  // 2. Lien qui ouvre un nouvel onglet : dit aux lecteurs d'écran (WCAG 3.2.5)
+  const hint = `<span class="visually-hidden"> (${t('nouvel onglet', 'new tab')})</span>`;
+  return html.replace(/(<a\b[^>]*\starget="_blank"[^>]*>)([\s\S]*?)<\/a>/g, (m, open, inner) =>
+    /aria-label=/.test(open) || inner.includes(hint) ? m : `${open}${inner}${hint}</a>`);
+}
+
 // Page HTML dans la langue en cours : /en/<chemin> pour l'anglais
 async function writePage(p, html) {
   const rel = `${lang === 'en' ? 'en' : ''}${p}${p.endsWith('/') ? 'index.html' : ''}`;
   // Espaces en fin de ligne (laissés par les gabarits quand un bloc est vide) retirés
   const out = (lang === 'fr' ? typo(html) : html).replace(/[ \t]+$/gm, '');
-  await write(rel, out);
+  await write(rel, await finishPage(out));
 }
 
 export async function build({ drafts = !!process.env.DRAFTS } = {}) {
@@ -1297,13 +1260,9 @@ export async function build({ drafts = !!process.env.DRAFTS } = {}) {
       description: t('Veille technologique : cybersécurité, intelligence artificielle et facturation électronique, avec mes synthèses.', 'Technology watch: cybersecurity, artificial intelligence and e-invoicing, with my syntheses.'),
       body: pageVeille({ veille, pages, nbFlux }),
     });
-    await page('/jury/', {
-      kind: 'jury',
-      active: 'jury',
-      title: `${nom} — ${t('Portfolio BTS SIO (vue jury)', 'BTS SIO portfolio (jury view)')}`,
-      description: t(`Vue rapide jury du portfolio BTS SIO SISR de ${nom} : tout le contenu sur une page, imprimable.`, `Quick jury view of ${nom}'s BTS SIO SISR portfolio: all the content on one printable page.`),
-      body: pageJury({ config, accueil, realisations, veille, pages }),
-    });
+    // Ancienne vue jury (retirée en décembre 2026) : les liens déjà donnés
+    // mènent à l'accueil plutôt qu'à une page introuvable
+    await writePage('/jury/', `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${url('/')}"><link rel="canonical" href="${url('/')}">`);
 
     for (const [i, r] of realisations.entries()) {
       await page(`/realisations/${r.slug}/`, {
@@ -1326,7 +1285,7 @@ export async function build({ drafts = !!process.env.DRAFTS } = {}) {
       }
     }
 
-    await page('/mentions-legales/', { title: `${t('Mentions légales', 'Legal notice')} · ${nom}`, description: t('Mentions légales du site.', 'Legal notice of the website.'), body: pageMentions(config) });
+    await page('/mentions-legales/', { title: `${t('Mentions légales', 'Legal notice')} · ${nom}`, description: t('Mentions légales du site.', 'Legal notice of the website.'), body: pageMentions(config, accueil) });
     if (config.formulaire?.cle) await page('/message-envoye/', { title: `${t('Message envoyé', 'Message sent')} · ${nom}`, description: t('Message envoyé.', 'Message sent.'), body: pageMessageEnvoye() });
 
     if (lang === 'fr') {

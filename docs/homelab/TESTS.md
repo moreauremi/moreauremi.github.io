@@ -14,7 +14,7 @@ Chaque ligne : la commande (ou le geste), puis le résultat attendu. Noter dans 
 | `grep -l '<script>' dist/**/*.html` | aucun script en ligne (`theme-init.js` externe) |
 | `grep -c 'style="' dist/index.html` | 0 |
 | `ls dist/assets/` | noms avec empreinte (`styles.<hash>.css`, `main.<hash>.js`) |
-| `npm run dev`, puis ouvrir `/`, `/realisations/dashu/`, `/veille/`, `/jury/`, `/en/` | rendu identique au site de décembre ; bascule clair/sombre ; aucune erreur dans la console |
+| `npm run dev`, puis ouvrir `/`, `/realisations/dashu/`, `/veille/`, `/en/` | rendu identique au site de décembre ; bascule clair/sombre ; aucune erreur dans la console |
 | Mentions légales | hébergeur = auto-hébergement + Cloudflare ; journaux et durée annoncés |
 
 ## Phase 2 : le conteneur
@@ -49,7 +49,7 @@ Chaque ligne : la commande (ou le geste), puis le résultat attendu. Noter dans 
 | `dig NS remim.me +short` | serveurs de noms Cloudflare |
 | `curl -sI https://preview.remim.me/` | `200`, `server: cloudflare`, CSP présente |
 | Lighthouse (mobile et ordinateur) sur preview | ≥ 95 dans les quatre catégories (RémiOS : 100) |
-| axe DevTools sur `/`, `/jury/`, `/veille/`, `/en/` | aucune violation sérieuse ou critique |
+| axe DevTools sur `/`, `/veille/`, `/en/` | aucune violation sérieuse ou critique |
 | Console du navigateur | aucune erreur CSP, ni dans un thème ni dans l'autre |
 | Formulaire (envoi réel, avec l'accord de Rémi) | message reçu dans Gmail ; remerciement affiché |
 | GoatCounter sur preview | **non** compté (le nom d'hôte n'est pas remim.me) |

@@ -33,17 +33,55 @@ export default {
   },
 
   // --- Image d'en-tête ------------------------------------------------------
-  // Photo redessinée en trame de points par src/main.js.
-  // focus : point de l'image à garder au centre du cadre (0 à 1, horizontal puis vertical).
-  heros: {
-    image: 'captures/depannage-serveurs-tp/baie-pod02.webp',
-    focus: [0.5, 0.42],
-    // Zone de l'image (fractions) où clignotent les voyants des ports du switch
-    voyants: { x: [0.13, 0.72], y: [0.31, 0.45] },
-    legende: 'POD02 · Catalyst 2960-XR · relancé depuis l’invite switch:',
-    lien: '/realisations/depannage-serveurs-tp/',
-    en: { legende: 'POD02 · Catalyst 2960-XR · rebooted from the switch: prompt' },
-  },
+  // Une ou plusieurs photos : à chaque visite, src/main.js en tire une au hasard
+  // et la redessine en trame de points. Deux cadrages :
+  //   focus : point de l'image gardé au centre, la photo couvre tout le bandeau ;
+  //   repere + place : deux hauteurs de l'image (haut, bas) et un centre en x,
+  //     en fractions de l'image, posés aux fractions voulues du bandeau. La photo
+  //     est réduite s'il le faut, ses bords se fondent dans le fond.
+  // voyants (facultatif) : zone de l'image où clignotent des voyants.
+  // animation (facultatif), une dizaine de secondes après l'apparition :
+  //   'soleil' : soleil teinté de jaune, ses rayons tournent de quelques degrés ;
+  //   'lisere' : les points lumineux (liseré de l'atmosphère) respirent.
+  // lien : page du site, ou adresse complète (ouverte dans un nouvel onglet).
+  // credit : ligne des crédits dans les mentions légales.
+  heros: [
+    {
+      // Lever de soleil vu de l'ISS le 6 août 2024 au-dessus du Pacifique, au nord
+      // d'Auckland (NASA, domaine public), fichier « An orbital sunrise colorfully
+      // illuminates the Earth's atmosphere (iss071e439624).jpg » de Wikimedia
+      // Commons, réduit à 1600 px de large et converti en WebP.
+      image: 'captures/accueil/iss-lever-de-soleil-2024.webp',
+      // Liseré de l'atmosphère un peu sous le milieu du bandeau
+      focus: [0.53, 0.45],
+      animation: 'lisere',
+      legende: "Lever de soleil vu de l'ISS, 6 août 2024 · NASA",
+      lien: 'https://commons.wikimedia.org/wiki/File:An_orbital_sunrise_colorfully_illuminates_the_Earth%27s_atmosphere_(iss071e439624).jpg',
+      credit: "Image d'en-tête : lever de soleil au-dessus du Pacifique photographié depuis la Station spatiale internationale le 6 août 2024, NASA, domaine public, redessiné en trame de points.",
+      en: {
+        legende: 'Sunrise seen from the ISS, 6 August 2024 · NASA',
+        credit: 'Header image: sunrise over the Pacific photographed from the International Space Station on 6 August 2024, NASA, public domain, redrawn as a dot screen.',
+      },
+    },
+    {
+      // Lever de soleil vu de l'ISS le 13 novembre 2025 au-dessus du Pacifique
+      // (NASA, domaine public), fichier « An orbital sunrise bursts above Earth's
+      // horizon (iss073e1068530).jpg » de Wikimedia Commons, réduit à 1600 px de
+      // large et converti en WebP.
+      image: 'captures/accueil/iss-lever-de-soleil-2025.webp',
+      // Le soleil est au bord gauche de la photo : recadrage calé à gauche, liseré
+      // de l'atmosphère un peu sous le milieu
+      focus: [0, 0.55],
+      animation: 'soleil',
+      legende: "Lever de soleil vu de l'ISS, 13 novembre 2025 · NASA",
+      lien: 'https://commons.wikimedia.org/wiki/File:An_orbital_sunrise_bursts_above_Earth%27s_horizon_(iss073e1068530).jpg',
+      credit: "Image d'en-tête : lever de soleil au-dessus du Pacifique photographié depuis la Station spatiale internationale le 13 novembre 2025, NASA, domaine public, redessiné en trame de points.",
+      en: {
+        legende: 'Sunrise seen from the ISS, 13 November 2025 · NASA',
+        credit: 'Header image: sunrise over the Pacific photographed from the International Space Station on 13 November 2025, NASA, public domain, redrawn as a dot screen.',
+      },
+    },
+  ],
 
   // --- Sélection : réalisations mises en avant (page Réalisations) ---------
   // Avec images : grand carrousel. images: [] : carte de texte (deux par ligne).

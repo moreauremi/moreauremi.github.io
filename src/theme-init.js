@@ -8,8 +8,14 @@
   d.classList.add('js');
   try {
     var t = localStorage.getItem('theme');
-    if (t === 'light' || t === 'dark') d.dataset.theme = t;
+    if (t === 'light' || t === 'dark') {
+      d.dataset.theme = t;
+      return;
+    }
   } catch (e) {
-    // Stockage refusé (navigation privée, cookies bloqués) : thème par défaut
+    // Stockage refusé (navigation privée, cookies bloqués) : réglage du système
   }
+  // Sans choix mémorisé : le réglage clair/sombre de l'appareil l'emporte sur
+  // le thème par défaut de la page
+  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) d.dataset.theme = 'light';
 })();
