@@ -1,6 +1,81 @@
 {
-  "miseAJour": "2026-12-01",
+  "miseAJour": "2026-12-07",
   "actualites": [
+    {
+      "id": "3be6bfac0cc8",
+      "date": "2026-12-04",
+      "titre": "Adopt AI 2026 : l'industrialisation de l'IA à l'épreuve des coûts et de la souveraineté",
+      "source": "Le Monde Informatique, IA",
+      "url": "https://www.lemondeinformatique.fr/donnees-ia/adopt-ai-2026-l-industrialisation-de-l-ia-a-l-epreuve-des-couts-et-de-la-souverainete",
+      "resume": "Le sommet Adopt AI met l’accent sur le passage de l’expérimentation à l’industrialisation de l’IA, notamment son intégration aux systèmes d’information et la rentabilité des investissements. Les échanges portent aussi sur les coûts et la souveraineté technologique, des enjeux à considérer par une PME avant un déploiement à l’échelle.",
+      "tags": [
+        "coûts",
+        "souveraineté",
+        "usages en entreprise"
+      ]
+    },
+    {
+      "id": "3aa678db69d4",
+      "date": "2026-12-03",
+      "titre": "OpenAI déploie ses agents autonomes Dots en France sur ChatGPT Plus et Enterprise",
+      "source": "ZDNet France",
+      "url": "https://www.zdnet.fr/actualites/openai-deploie-ses-agents-autonomes-dots-en-france-sur-chatgpt-plus-et-enterprise-509229.htm#xtor=RSS-1",
+      "resume": "OpenAI étend la disponibilité de ses agents Dots en France et les active par défaut dans ChatGPT Enterprise ; ils peuvent exécuter des tâches en continu et se connecter à des services tiers. Pour une PME, leur déploiement nécessite de cadrer les permissions, la gouvernance et les coûts.",
+      "tags": [
+        "agents IA",
+        "usages en entreprise",
+        "coûts"
+      ]
+    },
+    {
+      "id": "9be059a1c585",
+      "date": "2026-12-03",
+      "titre": "IA en entreprise : du réflexe individuel au grand désordre collectif ?",
+      "source": "ZDNet France",
+      "url": "https://www.zdnet.fr/actualites/ia-en-entreprise-du-reflexe-individuel-au-grand-desordre-collectif-509149.htm#xtor=RSS-1",
+      "resume": "Une étude rapporte des gains de temps individuels liés à l’IA, mais ceux-ci se traduisent peu en valeur collective : une partie est consacrée à vérifier les résultats, et seule une minorité du temps gagné est réinvestie dans des activités productives. Pour une PME, la qualité des données et la mesure des résultats comptent autant que l’adoption des outils.",
+      "tags": [
+        "productivité",
+        "usages en entreprise"
+      ]
+    },
+    {
+      "id": "3ef8843feb69",
+      "date": "2026-12-03",
+      "titre": "IA générative au travail : apprendre à douter de la machine",
+      "source": "Journal du Net",
+      "url": "https://www.journaldunet.com/intelligence-artificielle/1559135-ia-generative-au-travail-apprendre-a-douter-de-la-machine/",
+      "resume": "L’article rapporte que de nombreux salariés utilisent l’IA générative, parfois avec un compte personnel et sans formation, et souligne le risque de prendre des réponses convaincantes pour des informations exactes. Pour une PME, former les équipes au discernement et à la vérification des résultats est aussi important que leur apprendre à utiliser l’outil.",
+      "tags": [
+        "IA générative",
+        "usages en entreprise"
+      ]
+    },
+    {
+      "id": "9cc26464be36",
+      "date": "2026-12-03",
+      "titre": "Cybersécurité : face aux attaques dopées à l’IA, AWS veut automatiser la riposte",
+      "source": "ZDNet France",
+      "url": "https://www.zdnet.fr/actualites/cybersecurite-face-aux-attaques-dopees-a-lia-aws-veut-automatiser-la-riposte-509186.htm#xtor=RSS-1",
+      "resume": "AWS décrit une accélération de la découverte de systèmes vulnérables et préconise d’automatiser certaines étapes de leur détection et correction, avec validation des correctifs. Pour une PME, l’article souligne aussi l’importance de réagir rapidement aux menaces et de contrôler les agents IA utilisés en entreprise.",
+      "tags": [
+        "cybersécurité",
+        "agents IA"
+      ]
+    },
+    {
+      "id": "74d4a4023370",
+      "date": "2026-12-03",
+      "titre": "Analyse d'impact IA : une seule note de risque pour plusieurs droits fondamentaux, convertie depuis l'AIPD",
+      "source": "Journal du Net",
+      "url": "https://www.journaldunet.com/cybersecurite/1559467-analyse-d-impact-ia-une-seule-note-de-risque-pour-plusieurs-droits-fondamentaux-convertie-depuis-l-aipd/",
+      "resume": "Un projet du Bureau européen de l’IA propose de réutiliser certaines parties d’une AIPD dans l’analyse d’impact sur les droits fondamentaux, mais il n’a pas encore été adopté. Pour une PME, il s’agit d’un document à suivre, notamment pour comprendre comment documenter les risques concernant les données personnelles et d’autres droits.",
+      "tags": [
+        "AI Act",
+        "données personnelles",
+        "réglementation"
+      ]
+    },
     {
       "id": "4e2ebf3156e5",
       "date": "2026-12-01",

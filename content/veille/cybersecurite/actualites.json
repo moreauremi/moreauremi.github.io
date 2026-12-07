@@ -1,6 +1,83 @@
 {
-  "miseAJour": "2026-12-01",
+  "miseAJour": "2026-12-07",
   "actualites": [
+    {
+      "id": "bbc14da1f187",
+      "date": "2026-12-05",
+      "titre": "Piraté par un logiciel espion ? Changer de mot de passe ne suffit pas, voici le geste qui compte",
+      "source": "01net, sécurité",
+      "url": "https://www.01net.com/actualites/pirate-par-un-logiciel-espion-changer-de-mot-de-passe-ne-suffit-pas-voici-le-geste-qui-compte.html",
+      "resume": "Selon Outpost24, des infostealers ont dérobé des identifiants, notamment des cookies de session qui peuvent permettre de contourner la double authentification ; changer son mot de passe ne suffit donc pas toujours à protéger un compte compromis. Ces logiciels peuvent être installés via un faux logiciel ou une pièce jointe piégée, ce qui concerne aussi les postes des PME.",
+      "tags": [
+        "cybercriminalité",
+        "contrôle d’accès",
+        "hameçonnage"
+      ]
+    },
+    {
+      "id": "7eee6410dd9b",
+      "date": "2026-12-04",
+      "titre": "NIS 2 : la Bretagne mobilise ses experts cyber pour accompagner 1 700 établissements",
+      "source": "Le Monde Informatique, sécurité",
+      "url": "https://www.lemondeinformatique.fr/cybersecurite-conformite/nis-2-la-bretagne-mobilise-ses-experts-cyber-pour-accompagner-1-700-etablissements",
+      "resume": "Bretagne Cyber Alliance organise cinq rendez-vous pour accompagner les établissements bretons concernés par les futures obligations de NIS 2. Les rencontres doivent présenter les exigences et aider les organisations à engager leur mise en conformité, notamment la gestion des risques et la notification des incidents ; les PME industrielles concernées peuvent ainsi s’informer sur les démarches à anticiper.",
+      "tags": [
+        "NIS2",
+        "réglementation",
+        "PME"
+      ]
+    },
+    {
+      "id": "30c82da23471",
+      "date": "2026-12-03",
+      "titre": "Foxconn reconnaît la compromission de ses serveurs",
+      "source": "InCyber",
+      "url": "https://incyber.org/article/foxconn-reconnait-compromission-serveurs/",
+      "resume": "Foxconn reconnaît que des cybercriminels ont compromis certains de ses serveurs ; un groupe de rançongiciel affirme avoir volé des données et en a publié des échantillons, sans que l’entreprise confirme la nature ni le volume des informations concernées. L’industriel indique avoir corrigé les vulnérabilités et bloqué les accès compromis, un incident qui souligne les risques pour les données et les accès d’usine.",
+      "tags": [
+        "rançongiciel",
+        "fuite de données",
+        "systèmes industriels (OT)"
+      ]
+    },
+    {
+      "id": "61a1ae2f88c0",
+      "date": "2026-12-03",
+      "titre": "Après une cyberattaque, Macompta.fr coupe l’accès à son logiciel de comptabilité et de facturation",
+      "source": "01net, sécurité",
+      "url": "https://www.01net.com/actualites/apres-une-cyberattaque-macompta-fr-coupe-lacces-a-son-logiciel-de-comptabilite-et-de-facturation.html",
+      "resume": "Après une cyberattaque, l’éditeur Macompta.fr a suspendu temporairement l’accès à sa plateforme pour sécuriser ses systèmes ; l’accès semblait rétabli au moment de l’article. Un pirate affirme avoir dérobé des factures, des IBAN et des pièces d’identité, mais l’entreprise n’a pas confirmé le vol, un risque à considérer par les PME dépendantes de prestataires numériques.",
+      "tags": [
+        "PME",
+        "fuite de données",
+        "chaîne d'approvisionnement"
+      ]
+    },
+    {
+      "id": "087c33d269f8",
+      "date": "2026-12-02",
+      "titre": "Multiples vulnérabilités dans Mitel MiCollab et MiVoice Business Solution Virtual Instance (02 décembre 2026)",
+      "source": "CERT-FR, alertes",
+      "url": "https://www.cert.cyber.gouv.fr/alerte/CERTFR-2026-ALE-018/",
+      "resume": "Le CERT-FR signale l’exploitation active de vulnérabilités dans Mitel MiCollab et MiVoice Business Solution Virtual Instance, avec plusieurs compromissions connues. Dans l’attente de correctifs pour certaines versions, l’avis recommande des mesures de durcissement et la recherche d’indicateurs de compromission, notamment pour les organisations qui utilisent ces solutions.",
+      "tags": [
+        "vulnérabilité",
+        "surveillance"
+      ]
+    },
+    {
+      "id": "2a66dc972ba9",
+      "date": "2026-12-01",
+      "titre": "IoT : Mirai, routeurs et vieilles failles, le trio qui nourrit la hausse des attaques en 2026",
+      "source": "Silicon",
+      "url": "https://www.silicon.fr/cybersecurite-1371/iot-mirai-routeurs-et-vieilles-failles-le-trio-qui-nourrit-la-hausse-des-attaques-en-2026-230766",
+      "resume": "Un rapport de Zscaler signale une hausse des attaques contre les équipements IoT et OT, souvent fondées sur des botnets, des appareils exposés et des vulnérabilités anciennes ou récemment divulguées. Les routeurs et caméras sont les principales cibles citées, ce qui rappelle aux PME industrielles l’importance de protéger et mettre à jour leurs équipements connectés.",
+      "tags": [
+        "systèmes industriels (OT)",
+        "vulnérabilité",
+        "surveillance"
+      ]
+    },
     {
       "id": "cf9565557582",
       "date": "2026-12-01",

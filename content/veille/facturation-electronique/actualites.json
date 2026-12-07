@@ -1,6 +1,32 @@
 {
-  "miseAJour": "2026-11-23",
+  "miseAJour": "2026-12-07",
   "actualites": [
+    {
+      "id": "1b02af1dd192",
+      "date": "2026-12-02",
+      "titre": "Gel de la facturation électronique pour les PME : serait-ce une erreur ?",
+      "source": "Finyear",
+      "url": "https://finyear.com/gel-de-la-facturation-electronique-pour-les-pme-serait-ce-une-erreur/",
+      "resume": "Cette tribune examine une proposition de moratoire pour les PME et rapporte que des difficultés de coût, de choix de plateforme et d’adaptation des logiciels sont reconnues. Le calendrier qu’elle cite maintient la réception obligatoire depuis le 1er septembre 2026 et prévoit l’émission pour les PME au 1er septembre 2027, ce qui concerne leur préparation et l’accompagnement par les intégrateurs ERP.",
+      "tags": [
+        "PME",
+        "calendrier",
+        "ERP"
+      ]
+    },
+    {
+      "id": "9f7a3c00927b",
+      "date": "2026-11-30",
+      "titre": "Facturation électronique : 200 milliards d’euros de factures émises depuis le 1er septembre 2026",
+      "source": "DAF Magazine",
+      "url": "https://www.daf-mag.fr/bi-1244/transformation-processus-2133/facturation-electronique-200-milliards-deuros-de-factures-emises-depuis-le-1er-septembre-2026-28397",
+      "resume": "Le premier bilan de la réforme fait état de 60 millions de factures émises pour 200 milliards d’euros au 24 novembre 2026, et indique que près de 75 % des entreprises ciblées sont inscrites dans l’annuaire. Pour les PME et leurs intégrateurs ERP, ces données soulignent l’importance du raccordement aux plateformes agréées, tandis que des incidents cyber signalés par des plateformes appellent à la vigilance.",
+      "tags": [
+        "PME",
+        "plateformes agréées",
+        "annuaire"
+      ]
+    },
     {
       "id": "4cfcfb7556bd",
       "date": "2026-11-23",
