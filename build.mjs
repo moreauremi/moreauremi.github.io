@@ -12,11 +12,23 @@
 // =============================================================================
 
 import crypto from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import matter from 'gray-matter';
 import { Marked } from 'marked';
+
+// Version affichée en pied de page : le commit construit (7 caractères, comme
+// dans health.txt et les journaux de publication). Sur le serveur, le build se
+// fait dans un dépôt extrait à ce commit ; hors dépôt Git, rien n'est affiché.
+const VERSION = (() => {
+  try {
+    return execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  } catch {
+    return '';
+  }
+})();
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const CONTENT = path.join(ROOT, 'content');
@@ -519,7 +531,7 @@ function footer(config, { frHref, enHref }) {
       </div>
     </div>
     <div class="site-footer__bottom">
-      <p>© ${new Date().getFullYear()} ${esc(config.identite.nom)} · ${esc(c.localisation)}</p>
+      <p>© ${new Date().getFullYear()} ${esc(config.identite.nom)} · ${esc(c.localisation)}${VERSION ? ` · version ${esc(VERSION)}` : ''}</p>
       <p>
         ${lang === 'fr'
           ? `<a class="text-link" href="${enHref}" hreflang="en" lang="en">English</a>`
