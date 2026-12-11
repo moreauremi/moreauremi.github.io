@@ -292,6 +292,40 @@ const TYPE_IDS = ['entreprise', 'formation', 'perso'];
 const typeLabel = (type) => ({ entreprise: t('Entreprise', 'Work'), formation: t('Formation', 'School'), perso: t('Perso', 'Personal') })[type] || type;
 const typeGroup = (type) => ({ entreprise: t('En entreprise (1Life)', 'At work (1Life)'), formation: t('En formation', 'At school'), perso: t('Projets personnels', 'Personal projects') })[type] || type;
 
+// --- Ordres de fabrication ------------------------------------------------------
+// Thème « Atelier » : chaque réalisation est présentée comme un ordre de
+// fabrication (OF) de l'ERP que je paramètre chez 1Life. Rien de nouveau à
+// écrire dans les fiches : tout se déduit de ce qu'elles contiennent déjà.
+//   numéro          rang chronologique sur le site, OF/<année de début>/<rang>
+//   état            planifié, en fabrication ou livré, d'après le champ statut
+//   poste de charge le type de la fiche (entreprise, formation, perso)
+//   nomenclature    les technos de la fiche ; la stack de fiches.js sur sa page
+
+const ETATS = ['planifie', 'encours', 'livre'];
+const etatLabel = (e) => ({ planifie: t('Planifié', 'Planned'), encours: t('En fabrication', 'In production'), livre: t('Livré', 'Delivered') })[e];
+
+// Un brouillon n'est pas encore lancé ; « en cours » est en fabrication ;
+// tout le reste (terminé, publié, en service, en ligne) est livré.
+function etatOf(r) {
+  const s = String(r.statut || '').toLowerCase();
+  if (r.brouillon || /planifi|à venir|planned/.test(s)) return 'planifie';
+  if (/en cours|in progress/.test(s)) return 'encours';
+  return 'livre';
+}
+const debutOf = (date) => normDate(date).split('/')[0];
+const finOf = (date) => normDate(date).split('/').pop();
+
+// Numéros et états, posés sur la liste triée du plus récent au plus ancien.
+// Le rang suit le même ordre, retourné : la plus ancienne réalisation est
+// l'OF 0001, et les numéros se suivent dans toutes les listes du site.
+function numeroterOF(list) {
+  const chrono = [...list].reverse();
+  chrono.forEach((r, i) => {
+    r.of = `OF/${debutOf(r.date).slice(0, 4)}/${String(i + 1).padStart(4, '0')}`;
+    r.etat = etatOf(r);
+  });
+}
+
 async function loadRealisations(drafts) {
   const dir = path.join(CONTENT, 'realisations');
   const files = (await fs.readdir(dir)).filter((f) => f.endsWith('.md') && !f.endsWith('.en.md'));
@@ -319,6 +353,7 @@ async function loadRealisations(drafts) {
     });
   }
   list.sort((a, b) => sortKey(b.date).localeCompare(sortKey(a.date)) || a.slug.localeCompare(b.slug));
+  numeroterOF(list);
   return list;
 }
 
@@ -499,29 +534,10 @@ function footer(config, { frHref, enHref }) {
 
 // --- Blocs partagés ---------------------------------------------------------------
 
-function rowHtml(r, i) {
-  return `<article class="row${delay(i)}" data-type="${esc(r.type)}" data-reveal>
-      <div class="row__meta">
-        <h3><a class="row__link" href="${url(`/realisations/${r.slug}/`)}">${esc(r.nom)}</a></h3>
-        <p class="row__status">${esc(r.typeLabel)} · ${esc(r.dateLabel)}</p>
-      </div>
-      <div class="row__content">
-        <p class="row__summary"${langAttr(r.lang)}>${esc(r.resumeCourt)}</p>
-        <div class="row__footer">
-          <p class="tags">${r.technos.slice(0, 5).map(esc).join(' · ')}${r.technos.length > 5 ? ` · +${r.technos.length - 5}` : ''}</p>
-          <ul class="link-list">
-            <li><a class="text-link" href="${url(`/realisations/${r.slug}/`)}" tabindex="-1" aria-hidden="true">${t('Fiche', 'Read')}</a></li>
-            ${r.github ? `<li>${linkHtml(r.github, 'Code', { cls: 'text-link' })}</li>` : ''}
-          </ul>
-        </div>
-      </div>
-    </article>`;
-}
-
 // En-tête des pages (titre de page)
 function pageIntro({ eyebrow, titre, lead, leadLang }) {
   return `<header class="page-intro" data-reveal>
-    <p class="eyebrow">${eyebrow}</p>
+    <p class="surtitre">${eyebrow}</p>
     <h1>${titre}</h1>
     ${lead ? `<div class="lead"${langAttr(leadLang)}>${lead}</div>` : ''}
   </header>`;
@@ -575,6 +591,117 @@ function meterHtml(config, n) {
   return `<span class="meter" role="img" aria-label="${esc(nom)}, ${String(n).replace('.', t(',', '.'))} ${t('sur', 'out of')} 4">${segs}</span><span class="lvl">${esc(nom.toLowerCase())}</span>`;
 }
 
+// --- Blocs du thème Atelier ---------------------------------------------------------
+
+// État d'un OF : trois segments (planifié, en fabrication, livré) et son nom.
+// Les segments sont décoratifs : l'état est écrit à côté.
+const etatHtml = (e) => `<span class="etat etat--${e}"><span class="etat__steps" aria-hidden="true"><i></i><i></i><i></i></span>${etatLabel(e)}</span>`;
+
+// Poste de charge (content/accueil.js, atelier.postes) : où l'OF a été fabriqué
+const posteHtml = (atelier, type) => `<span class="poste poste--${esc(type)}"><i aria-hidden="true"></i>${esc(atelier.postes[type] || typeLabel(type))}</span>`;
+
+// Une ligne de la liste des OF. Toute la ligne mène à la fiche (lien étiré,
+// comme les lignes d'avant). Les en-têtes de colonne sont visuels : chaque
+// cellule porte aussi son libellé pour les lecteurs d'écran.
+function ofRowHtml(r, atelier) {
+  const sr = (s) => `<span class="visually-hidden">${s} : </span>`;
+  // Deux articles au plus, et le second seulement s'il tient en entier
+  // dans la colonne (sinon il serait coupé) : « +n » dit combien il en reste.
+  const shown = r.technos.slice(0, 1);
+  if (r.technos[1] && r.technos[0].length + r.technos[1].length <= 13) shown.push(r.technos[1]);
+  return `<article class="row of-row" data-type="${esc(r.type)}" data-etat="${r.etat}">
+      <p class="of-row__num">${sr(t('Ordre de fabrication', 'Manufacturing order'))}${esc(r.of)}</p>
+      <div class="of-row__title">
+        <h3><a class="row__link" href="${url(`/realisations/${r.slug}/`)}"${langAttr(r.lang)}>${esc(r.nom)}</a></h3>
+        <p class="of-row__date">${esc(r.dateLabel)}</p>
+      </div>
+      <p class="of-row__poste">${sr(t('Poste de charge', 'Work centre'))}${posteHtml(atelier, r.type)}</p>
+      <p class="of-row__etat">${sr(t('État', 'Status'))}${etatHtml(r.etat)}</p>
+      <p class="of-row__nomen">${sr(t('Nomenclature', 'Bill of materials'))}${shown.map((x) => `<span class="art">${esc(x)}</span>`).join('')}${r.technos.length > shown.length ? `<span class="art art--more">+${r.technos.length - shown.length}</span>` : ''}</p>
+      <span class="of-row__go" aria-hidden="true">→</span>
+    </article>`;
+}
+
+function ofListHtml(list, atelier) {
+  return `<div class="rows of-list">
+    <div class="of-list__head" aria-hidden="true">
+      <span>${t('N° OF', 'MO no.')}</span><span>${t('Désignation', 'Description')}</span><span>${t('Poste de charge', 'Work centre')}</span><span>${t('État', 'Status')}</span><span>${t('Nomenclature', 'Bill of materials')}</span>
+    </div>
+    ${list.map((r) => ofRowHtml(r, atelier)).join('\n    ')}
+  </div>`;
+}
+
+// Indicateurs de l'accueil, comme le tableau de bord d'un ERP
+function kpisHtml({ atelier, realisations }) {
+  const n = (e) => realisations.filter((r) => r.etat === e).length;
+  const technos = new Set(realisations.flatMap((r) => r.technos.map((x) => x.toLowerCase()))).size;
+  const premier = [...realisations].map((r) => debutOf(r.date)).sort()[0];
+  const enFab = n('encours');
+  const planifies = n('planifie');
+  const detailLivres = [
+    enFab ? t(`${enFab} en fabrication`, `${enFab} in production`) : '',
+    planifies ? t(`${planifies} planifié${planifies > 1 ? 's' : ''}`, `${planifies} planned`) : '',
+  ].filter(Boolean).join(' · ');
+  return `<section class="shell" aria-label="${t('Indicateurs', 'Key figures')}" data-reveal>
+<div class="kpis">
+  <div class="kpi">
+    <p class="kpi__label">${t('Ordres de fabrication', 'Manufacturing orders')}</p>
+    <p class="kpi__value">${realisations.length}<small>${t('depuis', 'since')} ${esc(fmtDate(premier.slice(0, 7)))}</small></p>
+    <p class="kpi__bar" aria-hidden="true">${realisations.map((r) => `<i class="etat-${r.etat}"></i>`).join('')}</p>
+  </div>
+  <div class="kpi">
+    <p class="kpi__label">${t('Livrés', 'Delivered')}</p>
+    <p class="kpi__value kpi__value--ok">${n('livre')}${detailLivres ? `<small>${detailLivres}</small>` : ''}</p>
+  </div>
+  <div class="kpi">
+    <p class="kpi__label">${t('Articles en nomenclature', 'Items in bills of materials')}</p>
+    <p class="kpi__value">${technos}<small>${t('technos distinctes', 'distinct technologies')}</small></p>
+  </div>
+  <div class="kpi">
+    <p class="kpi__label">${t('Poste actuel', 'Current position')}</p>
+    <p class="kpi__value kpi__value--text">${esc(atelier.posteActuel)}</p>
+  </div>
+</div>
+</section>`;
+}
+
+// MCD (modèle conceptuel de données, notation Merise) du contenu du site.
+// Dessiné en SVG dans la page : les couleurs viennent des classes (styles.css),
+// donc il suit le thème clair ou sombre. Pas d'attribut style (CSP).
+function mcdSvg() {
+  const ROW = 22;
+  const ent = (x, y, nom, attrs) => {
+    const h = 34 + attrs.length * ROW + 12;
+    return `<g transform="translate(${x},${y})">
+      <rect class="mcd__box" width="200" height="${h}" rx="6"/>
+      <path class="mcd__head" d="M0 6a6 6 0 0 1 6-6h188a6 6 0 0 1 6 6v28H0z"/>
+      <text class="mcd__ent" x="14" y="22">${nom}</text>
+      ${attrs.map((a, i) => `<text class="mcd__attr${i === 0 ? ' mcd__attr--id' : ''}" x="14" y="${57 + i * ROW}">${a}</text>`).join('')}
+    </g>`;
+  };
+  const asso = (cx, cy, nom) => {
+    const w = nom.length * 8 + 26;
+    return `<rect class="mcd__asso" x="${cx - w / 2}" y="${cy - 16}" width="${w}" height="32" rx="16"/><text class="mcd__asso-t" x="${cx}" y="${cy + 4.5}">${nom}</text>`;
+  };
+  const card = (x, y, v, end) => `<text class="mcd__card${end ? ' mcd__card--end' : ''}" x="${x}" y="${y}">${v}</text>`;
+  const line = (x1, y1, x2, y2) => `<line class="mcd__line" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  const label = t(
+    'MCD du site : une réalisation est fabriquée dans un poste de charge (1,1), utilise une ou plusieurs technos (1,n) et mobilise une ou plusieurs compétences (1,n).',
+    'Conceptual data model of the site: a project is made at one work centre (1,1), uses one or more technologies (1,n) and draws on one or more skills (1,n).',
+  );
+  return `<svg class="mcd" viewBox="0 0 980 480" role="img" aria-label="${esc(label)}">
+    ${line(200, 112, 390, 112)}${line(590, 112, 780, 112)}${line(490, 196, 490, 330)}
+    ${asso(295, 112, t('RÉALISÉE DANS', 'MADE AT'))}${asso(685, 112, t('UTILISE', 'USES'))}${asso(490, 262, t('MOBILISE', 'DRAWS ON'))}
+    ${card(205, 100, '0,n')}${card(385, 100, '1,1', true)}
+    ${card(595, 100, '1,n')}${card(775, 100, '0,n', true)}
+    ${card(500, 222, '1,n')}${card(500, 320, '0,n')}
+    ${ent(0, 50, t('POSTE_DE_CHARGE', 'WORK_CENTRE'), ['code', t('nom', 'name'), 'type'])}
+    ${ent(390, 40, t('REALISATION', 'PROJECT'), [t('num_of', 'mo_no'), t('titre', 'title'), t('etat', 'status'), t('date_debut', 'start_date'), t('date_fin', 'end_date')])}
+    ${ent(780, 50, 'TECHNO', ['code', t('nom', 'name'), t('categorie', 'category')])}
+    ${ent(390, 330, t('COMPETENCE', 'SKILL'), ['code', t('libelle', 'label'), t('bloc', 'block')])}
+  </svg>`;
+}
+
 // --- Accueil ------------------------------------------------------------------
 
 function pageAccueil({ config, accueil, realisations }) {
@@ -603,19 +730,26 @@ function pageAccueil({ config, accueil, realisations }) {
     ].filter(Boolean).join(' ');
     return `<a class="hero__caption" href="${esc(externe ? h.lien : url(h.lien))}"${externe ? ' target="_blank" rel="noopener noreferrer"' : ''} ${data}${i ? ' hidden' : ''}>${esc(h.legende)}<span aria-hidden="true"> →</span>${fiche ? `<span class="visually-hidden"> : ${t('fiche', 'project')} « ${esc(fiche.nom)} »</span>` : ''}</a>`;
   };
-  const hero = `<div class="hero">
+  // Thème Atelier : l'image d'en-tête n'est plus affichée (atelier.imageEntete
+  // dans content/accueil.js la remet ; le code et les photos sont gardés).
+  const atelier = accueil.atelier;
+  const hero = atelier.imageEntete
+    ? `<div class="hero">
   <canvas class="hero__canvas" aria-hidden="true"></canvas>
   ${heros.map(heroCaption).join('\n  ')}
-</div>`;
+</div>`
+    : '';
 
-  const intro = `<section class="shell intro" aria-labelledby="nom">
+  const intro = `<section class="shell intro${atelier.imageEntete ? '' : ' intro--atelier'}" aria-labelledby="nom">
   <div class="intro__id" data-reveal>
+    <p class="surtitre">${esc(atelier.surtitre)}</p>
     <h1 id="nom">${esc(config.identite.nom)}</h1>
     <p class="intro__sub">${esc(accueil.intro.sousTitre)}</p>
     <p class="status">${voyant('alternance')}${t('En alternance', 'Work-study')} · ${esc(c.localisation)}</p>
   </div>
   <div class="intro__text d1" data-reveal>
     ${accueil.intro.paragraphes.map((p) => `<p>${md(p)}</p>`).join('\n    ')}
+    <p>${md(atelier.principe)}</p>
     <p class="intro__mail">${t('Me contacter :', 'Get in touch:')} <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></p>
   </div>
   <div class="intro__links d2" data-reveal>
@@ -628,20 +762,45 @@ function pageAccueil({ config, accueil, realisations }) {
   </div>
 </section>`;
 
-  const recentes = `<section class="shell section" aria-labelledby="t-recentes">
+  // Les derniers OF, puis le lien vers tous les autres (page Réalisations)
+  const nbAccueil = 6;
+  const fabrication = `<section class="shell section section--atelier" aria-labelledby="t-of">
   <header class="section-head" data-reveal>
-    <p class="eyebrow">${t('Réalisations', 'Projects')}</p>
-    <h2 id="t-recentes">${t('Derniers projets', 'Latest projects')}</h2>
+    <p class="surtitre">${t('Fabrication', 'Production')}</p>
+    <h2 id="t-of">${t('Ordres de fabrication', 'Manufacturing orders')}</h2>
   </header>
-  <div class="rows">
-    ${realisations.slice(0, 3).map(rowHtml).join('\n    ')}
+  <div data-reveal>
+  ${ofListHtml(realisations.slice(0, nbAccueil), atelier)}
   </div>
-  <p class="more" data-reveal><a class="text-link" href="${url('/realisations/')}">${t('Toutes les réalisations', 'All projects')} (${realisations.length}) →</a></p>
+  <p class="more" data-reveal><span class="more__count">${Math.min(nbAccueil, realisations.length)} ${t('sur', 'of')} ${realisations.length} · ${t('les plus récents', 'most recent first')}</span><a class="text-link" href="${url('/realisations/')}">${t('Tous les OF', 'All orders')} (${realisations.length}) →</a></p>
+</section>`;
+
+  // Le modèle de données du contenu, et la commande qui le vérifie sur remi.json
+  const site = (config.urlPublique || 'https://remim.me/').replace(/\/$/, '');
+  const livres = realisations.filter((r) => r.etat === 'livre').length;
+  const requete = `curl -s ${site}/remi.json | jq '[.realisations[] | select(.etat == "livre")] | length'`;
+  const modele = `<section class="shell section mcd-section" aria-labelledby="t-mcd">
+  <div class="mcd-section__text" data-reveal>
+    <p class="surtitre">${t('Modèle de données', 'Data model')}</p>
+    <h2 id="t-mcd">${t('Ce site suit ce MCD', 'This site follows this data model')}</h2>
+    <p class="section-lead">${t(
+      'Quatre entités, trois associations. Le contenu est rangé dans des fichiers, pas dans une base, mais il suit ce modèle : <a href="/remi.json">remi.json</a> en est l’export, et chaque liste du site en est une requête.',
+      'Four entities, three relationships. The content lives in files, not in a database, but it follows this model: <a href="/remi.json">remi.json</a> is its export, and every list on the site is a query on it.',
+    )}</p>
+    <div class="cmd cmd--query">
+      <code>${esc(requete)}</code>
+      <button class="copy" type="button" aria-live="polite" data-done="${t('copié', 'copied')}" data-fail="${t('impossible', 'failed')}" data-copy="${esc(requete)}">${t('copier', 'copy')}</button>
+    </div>
+    <p class="cmd-result"><span aria-hidden="true">→</span> ${livres} <span class="cmd-result__note">${t('OF livrés', 'delivered orders')}</span></p>
+  </div>
+  <figure class="mcd-section__figure" data-reveal>
+    ${mcdSvg()}
+  </figure>
 </section>`;
 
   const competences = `<section class="shell section" id="competences" aria-labelledby="t-competences">
   <header class="section-head" data-reveal>
-    <p class="eyebrow">${t('Compétences', 'Skills')}</p>
+    <p class="surtitre">${t('Compétences', 'Skills')}</p>
     <h2 id="t-competences">${t('Ce que je sais faire', 'What I can do')}</h2>
     <p class="section-lead">${t('Des niveaux honnêtes, sur une échelle de 1 à 4 :', 'Honest levels, on a scale from 1 to 4:')} ${niveaux.map((n, i) => `<span class="legend"><b>${i + 1}</b> ${esc(n.nom.toLowerCase())}</span>`).join(', ')}.</p>
   </header>
@@ -658,7 +817,7 @@ function pageAccueil({ config, accueil, realisations }) {
   const certs = [...config.certifications].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const certifications = `<section class="shell section" id="certifications" aria-labelledby="t-certifications">
   <header class="section-head" data-reveal>
-    <p class="eyebrow">Certifications</p>
+    <p class="surtitre">Certifications</p>
     <h2 id="t-certifications">${t('Badges et formations', 'Badges and training')}</h2>
   </header>
   <ul class="certs" data-reveal>
@@ -679,7 +838,7 @@ function pageAccueil({ config, accueil, realisations }) {
 
   const form = contactForm(config);
   const contact = `<section class="shell section contact" id="contact" aria-labelledby="t-contact">
-  <p class="eyebrow" data-reveal>Contact</p>
+  <p class="surtitre" data-reveal>Contact</p>
   <h2 id="t-contact" data-reveal>${esc(accueil.contact.titre)}</h2>
   <p class="section-lead" data-reveal>${md(accueil.contact.texte)}</p>
   <p class="contact__mail" data-reveal>
@@ -697,7 +856,7 @@ function pageAccueil({ config, accueil, realisations }) {
   </div>` : ''}
 </section>`;
 
-  return [hero, intro, recentes, competences, certifications, contact].join('\n\n');
+  return [hero, intro, kpisHtml({ atelier, realisations }), fabrication, modele, competences, certifications, contact].filter(Boolean).join('\n\n');
 }
 
 // --- Page Réalisations ----------------------------------------------------------
@@ -765,14 +924,12 @@ function pageRealisations({ accueil, realisations }) {
   </section>
   <section class="page-section archive" aria-labelledby="t-toutes">
     <div class="archive__head" data-reveal>
-      <h2 class="list-label" id="t-toutes">${t('Toutes les réalisations', 'All projects')}</h2>
+      <h2 class="list-label" id="t-toutes">${t('Tous les ordres de fabrication', 'All manufacturing orders')}</h2>
       <div class="chips" role="group" aria-label="${t('Filtrer les réalisations', 'Filter projects')}">
         ${filters.map(([id, label, n], i) => `<button type="button" class="chip" data-filter="${id}" aria-pressed="${i === 0}">${label}<span>${n}</span></button>`).join('\n        ')}
       </div>
     </div>
-    <div class="rows">
-    ${realisations.map(rowHtml).join('\n    ')}
-    </div>
+    ${ofListHtml(realisations, accueil.atelier)}
   </section>
 </div>`;
 }
@@ -818,7 +975,7 @@ function pageParcours({ accueil, pages }) {
   </div>
   ${alt ? `<section class="page-section" aria-labelledby="t-alternance">
     <header class="section-head" data-reveal>
-      <p class="eyebrow">${t('En détail', 'In detail')}</p>
+      <p class="surtitre">${t('En détail', 'In detail')}</p>
       <h2 id="t-alternance">${t("L'alternance chez 1Life", 'Work-study at 1Life')}</h2>
     </header>
     ${untranslated(alt.lang)}
@@ -879,7 +1036,7 @@ function pageVeille({ veille, pages, nbFlux }) {
   </section>
   ${v.methode ? `<section class="page-section" aria-labelledby="t-methode">
     <header class="section-head" data-reveal>
-      <p class="eyebrow">${t('Méthode', 'Method')}</p>
+      <p class="surtitre">${t('Méthode', 'Method')}</p>
       <h2 id="t-methode">${t('Comment je fais ma veille', 'How I run my technology watch')}</h2>
       <p class="section-lead">${t(`${nbFlux} flux RSS, lus et triés automatiquement chaque lundi.`, `${nbFlux} RSS feeds, read and sorted automatically every Monday.`)}</p>
     </header>
@@ -905,12 +1062,31 @@ function ficheCourte(fiche, ficheLang) {
     <h2 id="architecture">Architecture</h2>
     <ul>${fiche.architecture.map((x) => `<li>${md(x)}</li>`).join('')}</ul>
     ${schema}
-    <h2 id="stack">${t('La stack, et pourquoi', 'The stack, and why')}</h2>
-    <dl class="stack">${fiche.stack.map(([nom, why]) => `<div><dt>${esc(nom)}</dt><dd>${md(why)}</dd></div>`).join('')}</dl>
+    <h2 id="stack">${t('Nomenclature : la stack, et pourquoi', 'Bill of materials: the stack, and why')}</h2>
+    <dl class="stack">${fiche.stack.map(([nom, why], i) => `<div><dt><span class="stack__rep" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>${esc(nom)}</dt><dd>${md(why)}</dd></div>`).join('')}</dl>
   </div>`;
 }
 
-function pageFiche({ config, r, fiche, ficheLang, prev, next }) {
+// En-tête d'OF d'une fiche : les trois états, puis numéro, dates et poste
+function ofFicheHtml(r, atelier) {
+  const cur = ETATS.indexOf(r.etat);
+  const steps = ETATS.map((e, i) => {
+    const cls = i < cur ? 'is-done' : i === cur ? 'is-current' : '';
+    return `<li class="${cls}"${i === cur ? ' aria-current="step"' : ''}><span class="pipeline__dot" aria-hidden="true"></span>${etatLabel(e)}</li>`;
+  }).join('');
+  const livraison = r.etat === 'livre' ? fmtDate(finOf(r.date)) : t('en cours', 'in progress');
+  return `<section class="of-fiche d1" aria-label="${t('Ordre de fabrication', 'Manufacturing order')}" data-reveal>
+    <ol class="pipeline pipeline--${r.etat}">${steps}</ol>
+    <dl class="of-fields">
+      <div><dt>${t('N° OF', 'MO no.')}</dt><dd>${esc(r.of)}</dd></div>
+      <div><dt>${t('Lancement', 'Start')}</dt><dd>${esc(fmtDate(debutOf(r.date)))}</dd></div>
+      <div><dt>${t('Livraison', 'Delivery')}</dt><dd>${esc(livraison)}</dd></div>
+      <div><dt>${t('Poste de charge', 'Work centre')}</dt><dd>${posteHtml(atelier, r.type)}</dd></div>
+    </dl>
+  </section>`;
+}
+
+function pageFiche({ config, accueil, r, fiche, ficheLang, prev, next }) {
   const libelles = Object.fromEntries(config.competences.map((c) => [c.code, c.libelle]));
   const comps = r.competences.filter((c) => libelles[c]);
   const liens = fiche?.liens?.length
@@ -919,11 +1095,12 @@ function pageFiche({ config, r, fiche, ficheLang, prev, next }) {
   return `<article class="shell fiche">
   <a class="back" href="${url('/realisations/')}"><span aria-hidden="true">←</span> ${t('Réalisations', 'Projects')}</a>
   <header class="page-intro" data-reveal>
-    <p class="eyebrow">${esc(r.typeLabel)} · ${esc(r.dateLabel)}</p>
+    <p class="surtitre">${esc(r.of)} · ${esc(r.typeLabel)}</p>
     <h1${langAttr(r.lang)}>${esc(r.nom)}</h1>
     ${r.sousTitre ? `<p class="page-intro__sub"${langAttr(r.lang)}>${esc(cap(r.sousTitre))}</p>` : ''}
     ${fiche ? '' : `<p class="lead"${langAttr(r.lang)}>${esc(r.resume)}</p>`}
   </header>
+  ${ofFicheHtml(r, accueil.atelier)}
   <dl class="meta d1" data-reveal>
     ${r.statut ? `<div><dt>${t('Statut', 'Status')}</dt><dd${langAttr(r.lang)}>${voyant(r.statut)}${esc(cap(r.statut))}</dd></div>` : ''}
     ${comps.length ? `<div><dt>${t('Compétences', 'Skills')}</dt><dd class="comps-inline">${comps.map((c) => `<abbr title="${esc(libelles[c])}">${esc(c)}</abbr>`).join(' · ')}</dd></div>` : ''}
@@ -955,7 +1132,7 @@ function pageMentions(config, accueil) {
   return `<article class="shell fiche">
   <a class="back" href="${url('/')}"><span aria-hidden="true">←</span> ${t('Accueil', 'Home')}</a>
   <header class="page-intro">
-    <p class="eyebrow">Informations</p>
+    <p class="surtitre">Informations</p>
     <h1>${t('Mentions légales', 'Legal notice')}</h1>
   </header>
   <div class="prose">
@@ -987,7 +1164,7 @@ function pageMentions(config, accueil) {
     <ul>
       <li>${t('Police IBM Plex Mono : © IBM Corp., licence SIL Open Font License 1.1, hébergée par le site lui-même.', 'IBM Plex Mono font: © IBM Corp., SIL Open Font License 1.1, hosted by the website itself.')}</li>
       <li>${t('Police Inter : © The Inter Project Authors, licence SIL Open Font License 1.1, hébergée par le site lui-même.', 'Inter font: © The Inter Project Authors, SIL Open Font License 1.1, hosted by the website itself.')}</li>
-      ${[].concat(accueil.heros).filter((h) => h.credit).map((h) => `<li>${esc(h.credit)}</li>`).join('\n      ')}
+      ${accueil.atelier.imageEntete ? [].concat(accueil.heros).filter((h) => h.credit).map((h) => `<li>${esc(h.credit)}</li>`).join('\n      ') : ''}
       <li>${t('Outils de fabrication du site, non envoyés aux visiteurs : marked et gray-matter, sous licence MIT.', 'Tools used to build the website, never sent to visitors: marked and gray-matter, under the MIT licence.')}</li>
     </ul>
     <h2 id="donnees">${t('Données personnelles et cookies', 'Personal data and cookies')}</h2>
@@ -1026,7 +1203,7 @@ function pageMentions(config, accueil) {
 
 function pageMessageEnvoye() {
   return `<section class="shell fiche notfound">
-  <p class="eyebrow">Contact</p>
+  <p class="surtitre">Contact</p>
   <h1>${t('Message envoyé', 'Message sent')}</h1>
   <p class="lead">${t("Merci, votre message a bien été envoyé. Je vous répondrai dès que possible, à l'adresse indiquée.", 'Thank you, your message has been sent. I will reply as soon as possible, to the address you gave.')}</p>
   <p><a class="text-link" href="${url('/')}">${t("Retour à l'accueil", 'Back to the home page')}</a> <a class="text-link" href="${url('/realisations/')}">${t('Voir les réalisations', 'See the projects')}</a></p>
@@ -1035,7 +1212,7 @@ function pageMessageEnvoye() {
 
 function page404() {
   return `<section class="shell fiche notfound">
-  <p class="eyebrow">${t('Erreur 404', 'Error 404')}</p>
+  <p class="surtitre">${t('Erreur 404', 'Error 404')}</p>
   <h1>${t('Page introuvable', 'Page not found')}</h1>
   <p class="lead">${t('Cette adresse ne mène nulle part, ou la page a déménagé.', 'This address leads nowhere, or the page has moved.')}</p>
   <p><a class="text-link" href="${url('/')}">${t("Retour à l'accueil", 'Back to the home page')}</a> <a class="text-link" href="${url('/realisations/')}">${t('Voir les réalisations', 'See the projects')}</a> ${lang === 'fr' ? '<a class="text-link" href="/en/" hreflang="en" lang="en">English version</a>' : ''}</p>
@@ -1055,7 +1232,7 @@ function dataJson({ config, accueil, realisations }) {
     liens: { email: `mailto:${config.contact.email}`, github: config.contact.github, linkedin: config.contact.linkedin, cv: `${site}/${config.documents.cv}` },
     experience: accueil.experience.map(job),
     formation: accueil.formation.map(job),
-    realisations: realisations.map((r) => ({ titre: r.titre, type: r.type, date: r.date, statut: r.statut, resume: r.resume, outils: r.technos, competences: r.competences, url: `${site}/realisations/${r.slug}/` })),
+    realisations: realisations.map((r) => ({ of: r.of, etat: r.etat, poste: accueil.atelier.postes[r.type], titre: r.titre, type: r.type, date: r.date, statut: r.statut, resume: r.resume, outils: r.technos, competences: r.competences, url: `${site}/realisations/${r.slug}/` })),
     competences: Object.fromEntries(config.savoirFaire.domaines.map((d) => [d.nom, Object.fromEntries(d.items.map((i) => [i.nom, i.niveau]))])),
     certifications: config.certifications.map((c) => ({ titre: c.titre, organisme: c.organisme, date: c.date, ...(c.lien ? { verification: c.lien } : {}) })),
   };
@@ -1271,6 +1448,7 @@ export async function build({ drafts = !!process.env.DRAFTS } = {}) {
         description: r.resumeCourt,
         body: pageFiche({
           config,
+          accueil,
           r,
           fiche: fiches[r.slug],
           ficheLang: lang === 'en' && isPlain(rawFiches[r.slug]?.en) ? 'en' : 'fr',

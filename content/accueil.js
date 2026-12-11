@@ -32,6 +32,28 @@ export default {
     },
   },
 
+  // --- Thème « Atelier » ------------------------------------------------------
+  // Le portfolio présenté comme l'ERP que je paramètre chez 1Life : chaque
+  // réalisation est un ordre de fabrication (numéro, état, poste de charge,
+  // nomenclature). Numéros et états se calculent seuls (build.mjs).
+  atelier: {
+    // Au-dessus du nom, en mono
+    surtitre: 'Fiche employé · en poste',
+    // Ajouté après les paragraphes de l'introduction
+    principe: "Ce portfolio est organisé comme l'outil que je paramètre au quotidien : chaque réalisation est un **ordre de fabrication**, avec son état, son poste de charge et sa nomenclature.",
+    // Indicateur « Poste actuel » de l'accueil
+    posteActuel: '1Life · Open-Prod',
+    // Poste de charge de chaque type de réalisation
+    postes: { entreprise: '1Life · Open-Prod', formation: 'MyDigitalSchool', perso: 'Homelab' },
+    // Image d'en-tête en trame de points (heros, plus bas) : masquée par ce
+    // thème. true la remet au-dessus de l'introduction.
+    imageEntete: false,
+    en: {
+      surtitre: 'Employee record · on the job',
+      principe: 'This portfolio is organised like the tool I configure every day: each project is a **manufacturing order**, with its status, its work centre and its bill of materials.',
+    },
+  },
+
   // --- Image d'en-tête ------------------------------------------------------
   // Une ou plusieurs photos : à chaque visite, src/main.js en tire une au hasard
   // et la redessine en trame de points. Deux cadrages :
