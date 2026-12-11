@@ -632,6 +632,78 @@ function ofListHtml(list, atelier) {
 }
 
 // Indicateurs de l'accueil, comme le tableau de bord d'un ERP
+// Plan de charge en trame de points : une ligne par OF, une colonne par
+// semaine sur les douze derniers mois (le mois du build compris). Un point
+// allumé = l'OF tournait cette semaine-là, dans la couleur de son poste de
+// charge ; un OF en fabrication court jusqu'à aujourd'hui. Tout est en HTML
+// et CSS, sans script (CSP), et sans style en ligne : les couleurs et les
+// délais d'apparition passent par des classes.
+const PLAN_COLS = 53; // 365 ou 366 jours = 53 semaines entamées
+function planHtml({ atelier, realisations }) {
+  const JOUR = 864e5;
+  const now = new Date();
+  const a = now.getUTCFullYear(), m = now.getUTCMonth();
+  const debut = Date.UTC(a, m - 11, 1);
+  const fin = Date.UTC(a, m + 1, 0);
+  const auj = Date.UTC(a, m, now.getUTCDate());
+  const col = (ts) => Math.min(PLAN_COLS - 1, Math.max(0, Math.floor((ts - debut) / JOUR / 7)));
+  // AAAA, AAAA-MM ou AAAA-MM-JJ → premier ou dernier jour couvert
+  const jour = (d, finDe) => {
+    const [y, mo, j] = d.split('-').map(Number);
+    if (j) return Date.UTC(y, mo - 1, j);
+    if (mo) return finDe ? Date.UTC(y, mo, 0) : Date.UTC(y, mo - 1, 1);
+    return finDe ? Date.UTC(y, 11, 31) : Date.UTC(y, 0, 1);
+  };
+  const lignes = [...realisations].reverse()
+    .map((r) => {
+      const d = jour(debutOf(r.date), false);
+      let f = jour(finOf(r.date), true);
+      if (r.etat === 'encours') f = Math.max(f, auj);
+      return { r, d, f };
+    })
+    .filter(({ d, f }) => f >= debut && d <= fin);
+  const cTod = col(auj);
+  const cellule = (c, cls = '') => {
+    const classes = [cls, c === cTod ? 'is-today' : ''].filter(Boolean).join(' ');
+    return classes ? `<i class="${classes}"></i>` : '<i></i>';
+  };
+  const mois = (ts, style) => new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'fr-FR', { month: style, timeZone: 'UTC' }).format(ts);
+  // Axe : le nom du mois dans la colonne de sa première semaine
+  const debutsMois = new Map();
+  for (let i = 0; i < 12; i++) {
+    const ts = Date.UTC(a, m - 11 + i, 1);
+    // Un mois sur trois reste affiché sur téléphone (classe is-q), faute de place
+    if (!debutsMois.has(col(ts))) debutsMois.set(col(ts), { nom: mois(ts, 'short'), q: (m - 11 + i) % 3 === 0 });
+  }
+  const axe = Array.from({ length: PLAN_COLS }, (_, c) => {
+    const mo = debutsMois.get(c);
+    return mo ? `<span class="plan__m${mo.q ? ' is-q' : ''}">${esc(mo.nom)}</span>` : '<span></span>';
+  }).join('');
+  const rangs = lignes.map(({ r, d, f }) => {
+    const [c1, c2] = [col(d), col(f)];
+    const pts = Array.from({ length: PLAN_COLS }, (_, c) =>
+      c >= c1 && c <= c2 ? cellule(c, `on p-${esc(r.type)} pm${Math.floor((c * 12) / PLAN_COLS)}`) : cellule(c)).join('');
+    const [pre, num] = [r.of.slice(0, -4), r.of.slice(-4)];
+    return `<div class="plan__row" title="${esc(r.of)} · ${esc(r.titre)}"><span class="plan__of"><span class="plan__of-pre">${esc(pre)}</span>${esc(num)}</span>${pts}</div>`;
+  }).join('\n');
+  const periode = `${mois(debut, 'short')} ${new Date(debut).getUTCFullYear()} → ${mois(fin, 'short')} ${a}`;
+  const postes = Object.keys(atelier.postes).map((k) => posteHtml(atelier, k)).join('');
+  return `<div class="plan">
+    <div class="plan__head">
+      <p class="kpi__label">${t('Plan de charge', 'Workload plan')} <span class="plan__periode">· ${esc(periode)}</span></p>
+      <p class="plan__legend">${postes}<span class="plan__today-key">${t('aujourd’hui', 'today')}</span></p>
+    </div>
+    <p class="visually-hidden">${t(
+      `Plan de charge des douze derniers mois : ${lignes.length} ordres de fabrication, semaine par semaine. Le détail est dans le tableau des OF.`,
+      `Workload over the last twelve months: ${lignes.length} manufacturing orders, week by week. Details are in the orders table.`,
+    )}</p>
+    <div class="plan__grid" aria-hidden="true">
+${rangs}
+      <div class="plan__row plan__axis"><span class="plan__of"></span>${axe}</div>
+    </div>
+  </div>`;
+}
+
 function kpisHtml({ atelier, realisations }) {
   const n = (e) => realisations.filter((r) => r.etat === e).length;
   const technos = new Set(realisations.flatMap((r) => r.technos.map((x) => x.toLowerCase()))).size;
@@ -660,6 +732,7 @@ function kpisHtml({ atelier, realisations }) {
     <p class="kpi__label">${t('Poste actuel', 'Current position')}</p>
     <p class="kpi__value kpi__value--text">${esc(atelier.posteActuel)}</p>
   </div>
+  ${planHtml({ atelier, realisations })}
 </div>
 </section>`;
 }
