@@ -647,7 +647,6 @@ function kpisHtml({ atelier, realisations }) {
   <div class="kpi">
     <p class="kpi__label">${t('Ordres de fabrication', 'Manufacturing orders')}</p>
     <p class="kpi__value">${realisations.length}<small>${t('depuis', 'since')} ${esc(fmtDate(premier.slice(0, 7)))}</small></p>
-    <p class="kpi__bar" aria-hidden="true">${realisations.map((r) => `<i class="etat-${r.etat}"></i>`).join('')}</p>
   </div>
   <div class="kpi">
     <p class="kpi__label">${t('Livrés', 'Delivered')}</p>
@@ -750,7 +749,7 @@ function pageAccueil({ config, accueil, realisations }) {
   <div class="intro__text d1" data-reveal>
     ${accueil.intro.paragraphes.map((p) => `<p>${md(p)}</p>`).join('\n    ')}
     <p>${md(atelier.principe)}</p>
-    <p class="intro__mail">${t('Me contacter :', 'Get in touch:')} <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></p>
+    <p class="intro__mail">${t('Par e-mail :', 'By email:')} <a href="mailto:${esc(c.email)}">${esc(c.email)}</a></p>
   </div>
   <div class="intro__links d2" data-reveal>
     <p class="eyebrow">${t('Liens', 'Links')}</p>
@@ -779,6 +778,9 @@ function pageAccueil({ config, accueil, realisations }) {
   const site = (config.urlPublique || 'https://remim.me/').replace(/\/$/, '');
   const livres = realisations.filter((r) => r.etat === 'livre').length;
   const requete = `curl -s ${site}/remi.json | jq '[.realisations[] | select(.etat == "livre")] | length'`;
+  // Affichage sur quatre lignes coupées aux bons endroits (la colonne est étroite) ;
+  // le bouton copie la commande sur une seule ligne.
+  const requeteLignes = `curl -s ${site}/remi.json \\\n  | jq '[.realisations[]\n    | select(.etat == "livre")]\n    | length'`;
   const modele = `<section class="shell section mcd-section" aria-labelledby="t-mcd">
   <div class="mcd-section__text" data-reveal>
     <p class="surtitre">${t('Modèle de données', 'Data model')}</p>
@@ -788,7 +790,7 @@ function pageAccueil({ config, accueil, realisations }) {
       'Four entities, three relationships. The content lives in files, not in a database, but it follows this model: <a href="/remi.json">remi.json</a> is its export, and every list on the site is a query on it.',
     )}</p>
     <div class="cmd cmd--query">
-      <code>${esc(requete)}</code>
+      <code>${esc(requeteLignes)}</code>
       <button class="copy" type="button" aria-live="polite" data-done="${t('copié', 'copied')}" data-fail="${t('impossible', 'failed')}" data-copy="${esc(requete)}">${t('copier', 'copy')}</button>
     </div>
     <p class="cmd-result"><span aria-hidden="true">→</span> ${livres} <span class="cmd-result__note">${t('OF livrés', 'delivered orders')}</span></p>
@@ -1078,7 +1080,7 @@ function ofFicheHtml(r, atelier) {
   return `<section class="of-fiche d1" aria-label="${t('Ordre de fabrication', 'Manufacturing order')}" data-reveal>
     <ol class="pipeline pipeline--${r.etat}">${steps}</ol>
     <dl class="of-fields">
-      <div><dt>${t('N° OF', 'MO no.')}</dt><dd>${esc(r.of)}</dd></div>
+      <div><dt>${t('N° OF', 'MO no.')}</dt><dd class="of-num">${esc(r.of)}</dd></div>
       <div><dt>${t('Lancement', 'Start')}</dt><dd>${esc(fmtDate(debutOf(r.date)))}</dd></div>
       <div><dt>${t('Livraison', 'Delivery')}</dt><dd>${esc(livraison)}</dd></div>
       <div><dt>${t('Poste de charge', 'Work centre')}</dt><dd>${posteHtml(atelier, r.type)}</dd></div>
@@ -1095,7 +1097,7 @@ function pageFiche({ config, accueil, r, fiche, ficheLang, prev, next }) {
   return `<article class="shell fiche">
   <a class="back" href="${url('/realisations/')}"><span aria-hidden="true">←</span> ${t('Réalisations', 'Projects')}</a>
   <header class="page-intro" data-reveal>
-    <p class="surtitre">${esc(r.of)} · ${esc(r.typeLabel)}</p>
+    <p class="surtitre"><span class="of-num">${esc(r.of)}</span> · ${esc(r.typeLabel)}</p>
     <h1${langAttr(r.lang)}>${esc(r.nom)}</h1>
     ${r.sousTitre ? `<p class="page-intro__sub"${langAttr(r.lang)}>${esc(cap(r.sousTitre))}</p>` : ''}
     ${fiche ? '' : `<p class="lead"${langAttr(r.lang)}>${esc(r.resume)}</p>`}

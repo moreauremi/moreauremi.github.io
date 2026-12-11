@@ -264,10 +264,10 @@ export default {
 
   // --- Contact (bas de l'accueil) -------------------------------------------
   contact: {
-    titre: 'Travaillons ensemble',
+    titre: 'Me contacter',
     texte: "Une question sur une réalisation, l'alternance, l'ERP ou l'infra ? Écrivez-moi.",
     en: {
-      titre: "Let's work together",
+      titre: 'Get in touch',
       texte: 'A question about a project, my work-study placement, ERP or infrastructure? Write to me.',
     },
   },
