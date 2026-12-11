@@ -1464,12 +1464,27 @@ async function finishPage(html) {
     /aria-label=/.test(open) || inner.includes(hint) ? m : `${open}${inner}${hint}</a>`);
 }
 
+// Images, schémas et documents gardent leur nom (les fiches y renvoient), mais
+// nginx et Cloudflare les gardent en cache une semaine : une capture remplacée
+// sous le même nom resterait l'ancienne chez les visiteurs. Chaque lien reçoit
+// donc ?v=<empreinte du contenu> : le fichier change, l'adresse aussi.
+const versions = new Map();
+async function versionner(html) {
+  const re = /(\s(?:src|data-src|href)=")(\/(?:captures|schemas|photo|docs)\/[^"?#]+)"/g;
+  for (const [, , chemin] of html.matchAll(re)) {
+    if (versions.has(chemin)) continue;
+    const data = await fs.readFile(path.join(DIST, decodeURIComponent(chemin))).catch(() => null);
+    versions.set(chemin, data && crypto.createHash('sha256').update(data).digest('hex').slice(0, 8));
+  }
+  return html.replace(re, (m, attr, chemin) => (versions.get(chemin) ? `${attr}${chemin}?v=${versions.get(chemin)}"` : m));
+}
+
 // Page HTML dans la langue en cours : /en/<chemin> pour l'anglais
 async function writePage(p, html) {
   const rel = `${lang === 'en' ? 'en' : ''}${p}${p.endsWith('/') ? 'index.html' : ''}`;
   // Espaces en fin de ligne (laissés par les gabarits quand un bloc est vide) retirés
   const out = (lang === 'fr' ? typo(html) : html).replace(/[ \t]+$/gm, '');
-  await write(rel, await finishPage(out));
+  await write(rel, await versionner(await finishPage(out)));
 }
 
 export async function build({ drafts = !!process.env.DRAFTS } = {}) {
@@ -1489,6 +1504,7 @@ export async function build({ drafts = !!process.env.DRAFTS } = {}) {
   // ils peuvent être mis en cache un an (immutable), un changement change le nom.
   await fs.mkdir(path.join(DIST, 'assets'), { recursive: true });
   assets = {};
+  versions.clear();
   for (const name of ['styles.css', 'main.js', 'theme-init.js']) {
     const data = await fs.readFile(path.join(ROOT, 'src', name));
     const hash = crypto.createHash('sha256').update(data).digest('hex').slice(0, 8);
