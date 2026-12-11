@@ -24,7 +24,7 @@ export default {
       credit: 'Image d’en-tête : salle de contrôle de la NASA pendant Apollo 14 (1971), NASA, domaine public, redessinée en trame de points.',
       en: { legende: 'Mission Control, Apollo 14, 1971 · NASA', credit: 'Header image: NASA Mission Control during Apollo 14 (1971), NASA, public domain, redrawn as a dot screen.' },
     },
-    projet: "Mon espace de travail auto-hébergé : tableau de bord, notes, tâches, emploi du temps Pronote et fichiers, répartis en espaces (Perso, École, Taff). J'ai écrit le cahier des charges (14 critères d'acceptation), Claude Code l'a réalisé, et je l'ai déployé et je l'exploite sur mon homelab. Version 1.0.0 publiée : installation en une commande, et connecteur Claude.",
+    projet: "Mon espace de travail auto-hébergé : tableau de bord, notes, tâches, emploi du temps Pronote et fichiers, répartis en espaces (Perso, École, Entreprise). J'ai écrit le cahier des charges (14 critères d'acceptation), Claude Code l'a réalisé, et je l'ai déployé et je l'exploite sur mon homelab. Version 1.0.0 publiée : installation en une commande, et connecteur Claude.",
     architecture: [
       'Un seul programme **Rust** qui génère les pages côté serveur, **htmx** pour naviguer sans recharger, et les données dans **SQLite**.',
       'Un conteneur **LXC Debian** sur **Proxmox**, avec un service **systemd** durci : utilisateur sans droits, écoute sur 127.0.0.1, système de fichiers en lecture seule.',

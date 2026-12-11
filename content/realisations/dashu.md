@@ -4,7 +4,7 @@ slug: dashu
 type: perso  # entreprise, formation ou perso
 date: 2026-11  # AAAA, AAAA-MM, AAAA-MM-JJ ou période début/fin (ex. 2026-01/2026-08)
 statut: "en cours, version 1.0.0 publiée"  # ex. en cours, terminé, en pause
-resume: "Mon espace de travail tout-en-un : tableau de bord, notes, emploi du temps Pronote et fichiers rangés en dossiers, répartis en espaces (Perso, École, Taff…). J'en ai écrit le cahier des charges, puis je l'ai déployé sur mon homelab Proxmox, joignable sur app.dashu.dev par un tunnel Cloudflare et par Tailscale, avec une sauvegarde nocturne vérifiée par une vraie restauration. Depuis la version 1.0.0, n'importe qui peut l'installer en une commande, et Claude s'y branche comme connecteur."
+resume: "Mon espace de travail tout-en-un : tableau de bord, notes, emploi du temps Pronote et fichiers rangés en dossiers, répartis en espaces (Perso, École, Entreprise…). J'en ai écrit le cahier des charges, puis je l'ai déployé sur mon homelab Proxmox, joignable sur app.dashu.dev par un tunnel Cloudflare et par Tailscale, avec une sauvegarde nocturne vérifiée par une vraie restauration. Depuis la version 1.0.0, n'importe qui peut l'installer en une commande, et Claude s'y branche comme connecteur."
 technos:
   - "Rust"
   - "htmx"
@@ -55,7 +55,7 @@ J'en ai aussi fait un exercice de gestion de projet : écrire un vrai cahier des
 ## Objectifs
 
 - Une seule porte d'entrée : identifiant et mot de passe, ou compte Google. Inscription fermée : seules les adresses autorisées entrent.
-- Des espaces, Perso, École et Taff au départ : chaque note, tâche, fichier ou agenda appartient à un espace, et Perso réunit le contenu de tous les espaces.
+- Des espaces, Perso, École et Entreprise au départ : chaque note, tâche, fichier ou agenda appartient à un espace, et Perso réunit le contenu de tous les espaces.
 - Des notes Markdown avec recherche, les tâches du jour, et l'emploi du temps importé de Pronote Campus.
 - En v2, un endroit pour mes fichiers (cours, scans, photos d'iPhone), rangés en dossiers, et des conversions qui ne mettent jamais le serveur en danger.
 - Rapide (score Lighthouse mobile d'au moins 95) et utilisable sur téléphone comme une application.
@@ -126,7 +126,7 @@ Captures de la v1, le 11 novembre 2026, sur une copie de dashu remplie de donné
 
 ![Dashboard de l'espace École en thème sombre : prochains cours avec horaires et salles, tâches du jour avec une case cochée, notes récentes et horloge. En haut, l'île avec les trois espaces, École sélectionné.](captures/dashu/dashboard.webp "Dashboard de l'espace École : prochains cours, tâches du jour, notes récentes")
 
-![Agenda de l'espace Perso en thème clair, semaine du 16 novembre : les cours de l'espace École le lundi et le mardi, le planning de l'espace Taff du mercredi au vendredi, et les rendez-vous perso. Chaque événement porte le nom de son espace.](captures/dashu/agenda-vue-ensemble.webp "Agenda de Perso : la vue d'ensemble de tous les espaces")
+![Agenda de l'espace Perso en thème clair, semaine du 16 novembre : les cours de l'espace École le lundi et le mardi, le planning de l'espace Entreprise du mercredi au vendredi, et les rendez-vous perso. Chaque événement porte le nom de son espace.](captures/dashu/agenda-vue-ensemble.webp "Agenda de Perso : la vue d'ensemble de tous les espaces")
 
 ![Éditeur de la note « VLAN et trunk 802.1Q » : le Markdown à gauche, l'aperçu à droite avec titres, liste, bloc de commandes Cisco et tableau des VLAN, et les tags #bts et #réseau.](captures/dashu/editeur.webp "Éditeur Markdown, avec aperçu en direct et sauvegarde automatique")
 
