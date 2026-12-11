@@ -69,19 +69,19 @@ export default {
   // credit : ligne des crédits dans les mentions légales.
   heros: [
     {
-      // Soudure dans un atelier de l'US Air Force (domaine public), fichier
-      // « Making sparks for parts (8625884).jpg » de Wikimedia Commons, vignette
-      // 960 px convertie en WebP. La gerbe d'étincelles est le point lumineux
-      // que l'animation 'soleil' fait rayonner.
-      image: 'captures/accueil/atelier-etincelles.webp',
-      focus: [0.55, 0.6],
-      animation: 'soleil',
-      legende: "Soudure en atelier · US Air Force",
-      lien: 'https://commons.wikimedia.org/wiki/File:Making_sparks_for_parts_(8625884).jpg',
-      credit: "Image d'en-tête de l'accueil : soudure dans un atelier de l'US Air Force, domaine public, redessinée en trame de points.",
+      // Structure en lattes vue d'en dessous, en noir et blanc : photo Unsplash
+      // (licence Unsplash, usage libre), servie par images.unsplash.com en
+      // 1920 px, réduite à 1600 px et convertie en WebP. La trame ne garde que
+      // la lumière entre les lattes : des diagonales de points en perspective.
+      image: 'captures/accueil/structure-lattes.webp',
+      // Cadrage vers le haut à droite, où les rais de lumière sont les plus serrés
+      focus: [0.6, 0.35],
+      legende: 'Structure en lattes · Unsplash',
+      lien: 'https://images.unsplash.com/photo-1747207318481-e3b083bb9871',
+      credit: "Image d'en-tête de l'accueil : structure en lattes vue d'en dessous, photo publiée sur Unsplash (licence Unsplash), redessinée en trame de points.",
       en: {
-        legende: 'Welding in a workshop · US Air Force',
-        credit: 'Home page header image: welding in a US Air Force workshop, public domain, redrawn as a dot screen.',
+        legende: 'Slatted structure · Unsplash',
+        credit: 'Home page header image: a slatted structure seen from below, photo published on Unsplash (Unsplash licence), redrawn as a dot screen.',
       },
     },
   ],
