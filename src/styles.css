@@ -1486,22 +1486,6 @@ html[data-theme='light'] .carousel__slide img {
 }
 .intro--atelier .intro__text { font-size: 1.125rem; }
 
-/* Afficheur d'atelier sous le nom : panneau à points dessiné par main.js.
-   Masqué sans JavaScript (le texte reste lisible par les lecteurs d'écran). */
-.afficheur { display: none; }
-.js .afficheur.is-ready {
-  display: block;
-  max-width: 22rem;
-  margin-top: 1.5rem;
-  padding: 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-}
-.js .afficheur.is-ready { transition: border-color 0.18s; }
-.js .afficheur.is-ready:hover { border-color: var(--control-edge); }
-.afficheur canvas { width: 100%; aspect-ratio: 99 / 20; }
-
 /* Indicateurs, comme le tableau de bord d'un ERP */
 .kpis {
   display: grid;

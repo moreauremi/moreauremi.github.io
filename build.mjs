@@ -632,22 +632,6 @@ function ofListHtml(list, atelier) {
 }
 
 // Indicateurs de l'accueil, comme le tableau de bord d'un ERP
-// Afficheur d'atelier : le panneau à points lumineux au-dessus d'un poste de
-// production. Il montre l'OF en fabrication (sinon le dernier livré) ; le
-// dessin en points est fait par main.js (initAfficheur) à partir de data-l1
-// et data-l2. Sans JavaScript, le panneau reste masqué ; le texte pour les
-// lecteurs d'écran est toujours là.
-function afficheurHtml(realisations) {
-  const r = realisations.find((x) => x.etat === 'encours') || realisations[0];
-  if (!r) return '';
-  const l1 = r.etat === 'encours' ? t('EN FABRICATION', 'IN PRODUCTION') : t('LIVRE', 'DELIVERED');
-  // Le panneau mène à la fiche de l'OF affiché
-  return `<a class="afficheur" href="${url(`/realisations/${r.slug}/`)}" data-afficheur data-l1="${esc(l1)}" data-l2="${esc(r.of)}" data-etat="${esc(r.etat)}">
-      <canvas aria-hidden="true"></canvas>
-      <span class="visually-hidden">${t('Afficheur d’atelier', 'Shop-floor display')} : ${esc(r.of)}, ${esc(r.titre)}, ${esc(etatLabel(r.etat).toLowerCase())}</span>
-    </a>`;
-}
-
 // Plan de charge en trame de points : une ligne par OF, une colonne par
 // semaine sur les douze derniers mois (le mois du build compris). Un point
 // allumé = l'OF tournait cette semaine-là, dans la couleur de son poste de
@@ -834,7 +818,6 @@ function pageAccueil({ config, accueil, realisations }) {
     <h1 id="nom">${esc(config.identite.nom)}</h1>
     <p class="intro__sub">${esc(accueil.intro.sousTitre)}</p>
     <p class="status">${voyant('alternance')}${t('En alternance', 'Work-study')} · ${esc(c.localisation)}</p>
-    ${afficheurHtml(realisations)}
   </div>
   <div class="intro__text d1" data-reveal>
     ${accueil.intro.paragraphes.map((p) => `<p>${md(p)}</p>`).join('\n    ')}
