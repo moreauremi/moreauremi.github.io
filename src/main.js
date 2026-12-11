@@ -393,6 +393,101 @@ async function initHero(canvas) {
 // Le thème est déjà posé avant l'affichage (script dans <head>) ; le bouton
 // le change et le mémorise dans le navigateur, pour tout le site.
 
+// --- Afficheur d'atelier : texte en points lumineux ------------------------
+// Deux lignes (data-l1, data-l2) dessinées dans une police 5 × 7, comme les
+// panneaux LED au-dessus des postes de production. Chaque caractère occupe
+// 6 colonnes (5 + un espace) ; le panneau fait 16 caractères de large. Les
+// points s'allument colonne par colonne une seule fois, puis le panneau reste
+// fixe (rien ne bouge en boucle). Couleurs lues dans le CSS : la ligne d'état
+// en ambre (en fabrication) ou en vert (livré), le numéro en encre.
+const POLICE = {
+  A: [14, 17, 17, 31, 17, 17, 17], B: [30, 17, 17, 30, 17, 17, 30], C: [14, 17, 16, 16, 16, 17, 14],
+  D: [30, 17, 17, 17, 17, 17, 30], E: [31, 16, 16, 30, 16, 16, 31], F: [31, 16, 16, 30, 16, 16, 16],
+  G: [14, 17, 16, 23, 17, 17, 15], H: [17, 17, 17, 31, 17, 17, 17], I: [14, 4, 4, 4, 4, 4, 14],
+  J: [7, 2, 2, 2, 2, 18, 12], K: [17, 18, 20, 24, 20, 18, 17], L: [16, 16, 16, 16, 16, 16, 31],
+  M: [17, 27, 21, 21, 17, 17, 17], N: [17, 17, 25, 21, 19, 17, 17], O: [14, 17, 17, 17, 17, 17, 14],
+  P: [30, 17, 17, 30, 16, 16, 16], Q: [14, 17, 17, 17, 21, 18, 13], R: [30, 17, 17, 30, 20, 18, 17],
+  S: [15, 16, 16, 14, 1, 1, 30], T: [31, 4, 4, 4, 4, 4, 4], U: [17, 17, 17, 17, 17, 17, 14],
+  V: [17, 17, 17, 17, 17, 10, 4], W: [17, 17, 17, 21, 21, 21, 10], X: [17, 17, 10, 4, 10, 17, 17],
+  Y: [17, 17, 10, 4, 4, 4, 4], Z: [31, 1, 2, 4, 8, 16, 31],
+  0: [14, 17, 19, 21, 25, 17, 14], 1: [4, 12, 4, 4, 4, 4, 14], 2: [14, 17, 1, 2, 4, 8, 31],
+  3: [31, 2, 4, 2, 1, 17, 14], 4: [2, 6, 10, 18, 31, 2, 2], 5: [31, 16, 30, 1, 1, 17, 14],
+  6: [6, 8, 16, 30, 17, 17, 14], 7: [31, 1, 2, 4, 8, 8, 8], 8: [14, 17, 17, 14, 17, 17, 14],
+  9: [14, 17, 17, 15, 1, 2, 12], '/': [0, 1, 2, 4, 8, 16, 0], '-': [0, 0, 0, 31, 0, 0, 0],
+  '.': [0, 0, 0, 0, 0, 12, 12], ':': [0, 12, 12, 0, 12, 12, 0],
+};
+
+function initAfficheur(root) {
+  const canvas = root.querySelector('canvas');
+  const ctx = canvas.getContext('2d');
+  // Majuscules sans accents : la police n'a que ces caractères
+  const norm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().slice(0, 16);
+  const lignes = [norm(root.dataset.l1), norm(root.dataset.l2)];
+  const COLS = 16 * 6 - 1 + 4, ROWS = 7 + 2 + 7 + 4; // 2 points de marge autour
+  // Grille des points allumés : 0 = éteint, 1 = ligne d'état, 2 = numéro
+  const grille = new Uint8Array(COLS * ROWS);
+  lignes.forEach((txt, li) => {
+    [...txt].forEach((ch, ci) => {
+      const g = POLICE[ch];
+      if (!g) return;
+      for (let y = 0; y < 7; y++) {
+        for (let x = 0; x < 5; x++) {
+          if (g[y] & (16 >> x)) grille[(2 + li * 9 + y) * COLS + 2 + ci * 6 + x] = li + 1;
+        }
+      }
+    });
+  });
+
+  let pas = 0, dpr = 1, couleurs = {};
+  function mesurer() {
+    const w = canvas.getBoundingClientRect().width;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    pas = (w / COLS) * dpr;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(pas * ROWS);
+    const css = getComputedStyle(root);
+    couleurs = {
+      eteint: css.getPropertyValue('--line-strong').trim(),
+      1: css.getPropertyValue(root.dataset.etat === 'encours' ? '--busy' : '--ok').trim(),
+      2: css.getPropertyValue('--ink-soft').trim(),
+    };
+  }
+  // jusqua : dernière colonne allumée (balayage de gauche à droite)
+  function dessiner(jusqua) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = 0; x < COLS; x++) {
+        const v = grille[y * COLS + x];
+        const on = v && x <= jusqua;
+        ctx.fillStyle = on ? couleurs[v] : couleurs.eteint;
+        ctx.beginPath();
+        ctx.arc((x + 0.5) * pas, (y + 0.5) * pas, pas * (on ? 0.38 : 0.16), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  let fini = reduceMotion;
+  function balayer() {
+    const debut = performance.now();
+    const pasAnim = (now) => {
+      const col = Math.floor(((now - debut) / 900) * COLS);
+      dessiner(col);
+      if (col < COLS) requestAnimationFrame(pasAnim);
+      else fini = true;
+    };
+    requestAnimationFrame(pasAnim);
+  }
+  const redessiner = () => { mesurer(); dessiner(fini ? COLS : -1); };
+  // Visible d'abord : un panneau masqué mesure 0 de large
+  root.classList.add('is-ready');
+  mesurer();
+  if (fini) dessiner(COLS);
+  else balayer();
+  window.addEventListener('resize', redessiner, { passive: true });
+  document.addEventListener('themechange', redessiner);
+}
+
 function initTheme() {
   const root = document.documentElement;
   const btn = document.querySelector('[data-theme-toggle]');
@@ -656,6 +751,7 @@ if (hero) {
   initHero(hero);
 }
 initTheme();
+$$('[data-afficheur]').forEach(initAfficheur);
 initHeader();
 initReveal();
 $$('[data-carousel]').forEach(initCarousel);
