@@ -69,19 +69,19 @@ export default {
   // credit : ligne des crédits dans les mentions légales.
   heros: [
     {
-      // Structure en lattes vue d'en dessous, en noir et blanc : photo Unsplash
-      // (licence Unsplash, usage libre), servie par images.unsplash.com en
+      // Structure en lattes vue d'en dessous, en noir et blanc : photo de Wu Yi
+      // sur Unsplash (licence Unsplash, usage libre), servie par images.unsplash.com en
       // 1920 px, réduite à 1600 px et convertie en WebP. La trame ne garde que
       // la lumière entre les lattes : des diagonales de points en perspective.
       image: 'captures/accueil/structure-lattes.webp',
       // Cadrage vers le haut à droite, où les rais de lumière sont les plus serrés
       focus: [0.6, 0.35],
-      legende: 'Structure en lattes · Unsplash',
+      legende: 'Structure en lattes · Wu Yi, Unsplash',
       lien: 'https://unsplash.com/photos/HVxvjhdzEY8',
-      credit: "Image d'en-tête de l'accueil : structure en lattes vue d'en dessous, photo publiée sur Unsplash (licence Unsplash), redessinée en trame de points.",
+      credit: "Image d'en-tête de l'accueil : structure en lattes vue d'en dessous, photo de Wu Yi publiée sur Unsplash (licence Unsplash), redessinée en trame de points.",
       en: {
-        legende: 'Slatted structure · Unsplash',
-        credit: 'Home page header image: a slatted structure seen from below, photo published on Unsplash (Unsplash licence), redrawn as a dot screen.',
+        legende: 'Slatted structure · Wu Yi, Unsplash',
+        credit: 'Home page header image: a slatted structure seen from below, photo by Wu Yi published on Unsplash (Unsplash licence), redrawn as a dot screen.',
       },
     },
   ],
