@@ -595,9 +595,11 @@ export default {
   boot: [
     { action: 'Started', unite: 'bts-sio-slam.service', description: 'MyDigitalSchool Nantes' },
     { action: 'Started', unite: 'alternance@1life.service', description: 'consultant ERP Open-Prod', en: { description: 'Open-Prod ERP consultant' } },
-    { action: 'Mounted', unite: '/srv/nas', description: 'stockage réseau', en: { description: 'network storage' } },
-    { action: 'Started', unite: 'jellyfin.service', description: 'serveur multimédia', en: { description: 'media server' } },
+    // Ce qui tourne sur le homelab (Proxmox) : Dashu, ce portfolio, Hermès, Claude Code
     { action: 'Started', unite: 'dashu.service', description: 'espace de travail auto-hébergé', en: { description: 'self-hosted workspace' } },
+    { action: 'Started', unite: 'portfolio.service', description: 'ce portfolio, remim.me', en: { description: 'this portfolio, remim.me' } },
+    { action: 'Started', unite: 'hermes-agent.service', description: 'agent IA Hermès', en: { description: 'Hermès AI agent' } },
+    { action: 'Started', unite: 'claude-code.service', description: 'instance Claude Code', en: { description: 'Claude Code instance' } },
   ],
 
   // --- Version anglaise des textes communs ------------------------------------

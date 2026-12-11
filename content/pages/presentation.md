@@ -34,6 +34,6 @@ lettre:
 
 Étudiant en **BTS SIO option SLAM** à MyDigitalSchool Nantes (2026-2028), je suis en alternance comme **consultant ERP chez 1Life**, intégrateur d'Open-Prod pour les PME industrielles. J'y fais le lien entre les besoins des utilisateurs et les outils qui y répondent, et j'administre mon environnement de test sous Ubuntu : mises à jour de l'ERP, restauration des bases de données.
 
-Après un bac général en 2024, j'ai fait deux ans d'études de commerce (BBA à Audencia, puis BTS NDRC). J'en ai gardé le goût du contact client, puis je me suis tourné vers l'informatique. Chez moi, sur un **homelab Proxmox** joignable par VPN, j'héberge Jellyfin et **Dashu**, mon espace de travail auto-hébergé, sauvegardé chaque nuit.
+Après un bac général en 2024, j'ai fait deux ans d'études de commerce (BBA à Audencia, puis BTS NDRC). J'en ai gardé le goût du contact client, puis je me suis tourné vers l'informatique. Chez moi, sur un **homelab Proxmox** joignable par VPN, j'héberge **Dashu**, mon espace de travail sauvegardé chaque nuit, mais aussi ce portfolio, mon agent IA Hermès et une instance de Claude Code.
 
 Mon objectif : devenir **consultant ERP**, un métier qui allie contact client et technique, auprès de PME industrielles aux métiers très différents. Mon option SLAM m'y sert directement : un ERP est une application métier qu'on paramètre et qu'on fait évoluer, des rapports QWeb à la reprise de données.
