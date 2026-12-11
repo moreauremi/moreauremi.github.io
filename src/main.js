@@ -665,3 +665,5 @@ initCopy();
 initLightbox();
 initContactForms();
 initAudience();
+// Vue jury : bouton « Imprimer » (pas de onclick en ligne, la CSP l'interdit)
+$$('[data-print]').forEach((b) => b.addEventListener('click', () => window.print()));

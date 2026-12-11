@@ -210,3 +210,10 @@ Reste :
 - `LoadCredential=goatcounter` activé dans `portfolio-pilot.service`. Corrigé, vu en service : `stats/total` refuse `limit` (400), et trois appels simultanés déclenchent la limite de GoatCounter (429) → appels l'un après l'autre (commit `b66f34d`). Vérifié : `/api/visites?jours=30` → 146 visites, pages et provenance ; `jours=7` → 23.
 Reste pour clore la phase 6 : critères 1 et 2 du module avec Rémi (widget conforme à l'état réel ; synthèse écrite depuis l'iPhone, en ligne en moins de 2 minutes, commit « Tableau de bord ») ; Lighthouse mobile du dashboard.
 
+
+## 11 décembre 2026 — vue jury rétablie
+
+- `/jury/` (et `/en/jury/`) redevient une vraie page, à la demande de Rémi, au lieu de renvoyer à l'accueil. Lien « Jury » dans le menu.
+- En tête : le tableau de synthèse E5 généré depuis les fiches publiées (réalisation, période, lieu, B1.1 à B1.6, total par compétence), puis la légende des compétences et de leurs savoir-faire, les réalisations, le parcours, la veille, les certifications et le contact. Bouton « Imprimer » (`data-print`, sans script en ligne).
+- Vérifié : `npm run check` (948 liens, 0 erreur ; 31 tests), captures sombre, clair et mobile 390 px (plus de débordement horizontal : les textes masqués du tableau sortaient de la zone de défilement), impression A4.
+- Pas de colonne « modalité » (seul ou en équipe) du tableau officiel : l'information n'existe pas dans les fiches.

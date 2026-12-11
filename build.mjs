@@ -49,7 +49,7 @@ const t = (fr, en) => (lang === 'en' ? en : fr);
 
 // Adresse d'une page du site dans la langue en cours (les fichiers, eux,
 // captures/…, docs/…, sont communs aux deux langues)
-const PAGE_RE = /^\/(?:$|(?:realisations|parcours|veille|mentions-legales|message-envoye)(?:\/|$))/;
+const PAGE_RE = /^\/(?:$|(?:realisations|parcours|veille|jury|mentions-legales|message-envoye)(?:\/|$))/;
 const url = (p) => (lang === 'en' && PAGE_RE.test(p) ? `/en${p}` : p);
 
 // Texte affiché dans une autre langue que la page : attribut lang
@@ -373,8 +373,7 @@ async function loadRealisations(drafts) {
 }
 
 async function loadPages(drafts) {
-  // pages/presentation.md (lettre de présentation) ne sert plus qu'à RémiOS :
-  // elle n'était affichée que dans la vue jury, retirée.
+  // pages/presentation.md (lettre de présentation) ne sert plus qu'à RémiOS.
   const alternance = await loadMd('pages/alternance', drafts);
   const veille = await loadMd('pages/veille', drafts);
   // Alternance : la frise (« Mon parcours ») est remplacée par les lignes dépliables
@@ -446,6 +445,7 @@ function layout({ config, title, description, kind, body, path: p = '/', active 
     ['/realisations/', t('Réalisations', 'Projects'), 'realisations'],
     ['/parcours/', t('Parcours', 'Background'), 'parcours'],
     ['/veille/', t('Veille', 'Watch'), 'veille'],
+    ['/jury/', 'Jury', 'jury'],
   ];
   const current = (id) => (id === active ? ' aria-current="page"' : '');
   // Thème par défaut : sombre. Le choix du visiteur, mémorisé dans son
@@ -1221,6 +1221,116 @@ function pageFiche({ config, accueil, r, fiche, ficheLang, prev, next }) {
 </article>`;
 }
 
+// --- Vue jury ----------------------------------------------------------------------
+// Pour l'épreuve E5 : tout ce que le jury doit voir sur une seule page, sans
+// animation, imprimable, en commençant par le tableau de synthèse. Le contenu
+// vient des mêmes sources que le reste du site (fiches, site.config.js,
+// accueil.js) : la page est toujours à jour.
+
+// Lieu de réalisation, comme dans le tableau de synthèse officiel
+const lieuE5 = (type) => ({ entreprise: t('En milieu professionnel', 'In the workplace'), formation: t('En cours de formation', 'During training'), perso: t('Projet personnel', 'Personal project') })[type] || type;
+
+function pageJury({ config, accueil, realisations, veille }) {
+  const c = config.contact;
+  const comps = config.competences;
+  // Lignes du neofetch (site.config.js), par position : les libellés sont traduits
+  // en anglais. 1 formation, 2 école, 5 promo ; l'alternance est écrite ici, car
+  // la ligne du neofetch (« 1Life (part of Visiativ) ») est en anglais.
+  const neo = (config.neofetch || []).map(([, v]) => v);
+  const parts = [];
+  const part = (id, titre, body) => parts.push({ id, titre, body });
+  const oui = `<span aria-hidden="true">●</span><span class="visually-hidden">${t('oui', 'yes')}</span>`;
+
+  // Tableau de synthèse : une ligne par réalisation publiée, une colonne par
+  // compétence du bloc 1 ; la dernière ligne compte les réalisations par compétence.
+  part('synthese', t('Tableau de synthèse E5', 'E5 summary table'), `
+    <p class="jury-note">${t(
+      'Généré à partir des fiches : chaque ligne est une réalisation, chaque colonne une compétence du bloc 1 du référentiel. Le titre de chaque réalisation mène à sa fiche.',
+      'Generated from the project pages: each row is a project, each column a skill from block 1 of the BTS SIO framework. Each title links to its page.',
+    )}${config.documents.synthese ? ` ${linkHtml(config.documents.synthese, t('Document officiel (PDF)', 'Official document (PDF, in French)'), { cls: 'text-link' })}` : ''}</p>
+    <div class="table-wrap">
+      <table class="e5">
+        <caption class="visually-hidden">${t('Réalisations et compétences du bloc 1', 'Projects and block 1 skills')}</caption>
+        <thead><tr>
+          <th scope="col">${t('Réalisation', 'Project')}</th>
+          <th scope="col">${t('Période', 'Period')}</th>
+          <th scope="col">${t('Lieu', 'Setting')}</th>
+          ${comps.map((x) => `<th scope="col" class="e5__comp"><abbr title="${esc(x.libelle)}">${esc(x.code)}</abbr></th>`).join('')}
+        </tr></thead>
+        <tbody>${realisations.map((r) => `<tr>
+          <th scope="row"><span class="e5__of">${esc(r.of)}</span><a href="${url(`/realisations/${r.slug}/`)}"${langAttr(r.lang)}>${esc(r.nom)}</a></th>
+          <td class="e5__date">${esc(r.dateLabel)}</td>
+          <td>${esc(lieuE5(r.type))}</td>
+          ${comps.map((x) => `<td class="e5__mark">${r.competences.includes(x.code) ? oui : `<span class="visually-hidden">${t('non', 'no')}</span>`}</td>`).join('')}
+        </tr>`).join('')}</tbody>
+        <tfoot><tr>
+          <th scope="row" colspan="3">${t('Réalisations par compétence', 'Projects per skill')}</th>
+          ${comps.map((x) => `<td class="e5__mark">${realisations.filter((r) => r.competences.includes(x.code)).length}</td>`).join('')}
+        </tr></tfoot>
+      </table>
+    </div>
+    <dl class="e5-legend">${comps.map((x) => `<div>
+      <dt>${esc(x.code)}</dt>
+      <dd><strong>${esc(x.libelle)}</strong>${x.criteres?.length ? `<ul>${x.criteres.map((cr) => `<li>${esc(cr)}</li>`).join('')}</ul>` : ''}</dd>
+    </div>`).join('')}</dl>`);
+
+  part('realisations', t('Réalisations', 'Projects'), `<ol class="jury-list">${realisations.map((r) => `<li${langAttr(r.lang)}>
+      <p class="jury-line"><span class="e5__of">${esc(r.of)}</span> <a class="jury-title" href="${url(`/realisations/${r.slug}/`)}">${esc(r.nom)}</a></p>
+      <p class="jury-meta">${esc(r.dateLabel)} · ${esc(lieuE5(r.type))}${r.statut ? ` · ${esc(r.statut)}` : ''}</p>
+      <p class="jury-resume">${esc(r.resume)}</p>
+      <p class="jury-meta">${r.competences.length ? `${t('Compétences', 'Skills')} : ${r.competences.map(esc).join(', ')} · ` : ''}${t('Outils', 'Tools')} : ${r.technos.map(esc).join(', ')}</p>
+    </li>`).join('')}</ol>`);
+
+  const jobs = (list) => list.map((j) => `<li>
+      <p class="jury-line"><strong>${esc(j.lieu)}</strong>${j.poste ? ` · ${esc(j.poste)}` : ''}</p>
+      <p class="jury-meta">${esc(j.dates)}${j.ville ? ` · ${esc(j.ville)}` : ''}</p>
+    </li>`).join('');
+  part('parcours', t('Parcours', 'Background'), `
+    <h3 class="list-label">${t('Expérience', 'Experience')}</h3>
+    <ul class="jury-list jury-list--compact">${jobs(accueil.experience)}</ul>
+    <h3 class="list-label">${t('Formation', 'Education')}</h3>
+    <ul class="jury-list jury-list--compact">${jobs(accueil.formation)}</ul>`);
+
+  part('veille', t('Veille technologique', 'Technology watch'), `<ul class="jury-list jury-list--compact">${veille.map((s) => `<li>
+      <p class="jury-line"><a class="jury-title" href="${url('/veille/')}">${esc(s.nom)}</a> · ${esc(s.sujet)}</p>
+      <p class="jury-meta">${t('Synthèses', 'Syntheses')} : ${s.syntheses.length}${s.syntheses[0] ? ` · ${t('dernière', 'latest')} : <span${langAttr(s.synthesesLang)}>${esc(s.syntheses[0].titre)}</span> (${esc(fmtDate(s.syntheses[0].date))})` : ''}</p>
+    </li>`).join('')}</ul>`);
+
+  const certs = [...config.certifications].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  part('certifications', t('Certifications et formations', 'Certifications and training'), `<ul class="jury-list jury-list--compact">${certs.map((ct) => `<li>
+      <p class="jury-line"><strong>${esc(ct.titre)}</strong> · ${esc(ct.organisme)}</p>
+      <p class="jury-meta">${esc(fmtDate(ct.date))}${ct.statut === 'en cours' ? ` · ${t('en cours', 'in progress')}` : ''}${ct.lien ? ` · ${linkHtml(ct.lien, t('vérifier le badge', 'verify the badge'), { cls: 'text-link' })}` : ''}${ct.justificatif ? ` · ${linkHtml(ct.justificatif, t('justificatif (PDF)', 'certificate (PDF)'), { cls: 'text-link' })}` : ''}</p>
+    </li>`).join('')}</ul>`);
+
+  part('contact', t('Contact', 'Contact'), `<dl class="jury-contact">
+      <div><dt>E-mail</dt><dd><a class="text-link" href="mailto:${esc(c.email)}">${esc(c.email)}</a></dd></div>
+      <div><dt>LinkedIn</dt><dd>${linkHtml(c.linkedin, esc(c.linkedin.replace(/^https:\/\/(www\.)?/, '')), { cls: 'text-link' })}</dd></div>
+      <div><dt>GitHub</dt><dd>${linkHtml(c.github, esc(c.github.replace(/^https:\/\//, '')), { cls: 'text-link' })}</dd></div>
+      <div><dt>CV</dt><dd>${linkHtml(config.documents.cv, t('CV (PDF)', 'CV (PDF, in French)'), { cls: 'text-link' })}</dd></div>
+    </dl>`);
+
+  const sous = [neo[1], neo[2], t('alternance chez 1Life (groupe Visiativ)', 'work-study at 1Life (Visiativ group)'), neo[5]].filter(Boolean).map(esc).join(' · ');
+  return `<div class="shell page jury">
+  <header class="page-intro">
+    <p class="surtitre">${t('Épreuve E5 · vue jury', 'E5 exam · jury view')}</p>
+    <h1>${esc(config.identite.nom)}</h1>
+    <p class="jury-sub">${sous}</p>
+    <div class="jury-actions">
+      <button type="button" class="btn" data-print>${t('Imprimer', 'Print')}</button>
+      ${linkHtml(config.documents.cv, t('CV (PDF)', 'CV (PDF, in French)'), { cls: 'btn btn--ghost' })}
+      <a class="btn btn--ghost" href="${url('/')}">${t('Portfolio complet', 'Full portfolio')}</a>
+    </div>
+    <nav class="jury-toc" aria-label="${t('Sommaire', 'Contents')}">
+      <ol>${parts.map((x) => `<li><a href="#jury-${x.id}">${x.titre}</a></li>`).join('')}</ol>
+    </nav>
+  </header>
+  ${parts.map((x) => `<section class="jury-part" aria-labelledby="jury-${x.id}">
+    <h2 id="jury-${x.id}">${x.titre}</h2>
+    ${x.body}
+  </section>`).join('\n  ')}
+</div>`;
+}
+
 // --- Mentions légales, message envoyé, 404 -------------------------------------
 
 function pageMentions(config, accueil, fiches = {}) {
@@ -1556,9 +1666,13 @@ export async function build({ drafts = !!process.env.DRAFTS } = {}) {
       description: t('Veille technologique : cybersécurité, intelligence artificielle et facturation électronique, avec mes synthèses.', 'Technology watch: cybersecurity, artificial intelligence and e-invoicing, with my syntheses.'),
       body: pageVeille({ veille, pages, nbFlux }),
     });
-    // Ancienne vue jury (retirée en décembre 2026) : les liens déjà donnés
-    // mènent à l'accueil plutôt qu'à une page introuvable
-    await writePage('/jury/', `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=${url('/')}"><link rel="canonical" href="${url('/')}">`);
+    await page('/jury/', {
+      kind: 'jury',
+      active: 'jury',
+      title: `${t('Vue jury', 'Jury view')} · ${nom}`,
+      description: t(`Vue jury du portfolio BTS SIO SLAM de ${nom} : tableau de synthèse E5, réalisations, parcours, veille et certifications sur une page, imprimable.`, `Jury view of ${nom}'s BTS SIO portfolio: E5 summary table, projects, background, technology watch and certifications on one printable page.`),
+      body: pageJury({ config, accueil, realisations, veille }),
+    });
 
     for (const [i, r] of realisations.entries()) {
       await page(`/realisations/${r.slug}/`, {

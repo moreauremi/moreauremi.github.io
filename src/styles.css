@@ -1951,9 +1951,89 @@ html[data-theme='light'] .carousel__slide img {
   .plan__row i.on::before { animation: none; }
 }
 
+/* --- Vue jury (épreuve E5) ------------------------------------------------ */
+/* Une page sobre : pas d'animation, tableau de synthèse en tête, imprimable. */
+
+.jury-sub { margin-top: 0.75rem; color: var(--muted); font: 400 var(--fs-label)/1.6 var(--mono); }
+.jury-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+.jury-toc { margin-top: 2rem; }
+.jury-toc ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: jury;
+  font: 400 var(--fs-label)/1.6 var(--mono);
+}
+.jury-toc li { counter-increment: jury; }
+.jury-toc li::before { content: counter(jury, decimal-leading-zero) ' '; color: var(--muted); }
+.jury-toc a { color: var(--ink-soft); }
+.jury-toc a:hover { color: var(--accent); }
+.jury-part { margin-top: clamp(3rem, 7vw, 4.5rem); scroll-margin-top: calc(var(--header-h) + 1rem); }
+.jury-part > h2 {
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(1.375rem, 3vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.jury-part h3.list-label { margin: 1.75rem 0 0.5rem; }
+.jury-note { max-width: 46rem; color: var(--ink-soft); }
+
+/* Tableau de synthèse */
+/* position: relative : les textes masqués (« oui », « non ») sont en position
+   absolue ; sans cela ils sortent de la zone de défilement et élargissent la page */
+.jury .table-wrap { position: relative; margin-top: 1.25rem; }
+table.e5 { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.e5 th, .e5 td { padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.e5 thead th {
+  background: var(--surface);
+  color: var(--muted);
+  font: 400 var(--fs-meta)/1.4 var(--mono);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.e5 tbody th, .e5 tfoot th { min-width: 15rem; font-weight: 500; }
+.e5 tbody th a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.e5 tbody th a:hover { color: var(--accent); text-decoration-color: currentColor; }
+.e5__of { display: block; color: var(--muted); font: 400 var(--fs-meta)/1.5 var(--mono); }
+.jury-line .e5__of { display: inline; margin-right: 0.35rem; }
+.e5__date { white-space: nowrap; color: var(--ink-soft); }
+.e5 .e5__comp, .e5 .e5__mark { text-align: center; }
+.e5__mark { color: var(--accent); font-size: 0.8rem; }
+.e5 tfoot th, .e5 tfoot td { border-bottom: 0; background: var(--surface); color: var(--ink-soft); font: 400 var(--fs-label)/1.4 var(--mono); }
+.e5 tbody tr:hover { background: var(--surface); }
+.e5 abbr { text-decoration: none; cursor: help; }
+
+.e5-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1rem 2rem; margin-top: 2rem; }
+.e5-legend > div { display: grid; grid-template-columns: 3.5rem 1fr; gap: 0.75rem; }
+.e5-legend dt { color: var(--accent); font: 500 var(--fs-label)/1.6 var(--mono); }
+.e5-legend dd { margin: 0; color: var(--ink-soft); font-size: 0.875rem; }
+.e5-legend dd strong { display: block; color: var(--ink); font-weight: 500; }
+.e5-legend ul { margin: 0.35rem 0 0; padding-left: 1rem; color: var(--muted); }
+
+.jury-list { margin: 0; padding: 0; list-style: none; }
+.jury-list > li { padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+.jury-list > li > p + p { margin-top: 0.35rem; }
+.jury-resume { max-width: 52rem; color: var(--ink-soft); font-size: 0.9375rem; }
+.jury-list--compact > li { padding: 0.8rem 0; }
+.jury-title { color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.jury-title:hover { color: var(--accent); }
+.jury-meta { color: var(--muted); font-size: 0.875rem; }
+.jury-contact { display: grid; gap: 0.6rem; }
+.jury-contact > div { display: grid; grid-template-columns: 6rem 1fr; gap: 1rem; }
+.jury-contact dt { color: var(--muted); font: 400 var(--fs-label)/1.6 var(--mono); }
+.jury-contact dd { margin: 0; }
+
 @media print {
   .site-header, .hero, .carousel__btn, .carousel__dots, .site-footer, .copy, .skip,
-  .contact-form, .lightbox { display: none !important; }
+  .contact-form, .lightbox, .jury-actions, .jury-toc { display: none !important; }
+  .jury-part { margin-top: 1.5rem; }
+  .e5 th, .e5 td { padding: 0.35rem 0.5rem; }
+  .table-wrap { overflow: visible; border: 0; }
   :root, html[data-theme] { --bg: #fff; --surface: #fff; --ink: #000; --ink-soft: #111; --muted: #444; --line: #bbb; --accent: #000; }
   body { background: #fff; color: #000; font-size: 10.5pt; }
   .js [data-reveal] { opacity: 1; transform: none; }
