@@ -122,7 +122,7 @@ Code source : [github.com/moreauremi/dashu](https://github.com/moreauremi/dashu)
 
 ## Captures d'écran
 
-Captures de l'interface actuelle, le 11 décembre 2026, sur mon instance : noms de personnes, adresses et identifiants sont floutés. La capture iPhone date de la v1 (11 novembre), celles du 24 novembre suivent, puis la sortie réelle de la restauration sur mon serveur.
+Captures de l'interface actuelle, le 11 décembre 2026, sur mon instance : noms de personnes, adresses et identifiants sont masqués. La capture iPhone date de la v1 (11 novembre), celles du 24 novembre suivent, puis la sortie réelle de la restauration sur mon serveur.
 
 ![Dashboard de l'espace Général en thème sombre : la date et l'heure, un calendrier sur trois jours, les prochains cours, les tâches du jour, les dernières notes et les fichiers récents. En haut, l'île des espaces, Général sélectionné.](captures/dashu/dashboard.webp "Dashboard : calendrier, prochains cours, tâches du jour, notes et fichiers récents")
 
@@ -140,7 +140,7 @@ Captures de l'installation simple, le 24 novembre 2026. Le premier lancement et 
 
 ![Trois écrans du premier lancement, en thème sombre. En haut à gauche, le champ « Code d'installation », avec l'endroit où le trouver (journalctl -u dashu, ou docker logs). À droite, l'assistant : 1. le compte, qui devient l'administrateur, 2. l'adresse de dashu, 3. la connexion avec Google, dépliée, avec les étapes de la console Google et l'adresse de retour à déclarer. En bas à gauche, la page de fin : dashu redémarre, et prévient que l'adresse ne répond pas depuis le serveur (ici une adresse de démonstration), sans bloquer.](captures/dashu/premier-lancement.webp "Premier lancement : le code du journal, puis le compte, l'adresse et Google sur une seule page")
 
-![Carte Instance des réglages : l'adresse publique, la connexion avec Google, le pilote du portfolio joignable par Tailscale seulement, avec son jeton jamais réaffiché, et les adresses autorisées (floutées).](captures/dashu/instance.webp "Réglages › Instance, pour l'administrateur")
+![Carte Instance des réglages : l'adresse publique, la connexion avec Google, le pilote du portfolio joignable par Tailscale seulement, avec son jeton jamais réaffiché, et les adresses autorisées (masquées).](captures/dashu/instance.webp "Réglages › Instance, pour l'administrateur")
 
 ![Terminal du serveur : echo binaire dans /etc/dashu/source puis dashu-update, qui télécharge la version du canal v1, sauvegarde la base (27 notes) et installe la nouvelle version ; dashu-admin status montre ensuite le service actif, la version et « mise à jour par : binaire, canal v1 ».](captures/dashu/mise-a-jour.webp "Mon serveur passe au binaire téléchargé : la mise à jour prend quelques secondes")
 

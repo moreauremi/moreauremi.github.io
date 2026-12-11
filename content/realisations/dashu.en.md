@@ -82,7 +82,7 @@ Source code: [github.com/moreauremi/dashu](https://github.com/moreauremi/dashu) 
 
 ## Screenshots
 
-Screenshots of the current interface, 11 December 2026, on my own instance: people's names, addresses and identifiers are blurred. The iPhone screenshot dates from version 1 (11 November), the screenshots from 24 November follow, then the real output of the restore on my server.
+Screenshots of the current interface, 11 December 2026, on my own instance: people's names, addresses and identifiers are hidden. The iPhone screenshot dates from version 1 (11 November), the screenshots from 24 November follow, then the real output of the restore on my server.
 
 ![Dashboard of the General space in dark theme: date and time, a three-day calendar, upcoming classes, today's tasks, latest notes and recent files. At the top, the island of spaces, General selected.](captures/dashu/dashboard.webp "Dashboard: calendar, upcoming classes, today's tasks, notes and recent files")
 
@@ -100,7 +100,7 @@ Screenshots of one-command installation, 24 November 2026. The first launch and 
 
 ![Three first-launch screens, in dark theme. Top left, the "Installation code" field, with where to find it (journalctl -u dashu, or docker logs). Right, the wizard: 1. the account, which becomes the administrator, 2. dashu's address, 3. Google sign-in, expanded, with the Google console steps and the redirect address to declare. Bottom left, the final page: dashu restarts, and warns that the address does not respond from the server (here a demo address), without blocking.](captures/dashu/premier-lancement.webp "First launch: the code from the log, then the account, the address and Google on a single page")
 
-![Instance card in the settings: the public address, Google sign-in, the portfolio pilot reachable over Tailscale only, with its token never shown again, and the authorised addresses (blurred).](captures/dashu/instance.webp "Settings › Instance, for the administrator")
+![Instance card in the settings: the public address, Google sign-in, the portfolio pilot reachable over Tailscale only, with its token never shown again, and the authorised addresses (hidden).](captures/dashu/instance.webp "Settings › Instance, for the administrator")
 
 ![Server terminal: echo binaire into /etc/dashu/source then dashu-update, which downloads the v1 channel version, backs up the database (27 notes) and installs the new version; dashu-admin status then shows the service active, the version and "mise à jour par : binaire, canal v1".](captures/dashu/mise-a-jour.webp "My server switches to the downloaded binary: an update takes a few seconds")
 
