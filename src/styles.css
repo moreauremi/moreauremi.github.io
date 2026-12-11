@@ -466,8 +466,9 @@ html[data-theme='light'] .theme-switch .icon-moon { display: block; }
 
 .hero {
   position: relative;
-  /* Assez haut pour la Terre entière et l'horizon lunaire sous elle */
-  height: clamp(280px, 56vw, 720px);
+  /* Bandeau assez bas pour que le nom et le texte de l'accueil restent dans
+     le premier écran, même sur un portable (900 px de haut) */
+  height: clamp(240px, 38vw, 540px);
   margin-top: calc(-1 * var(--header-h));
   overflow: hidden;
   background: var(--bg);
@@ -524,7 +525,8 @@ p.hero__caption { margin: 0; }
   display: grid;
   grid-template-columns: minmax(12rem, 0.4fr) minmax(0, 1fr);
   gap: 2.25rem clamp(2rem, 6vw, 4.5rem);
-  margin-top: clamp(-5rem, -6vw, -2rem);
+  /* Le texte remonte sur le fondu du bas de l'image */
+  margin-top: clamp(-6.5rem, -7vw, -2rem);
 }
 .intro h1 {
   color: var(--ink);

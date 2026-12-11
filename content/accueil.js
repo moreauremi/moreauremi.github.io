@@ -77,7 +77,7 @@ export default {
       // Cadrage vers le haut à droite, où les rais de lumière sont les plus serrés
       focus: [0.6, 0.35],
       legende: 'Structure en lattes · Unsplash',
-      lien: 'https://images.unsplash.com/photo-1747207318481-e3b083bb9871',
+      lien: 'https://unsplash.com/photos/HVxvjhdzEY8',
       credit: "Image d'en-tête de l'accueil : structure en lattes vue d'en dessous, photo publiée sur Unsplash (licence Unsplash), redessinée en trame de points.",
       en: {
         legende: 'Slatted structure · Unsplash',
