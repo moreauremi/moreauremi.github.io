@@ -100,7 +100,7 @@ export default {
         { src: 'captures/dashu/dashboard.webp', alt: "Tableau de bord de Dashu : calendrier, prochains cours, tâches du jour, notes et fichiers récents", fit: 'contain', en: { alt: 'Dashu dashboard: calendar, upcoming classes, tasks for the day, notes and recent files' } },
         { src: 'captures/dashu/agenda-vue-ensemble.webp', alt: "Agenda de la semaine de l'espace École, synchronisé avec Pronote : un cours par demi-journée", fit: 'contain', en: { alt: 'Weekly calendar of the School space, synced with Pronote: one class per half-day' } },
         { src: 'captures/dashu/editeur.webp', alt: "Éditeur de notes : une note de révisions SQL mise en forme, avec tâches, tableau et code", fit: 'contain', en: { alt: 'Note editor: a formatted SQL revision note, with tasks, a table and code' } },
-        { src: 'captures/dashu/telephone.webp', alt: "dashu sur iPhone, installé comme une application", fit: 'contain', en: { alt: 'dashu on an iPhone, installed as an app' } },
+        { src: 'captures/dashu/telephone.webp', alt: "Dashu sur iPhone, installé comme une application : tâches, dashboard de l'espace École et une note", fit: 'contain', en: { alt: 'Dashu on an iPhone, installed as an app: tasks, School dashboard and a note' } },
       ],
       en: {
         accroche: 'My self-hosted workspace: dashboard, notes, Pronote timetable and files, organised into Personal, School and Work spaces.',

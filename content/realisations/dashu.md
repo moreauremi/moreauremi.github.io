@@ -122,7 +122,7 @@ Code source : [github.com/moreauremi/dashu](https://github.com/moreauremi/dashu)
 
 ## Captures d'écran
 
-Captures de l'interface actuelle, le 11 décembre 2026, sur mon instance : noms de personnes, adresses et identifiants sont masqués. La capture iPhone date de la v1 (11 novembre), celles du 24 novembre suivent, puis la sortie réelle de la restauration sur mon serveur.
+Captures de l'interface actuelle, le 11 décembre 2026, sur mon instance : noms de personnes, adresses et identifiants sont masqués. Celles du 24 novembre suivent, puis la sortie réelle de la restauration sur mon serveur.
 
 ![Dashboard de l'espace Général en thème sombre : la date et l'heure, un calendrier sur trois jours, les prochains cours, les tâches du jour, les dernières notes et les fichiers récents. En haut, l'île des espaces, Général sélectionné.](captures/dashu/dashboard.webp "Dashboard : calendrier, prochains cours, tâches du jour, notes et fichiers récents")
 
@@ -132,7 +132,7 @@ Captures de l'interface actuelle, le 11 décembre 2026, sur mon instance : noms 
 
 ![Barre de commandes ouverte par « / » : help, go, open, search, space, add, portfolio, theme, size, sidebar, refresh et logout, chacune avec sa description, complétion par Tab.](captures/dashu/palette.webp "Barre de commandes : tout le site au clavier, dont le pilotage du portfolio")
 
-![Trois écrans d'iPhone en thème sombre : le dashboard de l'espace École, l'agenda de Perso qui défile horizontalement, et la liste des notes avec les tags. En bas, la barre de raccourcis : Dashboard, Notes, Agenda, Rechercher.](captures/dashu/telephone.webp "Sur iPhone, en application sur l'écran d'accueil : île en haut, raccourcis en bas")
+![Trois écrans d'iPhone en thème sombre : les tâches de l'espace Général avec leurs filtres, le dashboard de l'espace École avec les prochains cours et le calendrier, et la note de révisions SQL. En haut, l'île des espaces ; en bas, la barre Dashboard, Notes, Fichiers, Agenda.](captures/dashu/telephone.webp "Sur iPhone, en application sur l'écran d'accueil : île des espaces en haut, raccourcis en bas")
 
 Captures de l'installation simple, le 24 novembre 2026. Le premier lancement et Réglages › Instance viennent d'une copie de dashu toute neuve ; l'installation (sur un conteneur de test de mon Proxmox) et la mise à jour (sur mon serveur) sont les sorties réelles, remises en forme et abrégées.
 

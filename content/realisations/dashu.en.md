@@ -82,7 +82,7 @@ Source code: [github.com/moreauremi/dashu](https://github.com/moreauremi/dashu) 
 
 ## Screenshots
 
-Screenshots of the current interface, 11 December 2026, on my own instance: people's names, addresses and identifiers are hidden. The iPhone screenshot dates from version 1 (11 November), the screenshots from 24 November follow, then the real output of the restore on my server.
+Screenshots of the current interface, 11 December 2026, on my own instance: people's names, addresses and identifiers are hidden. The screenshots from 24 November follow, then the real output of the restore on my server.
 
 ![Dashboard of the General space in dark theme: date and time, a three-day calendar, upcoming classes, today's tasks, latest notes and recent files. At the top, the island of spaces, General selected.](captures/dashu/dashboard.webp "Dashboard: calendar, upcoming classes, today's tasks, notes and recent files")
 
@@ -92,7 +92,7 @@ Screenshots of the current interface, 11 December 2026, on my own instance: peop
 
 ![Command bar opened with "/": help, go, open, search, space, add, portfolio, theme, size, sidebar, refresh and logout, each with its description, Tab to complete.](captures/dashu/palette.webp "Command bar: the whole site from the keyboard, including portfolio control")
 
-![Three iPhone screens in dark theme: the dashboard of the School space, the Personal calendar scrolling horizontally, and the list of notes with their tags. At the bottom, the shortcut bar: Dashboard, Notes, Agenda, Search.](captures/dashu/telephone.webp "On iPhone, as an app on the home screen: island at the top, shortcuts at the bottom")
+![Three iPhone screens in dark theme: the tasks of the General space with their filters, the dashboard of the School space with upcoming classes and the calendar, and the SQL revision note. At the top, the island of spaces; at the bottom, the Dashboard, Notes, Files, Calendar bar.](captures/dashu/telephone.webp "On iPhone, as an app on the home screen: island of spaces at the top, shortcuts at the bottom")
 
 Screenshots of one-command installation, 24 November 2026. The first launch and Settings › Instance come from a brand-new copy of dashu; the installation (on a test container on my Proxmox) and the update (on my server) are the real output, reformatted and shortened.
 
