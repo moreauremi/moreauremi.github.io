@@ -19,16 +19,19 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import matter from 'gray-matter';
 import { Marked } from 'marked';
 
-// Version affichée en pied de page : le commit construit (7 caractères, comme
-// dans health.txt et les journaux de publication). Sur le serveur, le build se
-// fait dans un dépôt extrait à ce commit ; hors dépôt Git, rien n'est affiché.
-const VERSION = (() => {
+// Version et date de mise à jour affichées en pied de page : le commit
+// construit (7 caractères, comme dans health.txt et les journaux de
+// publication) et sa date, à l'heure de Paris. Sur le serveur, le build se fait
+// dans un dépôt extrait à ce commit ; hors dépôt Git, rien n'est affiché.
+const git = (...args) => {
   try {
-    return execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+    return execFileSync('git', args, { stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, TZ: 'Europe/Paris' } }).toString().trim();
   } catch {
     return '';
   }
-})();
+};
+const VERSION = git('rev-parse', '--short=7', 'HEAD');
+const MAJ = git('log', '-1', '--format=%cd', '--date=format-local:%Y-%m-%d');
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const CONTENT = path.join(ROOT, 'content');
@@ -531,7 +534,7 @@ function footer(config, { frHref, enHref }) {
       </div>
     </div>
     <div class="site-footer__bottom">
-      <p>© ${new Date().getFullYear()} ${esc(config.identite.nom)} · ${esc(c.localisation)}${VERSION ? ` · version ${esc(VERSION)}` : ''}</p>
+      <p>© ${new Date().getFullYear()} ${esc(config.identite.nom)} · ${esc(c.localisation)}${VERSION ? ` · version ${esc(VERSION)}` : ''}${MAJ ? ` · ${t('mis à jour le', 'updated')} <time datetime="${MAJ}">${fmtDate(MAJ)}</time>` : ''}</p>
       <p>
         ${lang === 'fr'
           ? `<a class="text-link" href="${enHref}" hreflang="en" lang="en">English</a>`
