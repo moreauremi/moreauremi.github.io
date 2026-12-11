@@ -354,7 +354,7 @@ a:focus-visible > .arrow { transform: translate(0.12em, -0.12em); }
   transition: background-color 0.25s, border-color 0.25s, backdrop-filter 0.25s;
 }
 .site-header.is-scrolled,
-body:not(.page-home) .site-header {
+body:not(.page-home):not(:has(.hero)) .site-header {
   background: color-mix(in srgb, var(--bg) 80%, transparent);
   border-bottom-color: var(--line);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
@@ -503,7 +503,18 @@ html[data-theme='light'] .theme-switch .icon-moon { display: block; }
   text-decoration: none;
   transition: color 0.18s, border-color 0.18s;
 }
-.hero__caption:hover { color: var(--ink); border-color: var(--control-edge); }
+a.hero__caption:hover { color: var(--ink); border-color: var(--control-edge); }
+p.hero__caption { margin: 0; }
+
+/* En-tête d'une fiche de réalisation : même trame, bandeau moins haut, et le
+   début de la fiche remonte un peu sur le fondu du bas */
+.hero--fiche { height: clamp(240px, 40vw, 560px); }
+.fiche--hero {
+  position: relative;
+  z-index: 2;
+  margin-top: clamp(-4rem, -5vw, -1.5rem);
+  padding-top: 0;
+}
 
 /* --- Introduction --------------------------------------------------------- */
 

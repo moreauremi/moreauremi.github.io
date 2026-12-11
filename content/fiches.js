@@ -15,6 +15,15 @@
 
 export default {
   dashu: {
+    // En-tête : Salle de contrôle de la NASA pendant Apollo 14, 1971 (NASA, domaine public) : un mur d'écrans de suivi, comme un tableau de bord. Vignette 960 px de Wikimedia Commons convertie en WebP (contraste relevé pour les deux photos sombres : atelier, soudure).
+    entete: {
+      image: 'captures/dashu/entete-salle-de-controle.webp',
+      focus: [0.5, 0.4],
+      legende: 'Salle de contrôle, Apollo 14, 1971 · NASA',
+      lien: 'https://commons.wikimedia.org/wiki/File:Overall_view_of_Mission_Control_Center_during_Apollo_14_(S71-16879).jpg',
+      credit: 'Image d’en-tête : salle de contrôle de la NASA pendant Apollo 14 (1971), NASA, domaine public, redessinée en trame de points.',
+      en: { legende: 'Mission Control, Apollo 14, 1971 · NASA', credit: 'Header image: NASA Mission Control during Apollo 14 (1971), NASA, public domain, redrawn as a dot screen.' },
+    },
     projet: "Mon espace de travail auto-hébergé : tableau de bord, notes, tâches, emploi du temps Pronote et fichiers, répartis en espaces (Perso, École, Taff). J'ai écrit le cahier des charges (14 critères d'acceptation), Claude Code l'a réalisé, et je l'ai déployé et je l'exploite sur mon homelab. Version 1.0.0 publiée : installation en une commande, et connecteur Claude.",
     architecture: [
       'Un seul programme **Rust** qui génère les pages côté serveur, **htmx** pour naviguer sans recharger, et les données dans **SQLite**.',
@@ -59,6 +68,15 @@ export default {
   },
 
   'environnement-open-prod': {
+    // En-tête : Atelier d'usinage des ateliers ferroviaires de Petone, Nouvelle-Zélande, vers 1925 (domaine public) : l'atelier que l'ERP pilote. Vignette 960 px de Wikimedia Commons convertie en WebP (contraste relevé pour les deux photos sombres : atelier, soudure).
+    entete: {
+      image: 'captures/environnement-open-prod/entete-atelier-usinage.webp',
+      focus: [0.5, 0.62],
+      legende: 'Atelier d\'usinage, Petone, vers 1925 · A. P. Godber',
+      lien: 'https://commons.wikimedia.org/wiki/File:Wheel_lathe_in_the_machine_shop_of_Petone_Railway_Workshops_ATLIB_274047.png',
+      credit: 'Image d’en-tête : tour à roues de l\'atelier d\'usinage de Petone (Nouvelle-Zélande), Albert Percy Godber, domaine public, redessinée en trame de points.',
+      en: { legende: 'Machine shop, Petone, c. 1925 · A. P. Godber', credit: 'Header image: wheel lathe in the Petone machine shop (New Zealand), Albert Percy Godber, public domain, redrawn as a dot screen.' },
+    },
     projet: "La machine virtuelle sur laquelle je me forme à l'ERP Open-Prod chez 1Life. Je la maintiens : mise à jour de l'ERP et des modules de 1Life, remise en cohérence des bases avec le code, duplication et restauration des bases de démonstration.",
     architecture: [
       'Une VM **Ubuntu 24.04**, administrée en **SSH** depuis mon poste Windows ; l’ERP s’utilise dans le navigateur.',
@@ -94,6 +112,17 @@ export default {
   },
 
   'flux-production-sous-traitance': {
+    // En-tête : Portiques à conteneurs du port d'Anvers au crépuscule (Trougnouf, CC BY 4.0) : les pièces qui partent chez le sous-traitant et reviennent. Vignette 960 px de Wikimedia Commons convertie en WebP (contraste relevé pour les deux photos sombres : atelier, soudure).
+    entete: {
+      image: 'captures/flux-production-sous-traitance/entete-port.webp',
+      // Ciel et portiques seulement : la friche du premier plan est coupée
+      repere: [0.25, 0.68, 0.5],
+      place: [0.2, 0.95, 0.5],
+      legende: 'Portiques à conteneurs, port d\'Anvers · Trougnouf, CC BY 4.0',
+      lien: 'https://commons.wikimedia.org/wiki/File:Container_cranes_at_the_MPET-_MSC_PSA_European_Terminal_in_Port_of_Antwerp_(Kieldrecht,_Belgium)_during_the_sunset_civil_twilight_(DSCF3901).jpg',
+      credit: 'Image d’en-tête : portiques à conteneurs du terminal MPET, port d\'Anvers, photo de Trougnouf (Benoit Brummer), licence CC BY 4.0, redessinée en trame de points.',
+      en: { legende: 'Container cranes, Port of Antwerp · Trougnouf, CC BY 4.0', credit: 'Header image: container cranes at the MPET terminal, Port of Antwerp, photo by Trougnouf (Benoit Brummer), CC BY 4.0 licence, redrawn as a dot screen.' },
+    },
     projet: "Le 16 octobre 2026, j'ai présenté à l'équipe des consultants et à la direction de 1Life un flux complet dans Open-Prod : de la vente d'un sac en cuir jusqu'aux factures, avec le conditionnement confié à un sous-traitant.",
     architecture: [
       'Données de base : la **nomenclature** (cuir, boutons) et la **gamme** (micro-perçage, montage, puis conditionnement sous-traité).',
@@ -125,6 +154,15 @@ export default {
   },
 
   'reprise-donnees-open-prod': {
+    // En-tête : Lecteur de bandes magnétiques IBM du système HARVEST (domaine public) : des données à reprendre d'un ancien système. Vignette 960 px de Wikimedia Commons convertie en WebP (contraste relevé pour les deux photos sombres : atelier, soudure).
+    entete: {
+      image: 'captures/reprise-donnees-open-prod/entete-bandes.webp',
+      focus: [0.5, 0.6],
+      legende: 'Lecteur de bandes du système HARVEST · domaine public',
+      lien: 'https://commons.wikimedia.org/wiki/File:HARVEST-tape.jpg',
+      credit: 'Image d’en-tête : lecteur de bandes magnétiques du système IBM HARVEST, gouvernement des États-Unis, domaine public, redessinée en trame de points.',
+      en: { legende: 'HARVEST tape drive · public domain', credit: 'Header image: magnetic tape drive of the IBM HARVEST system, United States Government, public domain, redrawn as a dot screen.' },
+    },
     projet: "La reprise des données de base d'une entreprise industrielle (base école fictive) dans ma base de test Open-Prod : catégories, articles, gammes, nomenclatures, clients, prospects et fournisseurs, soit environ 1 100 lignes importées sans erreur.",
     architecture: [
       "Le **MCD** d'Open-Prod fixe l'ordre d'import : catégories, articles (sans les obsolètes), gammes, nomenclatures, puis clients, prospects et fournisseurs.",
@@ -152,6 +190,13 @@ export default {
   },
 
   'depannage-serveurs-tp': {
+    // En-tête : ma photo de la baie du POD 02 (déjà publiée plus bas dans la fiche)
+    entete: {
+      image: 'captures/depannage-serveurs-tp/baie-pod02.webp',
+      focus: [0.5, 0.45],
+      legende: 'Baie du POD 02, salle de TP · photo personnelle',
+      en: { legende: 'POD 02 rack, lab room · my own photo' },
+    },
     projet: "Les serveurs Proxmox de la baie de TP étaient inaccessibles : ni écran, ni réseau, adresse IP inconnue. Je les ai rendus joignables en SSH, puis j'ai écrit un script PowerShell et une documentation de 14 pages pour refaire la démarche sur les autres POD.",
     architecture: [
       "Un POD : un **switch Cisco Catalyst 2960-XR**, un serveur **Dell Precision 5810 sous Proxmox VE**, et un poste d'administration branché sur le switch.",
@@ -191,6 +236,13 @@ export default {
   },
 
   'reseau-vm-virtualbox': {
+    // En-tête : Ma photo de la façade du switch Cisco de la salle de TP (déjà publiée dans la fiche du dépannage).
+    entete: {
+      image: 'captures/depannage-serveurs-tp/facade-switch.webp',
+      focus: [0.5, 0.5],
+      legende: 'Façade d\'un switch Cisco, salle de TP · photo personnelle',
+      en: { legende: 'Cisco switch front panel, lab room · my own photo' },
+    },
     projet: "TP de BTS SIO : six machines virtuelles (deux postes Windows 11, un Windows Server 2025, Ubuntu, Linux Mint et Kali) installées à la main sur un même réseau, testées et sauvegardées. J'en ai tiré un guide pas à pas de 48 pages.",
     architecture: [
       'Un **réseau NAT** VirtualBox dédié, RN-TPOS (192.168.50.0/24) : les VM se voient entre elles et accèdent à Internet.',
@@ -225,6 +277,15 @@ export default {
   },
 
   glpi: {
+    // En-tête : Salle informatique (Vkmandhar, domaine public) : le parc de postes que GLPI inventorie. Vignette 960 px de Wikimedia Commons convertie en WebP (contraste relevé pour les deux photos sombres : atelier, soudure).
+    entete: {
+      image: 'captures/glpi/entete-salle-informatique.webp',
+      focus: [0.5, 0.55],
+      legende: 'Salle informatique · Vkmandhar, domaine public',
+      lien: 'https://commons.wikimedia.org/wiki/File:Computer_Lab_at_GGI_3.JPG',
+      credit: 'Image d’en-tête : salle informatique, photo de Vkmandhar, domaine public, redessinée en trame de points.',
+      en: { legende: 'Computer lab · Vkmandhar, public domain', credit: 'Header image: computer lab, photo by Vkmandhar, public domain, redrawn as a dot screen.' },
+    },
     projet: 'TP de BTS SIO : monter un serveur Debian dans une machine virtuelle, y installer GLPI 11, puis traiter des tickets de bout en bout comme un support informatique (demandeur, technicien, administrateur), jusqu’aux statistiques.',
     architecture: [
       'Une VM **Debian 13** sous VirtualBox, sur mon PC, avec un instantané avant chaque étape sensible.',
@@ -261,6 +322,15 @@ export default {
   },
 
   rmutils: {
+    // En-tête : Soudure en atelier (US Air Force, domaine public) : réparer sur place, avec les outils qu'on a apportés. Vignette 960 px de Wikimedia Commons convertie en WebP (contraste relevé pour les deux photos sombres : atelier, soudure).
+    entete: {
+      image: 'captures/rmutils/entete-soudure.webp',
+      focus: [0.55, 0.6],
+      legende: 'Réparation en atelier · US Air Force',
+      lien: 'https://commons.wikimedia.org/wiki/File:Let_the_sparks_fly_(13313009905).jpg',
+      credit: 'Image d’en-tête : soudure en atelier, US Air Force, domaine public, redessinée en trame de points.',
+      en: { legende: 'Workshop repair · US Air Force', credit: 'Header image: welding in a workshop, US Air Force, public domain, redrawn as a dot screen.' },
+    },
     projet: "Une boîte à outils de maintenance Windows qui tient sur une clé USB : un menu au clavier pour mettre à jour, diagnostiquer, nettoyer, réparer et sauvegarder un PC, sans rien installer, avec une trace de chaque intervention.",
     architecture: [
       'Un seul fichier par version : **RMutils.bat** (administrateur) et **RMutils_Lite.bat** (sans droits).',
@@ -297,6 +367,15 @@ export default {
   },
 
   'portfolio-remios': {
+    // En-tête : Terminal DEC VT100 (Wolfgang Stief, CC0) : l'écran texte dont RémiOS reprend l'esprit. Vignette 960 px de Wikimedia Commons convertie en WebP (contraste relevé pour les deux photos sombres : atelier, soudure).
+    entete: {
+      image: 'captures/portfolio-remios/entete-vt100.webp',
+      focus: [0.4, 0.55],
+      legende: 'Terminal DEC VT100 · Wolfgang Stief, CC0',
+      lien: 'https://commons.wikimedia.org/wiki/File:DEC_VT100_(15272092560).jpg',
+      credit: 'Image d’en-tête : terminal DEC VT100, photo de Wolfgang Stief, CC0, redessinée en trame de points.',
+      en: { legende: 'DEC VT100 terminal · Wolfgang Stief, CC0', credit: 'Header image: DEC VT100 terminal, photo by Wolfgang Stief, CC0, redrawn as a dot screen.' },
+    },
     projet: 'Mon portfolio BTS SIO, pensé comme un système Linux (démarrage GRUB, menu whiptail, terminal caché), publié sur mon nom de domaine remim.me, avec une veille technologique automatisée et un tableau de bord pour écrire mes synthèses.',
     architecture: [
       'Un site statique construit avec **Vite** : un plugin convertit et vérifie les fiches **Markdown** au build ; le navigateur ne reçoit que du HTML, du CSS et un peu de JavaScript.',
@@ -338,6 +417,15 @@ export default {
   },
 
   'crypto-dashboard-pro': {
+    // En-tête : Parquet de la Bourse de New York, 1963 (Thomas J. O'Halloran, Library of Congress, domaine public). Vignette 960 px de Wikimedia Commons convertie en WebP (contraste relevé pour les deux photos sombres : atelier, soudure).
+    entete: {
+      image: 'captures/crypto-dashboard-pro/entete-bourse.webp',
+      focus: [0.5, 0.45],
+      legende: 'Parquet de la Bourse de New York, 1963 · T. J. O\'Halloran',
+      lien: 'https://commons.wikimedia.org/wiki/File:NY_stock_exchange_traders_floor_LC-U9-10548-6.jpg',
+      credit: 'Image d’en-tête : parquet de la Bourse de New York, Thomas J. O\'Halloran (Library of Congress), domaine public, redessinée en trame de points.',
+      en: { legende: 'New York Stock Exchange floor, 1963 · T. J. O\'Halloran', credit: 'Header image: New York Stock Exchange trading floor, Thomas J. O\'Halloran (Library of Congress), public domain, redrawn as a dot screen.' },
+    },
     projet: 'Un tableau de bord web pour suivre en temps réel le cours de six cryptomonnaies, le résumer en indicateurs clés et alerter dès que le prix dépasse un seuil choisi.',
     architecture: [
       'Une seule application **Python**, servie par **Streamlit**.',

@@ -47,7 +47,7 @@ export default {
     postes: { entreprise: '1Life · Open-Prod', formation: 'MyDigitalSchool', perso: 'Homelab' },
     // Image d'en-tête en trame de points (heros, plus bas) : masquée par ce
     // thème. true la remet au-dessus de l'introduction.
-    imageEntete: false,
+    imageEntete: true,
     en: {
       surtitre: 'Employee record · on the job',
       principe: 'This portfolio is organised like the tool I configure every day: each project is a **manufacturing order**, with its status, its work centre and its bill of materials.',
@@ -69,38 +69,19 @@ export default {
   // credit : ligne des crédits dans les mentions légales.
   heros: [
     {
-      // Lever de soleil vu de l'ISS le 6 août 2024 au-dessus du Pacifique, au nord
-      // d'Auckland (NASA, domaine public), fichier « An orbital sunrise colorfully
-      // illuminates the Earth's atmosphere (iss071e439624).jpg » de Wikimedia
-      // Commons, réduit à 1600 px de large et converti en WebP.
-      image: 'captures/accueil/iss-lever-de-soleil-2024.webp',
-      // Liseré de l'atmosphère un peu sous le milieu du bandeau
-      focus: [0.53, 0.45],
-      animation: 'lisere',
-      legende: "Lever de soleil vu de l'ISS, 6 août 2024 · NASA",
-      lien: 'https://commons.wikimedia.org/wiki/File:An_orbital_sunrise_colorfully_illuminates_the_Earth%27s_atmosphere_(iss071e439624).jpg',
-      credit: "Image d'en-tête : lever de soleil au-dessus du Pacifique photographié depuis la Station spatiale internationale le 6 août 2024, NASA, domaine public, redessiné en trame de points.",
-      en: {
-        legende: 'Sunrise seen from the ISS, 6 August 2024 · NASA',
-        credit: 'Header image: sunrise over the Pacific photographed from the International Space Station on 6 August 2024, NASA, public domain, redrawn as a dot screen.',
-      },
-    },
-    {
-      // Lever de soleil vu de l'ISS le 13 novembre 2025 au-dessus du Pacifique
-      // (NASA, domaine public), fichier « An orbital sunrise bursts above Earth's
-      // horizon (iss073e1068530).jpg » de Wikimedia Commons, réduit à 1600 px de
-      // large et converti en WebP.
-      image: 'captures/accueil/iss-lever-de-soleil-2025.webp',
-      // Le soleil est au bord gauche de la photo : recadrage calé à gauche, liseré
-      // de l'atmosphère un peu sous le milieu
-      focus: [0, 0.55],
+      // Soudure dans un atelier de l'US Air Force (domaine public), fichier
+      // « Making sparks for parts (8625884).jpg » de Wikimedia Commons, vignette
+      // 960 px convertie en WebP. La gerbe d'étincelles est le point lumineux
+      // que l'animation 'soleil' fait rayonner.
+      image: 'captures/accueil/atelier-etincelles.webp',
+      focus: [0.55, 0.6],
       animation: 'soleil',
-      legende: "Lever de soleil vu de l'ISS, 13 novembre 2025 · NASA",
-      lien: 'https://commons.wikimedia.org/wiki/File:An_orbital_sunrise_bursts_above_Earth%27s_horizon_(iss073e1068530).jpg',
-      credit: "Image d'en-tête : lever de soleil au-dessus du Pacifique photographié depuis la Station spatiale internationale le 13 novembre 2025, NASA, domaine public, redessiné en trame de points.",
+      legende: "Soudure en atelier · US Air Force",
+      lien: 'https://commons.wikimedia.org/wiki/File:Making_sparks_for_parts_(8625884).jpg',
+      credit: "Image d'en-tête de l'accueil : soudure dans un atelier de l'US Air Force, domaine public, redessinée en trame de points.",
       en: {
-        legende: 'Sunrise seen from the ISS, 13 November 2025 · NASA',
-        credit: 'Header image: sunrise over the Pacific photographed from the International Space Station on 13 November 2025, NASA, public domain, redrawn as a dot screen.',
+        legende: 'Welding in a workshop · US Air Force',
+        credit: 'Home page header image: welding in a US Air Force workshop, public domain, redrawn as a dot screen.',
       },
     },
   ],

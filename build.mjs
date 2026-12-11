@@ -776,6 +776,35 @@ function mcdSvg() {
 
 // --- Accueil ------------------------------------------------------------------
 
+// --- Image d'en-tête en trame de points (accueil et fiches) ------------------
+// La légende de chaque photo porte son cadrage (data-*) ; src/main.js en tire
+// une au hasard s'il y en a plusieurs et la redessine en points sur le canvas.
+function heroCaption(h, i, bySlug = {}) {
+  // Lien externe (source de la photo) : nouvel onglet ; lien interne : la fiche liée
+  const externe = /^https?:/.test(h.lien);
+  const fiche = externe ? null : bySlug[String(h.lien).split('/').filter(Boolean).pop()];
+  // Cadrage (voir content/accueil.js) : point de focus, ou repères posés à des places fixes
+  const data = [
+    `data-src="/${esc(h.image)}"`,
+    h.focus && `data-focus="${h.focus.join(',')}"`,
+    h.repere && h.place && `data-repere="${h.repere.join(',')}" data-place="${h.place.join(',')}"`,
+    h.voyants && `data-leds="${[...h.voyants.x, ...h.voyants.y].join(',')}"`,
+    h.animation && `data-anim="${esc(h.animation)}"`,
+  ].filter(Boolean).join(' ');
+  // Sans lien (photo personnelle) : simple légende, pas de lien vide
+  if (!h.lien) return `<p class="hero__caption" ${data}${i ? ' hidden' : ''}>${esc(h.legende)}</p>`;
+  return `<a class="hero__caption" href="${esc(externe ? h.lien : url(h.lien))}"${externe ? ' target="_blank" rel="noopener noreferrer"' : ''} ${data}${i ? ' hidden' : ''}>${esc(h.legende)}<span aria-hidden="true"> →</span>${fiche ? `<span class="visually-hidden"> : ${t('fiche', 'project')} « ${esc(fiche.nom)} »</span>` : ''}</a>`;
+}
+
+function heroHtml(heros, { bySlug = {}, cls = '' } = {}) {
+  const liste = [].concat(heros || []).filter((h) => h && h.image);
+  if (!liste.length) return '';
+  return `<div class="hero${cls ? ` ${cls}` : ''}">
+  <canvas class="hero__canvas" aria-hidden="true"></canvas>
+  ${liste.map((h, i) => heroCaption(h, i, bySlug)).join('\n  ')}
+</div>`;
+}
+
 function pageAccueil({ config, accueil, realisations }) {
   const c = config.contact;
   const bySlug = Object.fromEntries(realisations.map((r) => [r.slug, r]));
@@ -788,29 +817,10 @@ function pageAccueil({ config, accueil, realisations }) {
   // cadrage (data-*). Sans JavaScript, la première légende reste seule visible
   // (pas de trame sans script de toute façon) ; avec, src/main.js en tire une
   // au hasard, l'affiche et copie ses data-* sur le canvas.
-  const heroCaption = (h, i) => {
-    // Lien externe (source de la photo) : nouvel onglet ; lien interne : la fiche liée
-    const externe = /^https?:/.test(h.lien);
-    const fiche = externe ? null : bySlug[String(h.lien).split('/').filter(Boolean).pop()];
-    // Cadrage (voir content/accueil.js) : point de focus, ou repères posés à des places fixes
-    const data = [
-      `data-src="/${esc(h.image)}"`,
-      h.focus && `data-focus="${h.focus.join(',')}"`,
-      h.repere && h.place && `data-repere="${h.repere.join(',')}" data-place="${h.place.join(',')}"`,
-      h.voyants && `data-leds="${[...h.voyants.x, ...h.voyants.y].join(',')}"`,
-      h.animation && `data-anim="${esc(h.animation)}"`,
-    ].filter(Boolean).join(' ');
-    return `<a class="hero__caption" href="${esc(externe ? h.lien : url(h.lien))}"${externe ? ' target="_blank" rel="noopener noreferrer"' : ''} ${data}${i ? ' hidden' : ''}>${esc(h.legende)}<span aria-hidden="true"> →</span>${fiche ? `<span class="visually-hidden"> : ${t('fiche', 'project')} « ${esc(fiche.nom)} »</span>` : ''}</a>`;
-  };
   // Thème Atelier : l'image d'en-tête n'est plus affichée (atelier.imageEntete
   // dans content/accueil.js la remet ; le code et les photos sont gardés).
   const atelier = accueil.atelier;
-  const hero = atelier.imageEntete
-    ? `<div class="hero">
-  <canvas class="hero__canvas" aria-hidden="true"></canvas>
-  ${heros.map(heroCaption).join('\n  ')}
-</div>`
-    : '';
+  const hero = atelier.imageEntete ? heroHtml(heros, { bySlug }) : '';
 
   const intro = `<section class="shell intro${atelier.imageEntete ? '' : ' intro--atelier'}" aria-labelledby="nom">
   <div class="intro__id" data-reveal>
@@ -1167,7 +1177,9 @@ function pageFiche({ config, accueil, r, fiche, ficheLang, prev, next }) {
   const liens = fiche?.liens?.length
     ? fiche.liens.map((l) => linkHtml(l.url, esc(l.texte)))
     : r.github ? [linkHtml(r.github, esc(r.github.replace('https://', '')))] : [];
-  return `<article class="shell fiche">
+  // En-tête propre au projet (content/fiches.js, champ entete)
+  const hero = heroHtml(fiche?.entete, { cls: 'hero--fiche' });
+  return `${hero}<article class="shell fiche${hero ? ' fiche--hero' : ''}">
   <a class="back" href="${url('/realisations/')}"><span aria-hidden="true">←</span> ${t('Réalisations', 'Projects')}</a>
   <header class="page-intro" data-reveal>
     <p class="surtitre"><span class="of-num">${esc(r.of)}</span> · ${esc(r.typeLabel)}</p>
@@ -1196,7 +1208,7 @@ function pageFiche({ config, accueil, r, fiche, ficheLang, prev, next }) {
 
 // --- Mentions légales, message envoyé, 404 -------------------------------------
 
-function pageMentions(config, accueil) {
+function pageMentions(config, accueil, fiches = {}) {
   const m = config.mentionsLegales;
   const c = config.contact;
   const nom = esc(config.identite.nom);
@@ -1239,7 +1251,8 @@ function pageMentions(config, accueil) {
     <ul>
       <li>${t('Police IBM Plex Mono : © IBM Corp., licence SIL Open Font License 1.1, hébergée par le site lui-même.', 'IBM Plex Mono font: © IBM Corp., SIL Open Font License 1.1, hosted by the website itself.')}</li>
       <li>${t('Police Inter : © The Inter Project Authors, licence SIL Open Font License 1.1, hébergée par le site lui-même.', 'Inter font: © The Inter Project Authors, SIL Open Font License 1.1, hosted by the website itself.')}</li>
-      ${accueil.atelier.imageEntete ? [].concat(accueil.heros).filter((h) => h.credit).map((h) => `<li>${esc(h.credit)}</li>`).join('\n      ') : ''}
+      ${[...(accueil.atelier.imageEntete ? [].concat(accueil.heros) : []), ...Object.values(fiches).map((f) => f?.entete)]
+        .filter((h) => h?.credit).map((h) => `<li>${esc(h.credit)}</li>`).join('\n      ')}
       <li>${t('Outils de fabrication du site, non envoyés aux visiteurs : marked et gray-matter, sous licence MIT.', 'Tools used to build the website, never sent to visitors: marked and gray-matter, under the MIT licence.')}</li>
     </ul>
     <h2 id="donnees">${t('Données personnelles et cookies', 'Personal data and cookies')}</h2>
@@ -1538,7 +1551,7 @@ export async function build({ drafts = !!process.env.DRAFTS } = {}) {
       }
     }
 
-    await page('/mentions-legales/', { title: `${t('Mentions légales', 'Legal notice')} · ${nom}`, description: t('Mentions légales du site.', 'Legal notice of the website.'), body: pageMentions(config, accueil) });
+    await page('/mentions-legales/', { title: `${t('Mentions légales', 'Legal notice')} · ${nom}`, description: t('Mentions légales du site.', 'Legal notice of the website.'), body: pageMentions(config, accueil, fiches) });
     if (config.formulaire?.cle) await page('/message-envoye/', { title: `${t('Message envoyé', 'Message sent')} · ${nom}`, description: t('Message envoyé.', 'Message sent.'), body: pageMessageEnvoye() });
 
     if (lang === 'fr') {
