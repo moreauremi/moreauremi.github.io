@@ -35,7 +35,7 @@ export default {
   // Informations affichées à côté du logo, façon neofetch (dans cet ordre)
   neofetch: [
     ['Utilisateur', 'Rémi Moreau'],
-    ['Formation', 'BTS SIO option SISR'],
+    ['Formation', 'BTS SIO option SLAM'],
     ['École', 'MyDigitalSchool Nantes'],
     ['Alternance', '1Life (part of Visiativ)'],
     ['Poste', 'Consultant ERP Open-Prod'],
@@ -55,10 +55,10 @@ export default {
   // (« données structurées » schema.org). Tout doit rester exact.
   referencement: {
     // Titre de la page (onglet et résultats de recherche) : « RémiOS — <titre> »
-    titre: 'Rémi Moreau · Portfolio BTS SIO SISR',
+    titre: 'Rémi Moreau · Portfolio BTS SIO SLAM',
     // Description sous le titre dans les résultats (idéalement moins de 160 caractères)
     description:
-      "Portfolio de Rémi Moreau, étudiant en BTS SIO option SISR à MyDigitalSchool Nantes et consultant ERP en alternance chez 1Life : réalisations, homelab, veille.",
+      "Portfolio de Rémi Moreau, étudiant en BTS SIO option SLAM à MyDigitalSchool Nantes et consultant ERP en alternance chez 1Life : réalisations, homelab, veille.",
     poste: 'Consultant ERP en alternance',
     entreprise: '1Life',
     groupe: 'Visiativ',
@@ -592,7 +592,7 @@ export default {
   // Les lignes génériques (journal, réseau, SSH…) et celle de la veille sont
   // ajoutées automatiquement autour de celles-ci.
   boot: [
-    { action: 'Started', unite: 'bts-sio-sisr.service', description: 'MyDigitalSchool Nantes' },
+    { action: 'Started', unite: 'bts-sio-slam.service', description: 'MyDigitalSchool Nantes' },
     { action: 'Started', unite: 'alternance@1life.service', description: 'consultant ERP Open-Prod', en: { description: 'Open-Prod ERP consultant' } },
     { action: 'Mounted', unite: '/srv/nas', description: 'stockage réseau', en: { description: 'network storage' } },
     { action: 'Started', unite: 'jellyfin.service', description: 'serveur multimédia', en: { description: 'media server' } },
@@ -605,7 +605,7 @@ export default {
   en: {
     neofetch: [
       ['User', 'Rémi Moreau'],
-      ['Degree', 'BTS SIO, SISR option'],
+      ['Degree', 'BTS SIO, SLAM option'],
       ['School', 'MyDigitalSchool Nantes'],
       ['Work-study', '1Life (part of Visiativ)'],
       ['Position', 'Open-Prod ERP consultant'],
@@ -613,9 +613,9 @@ export default {
       ['Based in', 'Nantes'],
     ],
     referencement: {
-      titre: 'Rémi Moreau · BTS SIO SISR portfolio',
+      titre: 'Rémi Moreau · BTS SIO SLAM portfolio',
       description:
-        'Portfolio of Rémi Moreau, BTS SIO (SISR) student at MyDigitalSchool Nantes and work-study ERP consultant at 1Life: projects, homelab, technology watch.',
+        'Portfolio of Rémi Moreau, BTS SIO (SLAM) student at MyDigitalSchool Nantes and work-study ERP consultant at 1Life: projects, homelab, technology watch.',
       poste: 'Work-study ERP consultant',
     },
     contact: {

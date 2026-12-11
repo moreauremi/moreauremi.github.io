@@ -2,7 +2,7 @@
   "name": "remim-portfolio",
   "private": true,
   "version": "2.0.0",
-  "description": "Portfolio BTS SIO SISR de Rémi Moreau (remim.me), auto-hébergé sur le homelab",
+  "description": "Portfolio BTS SIO SLAM de Rémi Moreau (remim.me), auto-hébergé sur le homelab",
   "license": "MIT",
   "type": "module",
   "scripts": {

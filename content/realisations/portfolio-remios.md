@@ -34,7 +34,7 @@ competences: [B1.3, B1.4, B1.5, B1.6]  # codes du référentiel, ex. [B1.1, B1.4
 
 ## Contexte
 
-L'épreuve E5 du BTS SIO demande un portfolio qui présente mes réalisations et les compétences du référentiel. Plutôt qu'un modèle tout fait, j'ai voulu un site qui reflète l'option SISR : RémiOS imite le démarrage d'un système Linux (écran GRUB, journal systemd), puis affiche un menu façon whiptail, avec un terminal caché.
+L'épreuve E5 du BTS SIO demande un portfolio qui présente mes réalisations et les compétences du référentiel. Plutôt qu'un modèle tout fait, j'ai voulu un site qui ressemble à un système : RémiOS imite le démarrage d'un système Linux (écran GRUB, journal systemd), puis affiche un menu façon whiptail, avec un terminal caché.
 
 C'est aussi ma présence en ligne de candidat : le jury, les recruteurs et mes contacts LinkedIn y arrivent par mon propre nom de domaine, remim.me.
 

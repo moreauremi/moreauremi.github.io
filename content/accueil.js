@@ -18,15 +18,15 @@ export default {
   // --- Introduction ---------------------------------------------------------
   intro: {
     // Sous le nom, en police mono
-    sousTitre: 'BTS SIO SISR · consultant ERP',
+    sousTitre: 'BTS SIO SLAM · consultant ERP',
     paragraphes: [
-      "Bonjour, je suis Rémi. Étudiant en BTS SIO option SISR à MyDigitalSchool Nantes, je suis en alternance comme **consultant ERP chez 1Life**, intégrateur d'Open-Prod pour les PME industrielles, au sein du groupe Visiativ.",
+      "Bonjour, je suis Rémi. Étudiant en BTS SIO option SLAM à MyDigitalSchool Nantes, je suis en alternance comme **consultant ERP chez 1Life**, intégrateur d'Open-Prod pour les PME industrielles, au sein du groupe Visiativ.",
       "J'y fais le lien entre les besoins des utilisateurs et les outils qui y répondent. Chez moi, sur un homelab Proxmox joignable par VPN, j'héberge Jellyfin et [Hermes Dashboard](/realisations/dashu/), mon espace de travail auto-hébergé, sauvegardé chaque nuit.",
     ],
     en: {
-      sousTitre: 'BTS SIO SISR · ERP consultant',
+      sousTitre: 'BTS SIO SLAM · ERP consultant',
       paragraphes: [
-        "Hi, I'm Rémi. A BTS SIO student (SISR option, IT systems and networks) at MyDigitalSchool Nantes, I'm on a work-study placement as an **ERP consultant at 1Life**, an Open-Prod integrator for industrial SMEs, part of the Visiativ group.",
+        "Hi, I'm Rémi. A BTS SIO student (SLAM option, software solutions and business applications) at MyDigitalSchool Nantes, I'm on a work-study placement as an **ERP consultant at 1Life**, an Open-Prod integrator for industrial SMEs, part of the Visiativ group.",
         'There, I connect users\' needs with the tools that meet them. At home, on a Proxmox homelab reachable over a VPN, I host Jellyfin and [Hermes Dashboard](/realisations/dashu/), my self-hosted workspace, backed up every night.',
       ],
     },
@@ -224,18 +224,18 @@ export default {
   formation: [
     {
       lieu: 'MyDigitalSchool Nantes',
-      poste: 'BTS SIO, option SISR, en alternance',
+      poste: 'BTS SIO, option SLAM, en alternance',
       dates: '2026 – 2028',
       ville: 'Nantes',
       ouvert: true,
       puces: [
-        "Option SISR : solutions d'infrastructure, systèmes et réseaux.",
+        "Option SLAM : solutions logicielles et applications métiers.",
         "En TP : [dépannage des serveurs Proxmox](/realisations/depannage-serveurs-tp/) de la baie, [GLPI sur Debian](/realisations/glpi/), [réseau de six machines virtuelles](/realisations/reseau-vm-virtualbox/).",
       ],
       en: {
-        poste: 'BTS SIO, SISR option, work-study',
+        poste: 'BTS SIO, SLAM option, work-study',
         puces: [
-          'SISR option: infrastructure solutions, systems and networks.',
+          'SLAM option: software solutions and business applications.',
           'In lab sessions: [troubleshooting the Proxmox servers](/realisations/depannage-serveurs-tp/) in the rack, [GLPI on Debian](/realisations/glpi/), [a network of six virtual machines](/realisations/reseau-vm-virtualbox/).',
         ],
       },

@@ -236,7 +236,7 @@ async function choose(topic, candidates, published) {
   const recentTitles = published.slice(0, 30).map((a) => a.titre);
   const answer = await askAi(
     [
-      `Tu prépares la veille technologique de Rémi Moreau, étudiant en BTS SIO option SISR (infrastructures, systèmes et réseaux) et consultant ERP en alternance auprès d'entreprises industrielles.`,
+      `Tu prépares la veille technologique de Rémi Moreau, étudiant en BTS SIO option SLAM (solutions logicielles et applications métiers) et consultant ERP en alternance auprès d'entreprises industrielles.`,
       `Sujet de la veille : « ${topic.sujet} ».`,
       `Mots-clés du sujet : ${topic.motsCles.join(', ')}. À privilégier quand l'article les concerne : ${topic.contexte.join(', ')}.`,
       `Parmi les articles proposés, choisis au plus ${topic.parSemaine} articles vraiment utiles pour ce sujet : ${topic.utile}.`,
@@ -303,7 +303,7 @@ function tagVocabulary(topic, published) {
 async function summarize(topic, articles, vocabulary) {
   const answer = await askAi(
     [
-      `Tu rédiges la veille technologique de Rémi Moreau (BTS SIO SISR) sur le sujet « ${topic.sujet} ».`,
+      `Tu rédiges la veille technologique de Rémi Moreau (BTS SIO SLAM) sur le sujet « ${topic.sujet} ».`,
       `Pour chaque article, écris en français un résumé de 2 à 3 phrases (60 mots au plus), neutre et factuel, qui dit ce qui s'est passé et pourquoi c'est important pour ${topic.pourQui}.`,
       `Le résumé doit reposer uniquement sur le texte fourni : n'invente aucun chiffre, aucun nom ni aucune date. Si le texte est trop court, écris une seule phrase prudente.`,
       `Attribue ensuite 1 à 3 tags à chaque article. Choisis-les en priorité dans cette liste : ${[...vocabulary.values()].map((t) => t.nom).join(' ; ')}.`,

@@ -17,7 +17,7 @@ export const MAX_TEXT = 8000; // passage le plus long accepté (caractères)
 // Consignes de l'IA, selon le sujet de veille de la synthèse. Le passage est
 // transmis comme une donnée JSON, jamais mêlé aux consignes.
 const rules = (sujet) => [
-  `Tu relis les synthèses de veille technologique de ${site.identite.nom}, étudiant en BTS SIO option SISR. Elles sont publiées sur son portfolio et lues par un jury d'examen.${sujet ? ` Sujet de la veille : ${sujet.sujet}.` : ''}`,
+  `Tu relis les synthèses de veille technologique de ${site.identite.nom}, étudiant en BTS SIO option SLAM. Elles sont publiées sur son portfolio et lues par un jury d'examen.${sujet ? ` Sujet de la veille : ${sujet.sujet}.` : ''}`,
   "Reformule le passage fourni (champ « texte ») : un français correct, des phrases claires et fluides, un ton professionnel mais naturel. Corrige l'orthographe, la grammaire et la ponctuation.",
   "Garde exactement le sens, les faits, les chiffres, les dates, les noms propres et les liens. N'ajoute aucune information, aucun avis, aucun titre. Garde la même personne (je, nous…) et à peu près la même longueur.",
   'Garde la mise en forme Markdown : paragraphes, listes, gras, liens.',

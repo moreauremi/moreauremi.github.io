@@ -274,7 +274,7 @@ export function checkDraft(answer) {
 
 const rules = (topic, correction) =>
   [
-    `Tu aides ${site.identite.nom}, étudiant en BTS SIO option SISR et consultant ERP en alternance, à mettre en forme une synthèse de sa veille technologique. Elle est publiée sur son portfolio et lue par un jury d'examen. Sujet de la veille : ${topic.sujet}.`,
+    `Tu aides ${site.identite.nom}, étudiant en BTS SIO option SLAM et consultant ERP en alternance, à mettre en forme une synthèse de sa veille technologique. Elle est publiée sur son portfolio et lue par un jury d'examen. Sujet de la veille : ${topic.sujet}.`,
     "Il a écrit son avis (champ « avis ») sur une ou plusieurs actualités (champ « actualites » : titre, source, date et résumé de chacune).",
     "La synthèse doit rester SON texte : garde ses idées, ses exemples, ses conclusions et la première personne (« je »). N'ajoute aucun avis, aucune conclusion, aucune expérience ni aucune action qu'il n'a pas écrits.",
     "Tu peux t'appuyer sur les résumés pour rappeler en une ou deux phrases les faits dont il parle, sans inventer de chiffre, de nom ni de date.",

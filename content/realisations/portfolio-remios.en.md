@@ -8,7 +8,7 @@ resume: "This portfolio, designed like a Linux system: a static website publishe
 
 ## Context
 
-The E5 exam of the BTS SIO requires a portfolio presenting my projects and the skills of the framework. Rather than a ready-made template, I wanted a website that reflects the SISR option: RémiOS imitates a Linux system booting (GRUB screen, systemd log), then shows a whiptail-style menu, with a hidden terminal.
+The E5 exam of the BTS SIO requires a portfolio presenting my projects and the skills of the framework. Rather than a ready-made template, I wanted a website that looks like a system: RémiOS imitates a Linux system booting (GRUB screen, systemd log), then shows a whiptail-style menu, with a hidden terminal.
 
 It is also my online presence as a candidate: the jury, recruiters and my LinkedIn contacts reach it through my own domain name, remim.me.
 
