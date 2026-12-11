@@ -3,7 +3,7 @@ titre: "Environnement Open-Prod v10 : architecture et maintenance"
 slug: environnement-open-prod
 type: entreprise  # entreprise, formation ou perso
 date: 2026-09/2026-10  # AAAA, AAAA-MM, AAAA-MM-JJ ou période début/fin (ex. 2026-01/2026-08)
-statut: "en cours"  # ex. en cours, terminé, en pause
+statut: "terminé"  # ex. en cours, terminé, en pause
 resume: "Maintenance de ma machine virtuelle de formation chez 1Life : un serveur Ubuntu qui fait tourner l'ERP Open-Prod 10.2, construit sur Odoo, avec PostgreSQL et JasperReports. Je mets à jour ses composants avec l'outillage interne de 1Life, je synchronise les bases de données avec le code, et je duplique ou restaure les bases de démonstration."
 technos:
   - "Ubuntu 24.04"

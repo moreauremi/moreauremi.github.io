@@ -1,9 +1,9 @@
 ---
-titre: "Hermes Dashboard (dashu) — espace de travail auto-hébergé"
+titre: "Dashu — espace de travail auto-hébergé"
 slug: dashu
 type: perso  # entreprise, formation ou perso
 date: 2026-11  # AAAA, AAAA-MM, AAAA-MM-JJ ou période début/fin (ex. 2026-01/2026-08)
-statut: "en service, version 1.0.0 publiée"  # ex. en cours, terminé, en pause
+statut: "en cours, version 1.0.0 publiée"  # ex. en cours, terminé, en pause
 resume: "Mon espace de travail tout-en-un : tableau de bord, notes, emploi du temps Pronote et fichiers rangés en dossiers, répartis en espaces (Perso, École, Taff…). J'en ai écrit le cahier des charges, puis je l'ai déployé sur mon homelab Proxmox, joignable sur app.dashu.dev par un tunnel Cloudflare et par Tailscale, avec une sauvegarde nocturne vérifiée par une vraie restauration. Depuis la version 1.0.0, n'importe qui peut l'installer en une commande, et Claude s'y branche comme connecteur."
 technos:
   - "Rust"
@@ -51,8 +51,6 @@ competences: [B1.1, B1.4, B1.5, B1.6]  # codes du référentiel, ex. [B1.1, B1.4
 Entre le BTS (emploi du temps sur Pronote Campus), l'alternance chez 1Life et le perso, mes notes, mes tâches et mes agendas étaient éparpillés entre plusieurs applications. Je voulais un seul endroit, à moi et hébergé chez moi : une sorte de Microsoft 365 personnel, fait sur mesure plutôt qu'un tableau de bord tout fait.
 
 J'en ai aussi fait un exercice de gestion de projet : écrire un vrai cahier des charges, avec des critères d'acceptation vérifiables, le faire réaliser par une IA (Claude), et garder la main sur les choix, le déploiement et la validation.
-
-Depuis le 12 novembre 2026, l'application s'affiche sous le nom Hermes Dashboard, comme mes autres projets ; dashu reste son nom de code (dépôt, programme, commandes).
 
 ## Objectifs
 
@@ -160,7 +158,7 @@ Captures de l'installation simple, le 24 novembre 2026. Le premier lancement et 
 - Restauration réelle le 11 novembre 2026 : une note créée après la sauvegarde disparaît à la restauration, puis revient quand on l'annule.
 - Compression vérifiée sur le serveur, à travers le service isolé : une photo HEIC de 4032 × 3024 devient un JPEG de 2560 × 1920 (816 Ko → 391 Ko), un PDF passe de 626 Ko à 57 Ko, une vidéo 4K HDR de 10 s devient un MP4 1080p de 3,7 Mo au lieu de 54,8 Mo. Pendant une conversion, le service ne voit que l'interface réseau locale.
 - Dossiers essayés sur le serveur le 15 novembre 2026, depuis mon iPhone et mon ordinateur.
-- Hermes Dashboard me sert au quotidien depuis novembre 2026, sur ordinateur et sur iPhone.
+- Dashu me sert au quotidien depuis novembre 2026, sur ordinateur et sur iPhone.
 
 ## Difficultés rencontrées
 

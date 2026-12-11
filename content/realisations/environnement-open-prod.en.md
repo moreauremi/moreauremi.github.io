@@ -3,7 +3,7 @@
 # traduits sont ici (titre, resume, statut) : les autres viennent du fichier
 # français.
 titre: "Open-Prod v10 environment: architecture and maintenance"
-statut: "in progress"
+statut: "completed"
 resume: "Maintaining my training virtual machine at 1Life: an Ubuntu server running the Open-Prod 10.2 ERP, built on Odoo, with PostgreSQL and JasperReports. I update its components with 1Life's in-house tooling, synchronise the databases with the code, and duplicate or restore the demo databases."
 ---
 

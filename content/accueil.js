@@ -21,13 +21,13 @@ export default {
     sousTitre: 'BTS SIO SLAM · consultant ERP',
     paragraphes: [
       "Bonjour, je suis Rémi. Étudiant en BTS SIO option SLAM à MyDigitalSchool Nantes, je suis en alternance comme **consultant ERP chez 1Life**, intégrateur d'Open-Prod pour les PME industrielles, au sein du groupe Visiativ.",
-      "J'y fais le lien entre les besoins des utilisateurs et les outils qui y répondent. Chez moi, sur un homelab Proxmox joignable par VPN, j'héberge Jellyfin et [Hermes Dashboard](/realisations/dashu/), mon espace de travail auto-hébergé, sauvegardé chaque nuit.",
+      "J'y fais le lien entre les besoins des utilisateurs et les outils qui y répondent. Chez moi, sur un homelab Proxmox joignable par VPN, j'héberge Jellyfin et [Dashu](/realisations/dashu/), mon espace de travail auto-hébergé, sauvegardé chaque nuit.",
     ],
     en: {
       sousTitre: 'BTS SIO SLAM · ERP consultant',
       paragraphes: [
         "Hi, I'm Rémi. A BTS SIO student (SLAM option, software solutions and business applications) at MyDigitalSchool Nantes, I'm on a work-study placement as an **ERP consultant at 1Life**, an Open-Prod integrator for industrial SMEs, part of the Visiativ group.",
-        'There, I connect users\' needs with the tools that meet them. At home, on a Proxmox homelab reachable over a VPN, I host Jellyfin and [Hermes Dashboard](/realisations/dashu/), my self-hosted workspace, backed up every night.',
+        'There, I connect users\' needs with the tools that meet them. At home, on a Proxmox homelab reachable over a VPN, I host Jellyfin and [Dashu](/realisations/dashu/), my self-hosted workspace, backed up every night.',
       ],
     },
   },
@@ -92,7 +92,7 @@ export default {
   selection: [
     {
       slug: 'dashu',
-      nom: 'Hermes Dashboard',
+      nom: 'Dashu',
       accroche: "Mon espace de travail auto-hébergé : tableau de bord, notes, emploi du temps Pronote et fichiers, répartis en espaces Perso, École et Taff.",
       detail: "J'en ai écrit le cahier des charges, avec 14 critères d'acceptation, puis je l'ai déployé sur mon homelab Proxmox : joignable par un tunnel Cloudflare et par Tailscale, sauvegardé chaque nuit et vérifié par une vraie restauration. Depuis la version 1.0.0, il s'installe en une commande et Claude s'y branche comme connecteur.",
       liens: [{ texte: 'Code source', url: 'https://github.com/moreauremi/dashu', en: { texte: 'Source code' } }],

@@ -1,8 +1,8 @@
 ---
 # Traduction anglaise de dashu.md. Seuls les champs traduits sont ici
 # (titre, resume, statut) : les autres viennent du fichier français.
-titre: "Hermes Dashboard (dashu) — a self-hosted workspace"
-statut: "in service, version 1.0.0 released"
+titre: "Dashu — a self-hosted workspace"
+statut: "in progress, version 1.0.0 released"
 resume: "My all-in-one workspace: a dashboard, notes, my Pronote timetable and files sorted into folders, split across spaces (Personal, School, Work…). I wrote its specification, then deployed it on my Proxmox homelab, reachable at app.dashu.dev through a Cloudflare tunnel and through Tailscale, with a nightly backup checked by an actual restore. Since version 1.0.0, anyone can install it with one command, and Claude connects to it as a connector."
 ---
 
@@ -11,8 +11,6 @@ resume: "My all-in-one workspace: a dashboard, notes, my Pronote timetable and f
 Between my BTS (timetable on Pronote Campus), my work-study job at 1Life and my personal life, my notes, tasks and calendars were scattered across several apps. I wanted one place of my own, hosted at home: a kind of personal Microsoft 365, built to measure rather than an off-the-shelf dashboard.
 
 I also turned it into a project-management exercise: write a real specification with testable acceptance criteria, have it built by an AI (Claude), and keep control of the choices, the deployment and the validation.
-
-Since 12 November 2026, the app is displayed as Hermes Dashboard, like my other projects; dashu remains its code name (repository, program, commands).
 
 ## Objectives
 
@@ -120,7 +118,7 @@ Screenshots of one-command installation, 24 November 2026. The first launch and 
 - Actual restore on 11 November 2026: a note created after the backup disappears when it is restored, then comes back when the restore is undone.
 - Compression checked on the server, through the isolated service: a 4032 × 3024 HEIC photo becomes a 2560 × 1920 JPEG (816 KB → 391 KB), a PDF goes from 626 KB to 57 KB, a 10-second 4K HDR video becomes a 3.7 MB 1080p MP4 instead of 54.8 MB. During a conversion, the service only sees the local network interface.
 - Folders tried on the server on 15 November 2026, from my iPhone and my computer.
-- I have used Hermes Dashboard every day since November 2026, on my computer and my iPhone.
+- I have used Dashu every day since November 2026, on my computer and my iPhone.
 
 ## Difficulties encountered
 
