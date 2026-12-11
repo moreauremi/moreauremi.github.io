@@ -97,9 +97,9 @@ export default {
       detail: "J'en ai écrit le cahier des charges, avec 14 critères d'acceptation, puis je l'ai déployé sur mon homelab Proxmox : joignable par un tunnel Cloudflare et par Tailscale, sauvegardé chaque nuit et vérifié par une vraie restauration. Depuis la version 1.0.0, il s'installe en une commande et Claude s'y branche comme connecteur.",
       liens: [{ texte: 'Code source', url: 'https://github.com/moreauremi/dashu', en: { texte: 'Source code' } }],
       images: [
-        { src: 'captures/dashu/dashboard.webp', alt: "Tableau de bord de dashu : prochains cours, tâches du jour, notes récentes et horloge", fit: 'contain', en: { alt: 'dashu dashboard: upcoming classes, tasks for the day, recent notes and clock' } },
-        { src: 'captures/dashu/agenda-vue-ensemble.webp', alt: "Agenda de la semaine : cours de l'espace École, planning de l'espace Entreprise et rendez-vous perso", fit: 'contain', en: { alt: 'Weekly calendar: School classes, Work schedule and personal appointments' } },
-        { src: 'captures/dashu/editeur.webp', alt: "Éditeur de notes : Markdown à gauche, aperçu à droite avec un tableau des VLAN", fit: 'contain', en: { alt: 'Note editor: Markdown on the left, preview on the right with a VLAN table' } },
+        { src: 'captures/dashu/dashboard.webp', alt: "Tableau de bord de Dashu : calendrier, prochains cours, tâches du jour, notes et fichiers récents", fit: 'contain', en: { alt: 'Dashu dashboard: calendar, upcoming classes, tasks for the day, notes and recent files' } },
+        { src: 'captures/dashu/agenda-vue-ensemble.webp', alt: "Agenda de la semaine de l'espace École, synchronisé avec Pronote : un cours par demi-journée", fit: 'contain', en: { alt: 'Weekly calendar of the School space, synced with Pronote: one class per half-day' } },
+        { src: 'captures/dashu/editeur.webp', alt: "Éditeur de notes : une note de révisions SQL mise en forme, avec tâches, tableau et code", fit: 'contain', en: { alt: 'Note editor: a formatted SQL revision note, with tasks, a table and code' } },
         { src: 'captures/dashu/telephone.webp', alt: "dashu sur iPhone, installé comme une application", fit: 'contain', en: { alt: 'dashu on an iPhone, installed as an app' } },
       ],
       en: {

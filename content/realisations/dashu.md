@@ -122,15 +122,15 @@ Code source : [github.com/moreauremi/dashu](https://github.com/moreauremi/dashu)
 
 ## Captures d'écran
 
-Captures de la v1, le 11 novembre 2026, sur une copie de dashu remplie de données de démonstration (faux cours, fausses notes). Depuis, l'éditeur ne montre plus qu'une vue mise en forme, et la palette Ctrl+K est devenue la barre de commandes. Les captures du 24 novembre suivent, puis la sortie réelle de la restauration sur mon serveur.
+Captures de l'interface actuelle, le 11 décembre 2026, sur mon instance : noms de personnes, adresses et identifiants sont floutés. La capture iPhone date de la v1 (11 novembre), celles du 24 novembre suivent, puis la sortie réelle de la restauration sur mon serveur.
 
-![Dashboard de l'espace École en thème sombre : prochains cours avec horaires et salles, tâches du jour avec une case cochée, notes récentes et horloge. En haut, l'île avec les trois espaces, École sélectionné.](captures/dashu/dashboard.webp "Dashboard de l'espace École : prochains cours, tâches du jour, notes récentes")
+![Dashboard de l'espace Général en thème sombre : la date et l'heure, un calendrier sur trois jours, les prochains cours, les tâches du jour, les dernières notes et les fichiers récents. En haut, l'île des espaces, Général sélectionné.](captures/dashu/dashboard.webp "Dashboard : calendrier, prochains cours, tâches du jour, notes et fichiers récents")
 
-![Agenda de l'espace Perso en thème clair, semaine du 16 novembre : les cours de l'espace École le lundi et le mardi, le planning de l'espace Entreprise du mercredi au vendredi, et les rendez-vous perso. Chaque événement porte le nom de son espace.](captures/dashu/agenda-vue-ensemble.webp "Agenda de Perso : la vue d'ensemble de tous les espaces")
+![Agenda de l'espace École, semaine du 14 décembre 2026, synchronisé depuis Pronote : un cours par demi-journée, une couleur par matière, avec horaires et salle. Boutons Nouvel événement, Jour, Semaine et Rafraîchir.](captures/dashu/agenda-vue-ensemble.webp "Agenda de l'espace École, synchronisé avec Pronote")
 
-![Éditeur de la note « VLAN et trunk 802.1Q » : le Markdown à gauche, l'aperçu à droite avec titres, liste, bloc de commandes Cisco et tableau des VLAN, et les tags #bts et #réseau.](captures/dashu/editeur.webp "Éditeur Markdown, avec aperçu en direct et sauvegarde automatique")
+![Note « Révisions SLAM : requêtes SQL sur un ERP » dans l'éditeur : une seule vue mise en forme, avec liste de tâches cochables, tableau des tables et bloc de code SQL. En haut, « Enregistré · modifié à l'instant ».](captures/dashu/editeur.webp "Éditeur de notes : une seule vue mise en forme, sauvegarde automatique")
 
-![Palette de commandes ouverte par Ctrl+K : la recherche « vlan » trouve la note « VLAN et trunk 802.1Q » de l'espace École, mot recherché surligné.](captures/dashu/palette.webp "Palette Ctrl+K : recherche dans toutes les notes, au clavier")
+![Barre de commandes ouverte par « / » : help, go, open, search, space, add, portfolio, theme, size, sidebar, refresh et logout, chacune avec sa description, complétion par Tab.](captures/dashu/palette.webp "Barre de commandes : tout le site au clavier, dont le pilotage du portfolio")
 
 ![Trois écrans d'iPhone en thème sombre : le dashboard de l'espace École, l'agenda de Perso qui défile horizontalement, et la liste des notes avec les tags. En bas, la barre de raccourcis : Dashboard, Notes, Agenda, Rechercher.](captures/dashu/telephone.webp "Sur iPhone, en application sur l'écran d'accueil : île en haut, raccourcis en bas")
 
@@ -140,7 +140,7 @@ Captures de l'installation simple, le 24 novembre 2026. Le premier lancement et 
 
 ![Trois écrans du premier lancement, en thème sombre. En haut à gauche, le champ « Code d'installation », avec l'endroit où le trouver (journalctl -u dashu, ou docker logs). À droite, l'assistant : 1. le compte, qui devient l'administrateur, 2. l'adresse de dashu, 3. la connexion avec Google, dépliée, avec les étapes de la console Google et l'adresse de retour à déclarer. En bas à gauche, la page de fin : dashu redémarre, et prévient que l'adresse ne répond pas depuis le serveur (ici une adresse de démonstration), sans bloquer.](captures/dashu/premier-lancement.webp "Premier lancement : le code du journal, puis le compte, l'adresse et Google sur une seule page")
 
-![Carte Instance des réglages : l'adresse publique, la connexion avec Google à activer, et trois adresses autorisées. L'administratrice ne peut pas retirer sa propre adresse ; une autre n'a pas encore de compte.](captures/dashu/instance.webp "Réglages › Instance, pour l'administrateur")
+![Carte Instance des réglages : l'adresse publique, la connexion avec Google, le pilote du portfolio joignable par Tailscale seulement, avec son jeton jamais réaffiché, et les adresses autorisées (floutées).](captures/dashu/instance.webp "Réglages › Instance, pour l'administrateur")
 
 ![Terminal du serveur : echo binaire dans /etc/dashu/source puis dashu-update, qui télécharge la version du canal v1, sauvegarde la base (27 notes) et installe la nouvelle version ; dashu-admin status montre ensuite le service actif, la version et « mise à jour par : binaire, canal v1 ».](captures/dashu/mise-a-jour.webp "Mon serveur passe au binaire téléchargé : la mise à jour prend quelques secondes")
 
