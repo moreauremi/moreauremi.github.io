@@ -403,7 +403,45 @@ export default {
       { nom: 'Autonome', description: "je l'utilise seul pour mener un projet", en: { nom: 'Independent', description: 'I use it on my own to carry out a project' } },
       { nom: 'Maîtrise', description: "je sais le dépanner, l'optimiser et l'expliquer à d'autres", en: { nom: 'Expert', description: 'I can troubleshoot it, optimise it and explain it to others' } },
     ],
+    // Ordre de l'option SLAM : développement et données d'abord, puis l'infra.
     domaines: [
+      {
+        nom: 'Langages de programmation',
+        en: { nom: 'Programming languages' },
+        items: [
+          { nom: 'Python', niveau: 3.5, preuves: ['crypto-dashboard-pro'] },
+          { nom: 'PowerShell et batch', niveau: 3, preuves: ['rmutils', 'reseau-vm-virtualbox', 'depannage-serveurs-tp'], en: { nom: 'PowerShell and batch' } },
+          { nom: 'HTML', niveau: 2, preuves: ['portfolio-remios'] },
+        ],
+      },
+      {
+        nom: 'Bases de données',
+        en: { nom: 'Databases' },
+        items: [
+          { nom: 'SQL', niveau: 2, preuves: ['glpi', 'rapports-qweb'] },
+          { nom: 'PostgreSQL, MariaDB (administration)', niveau: 3, preuves: ['environnement-open-prod', 'glpi'] },
+          { nom: 'Modèle conceptuel de données (MCD)', niveau: 3, preuves: ['reprise-donnees-open-prod'], en: { nom: 'Conceptual data model (MCD)' } },
+        ],
+      },
+      {
+        nom: 'Logiciels métier',
+        en: { nom: 'Business software' },
+        items: [
+          { nom: 'ERP Open-Prod', niveau: 2, preuves: ['environnement-open-prod', 'flux-production-sous-traitance', 'reprise-donnees-open-prod', 'rapports-qweb'] },
+          { nom: 'QWeb (rapports Open-Prod)', niveau: 2, preuves: ['rapports-qweb'], en: { nom: 'QWeb (Open-Prod reports)' } },
+          { nom: 'GLPI (gestion des tickets)', niveau: 2, preuves: ['glpi'], en: { nom: 'GLPI (ticket management)' } },
+        ],
+      },
+      {
+        nom: 'Outils et frameworks',
+        en: { nom: 'Tools and frameworks' },
+        items: [
+          { nom: 'Git et GitHub', niveau: 2, preuves: ['crypto-dashboard-pro', 'portfolio-remios', 'rmutils', 'environnement-open-prod', 'dashu'], en: { nom: 'Git and GitHub' } },
+          { nom: 'Excel (RECHERCHEV, RECHERCHEX)', niveau: 3, preuves: ['reprise-donnees-open-prod'], en: { nom: 'Excel (VLOOKUP, XLOOKUP)' } },
+          { nom: 'Streamlit, Pandas, Plotly', niveau: 3, preuves: ['crypto-dashboard-pro'] },
+          { nom: 'n8n (automatisation)', niveau: 2, preuves: [], en: { nom: 'n8n (automation)' } },
+        ],
+      },
       {
         nom: 'Systèmes et virtualisation',
         en: { nom: 'Systems and virtualisation' },
@@ -427,43 +465,6 @@ export default {
           { nom: 'DNS et nom de domaine', niveau: 3, preuves: ['portfolio-remios', 'dashu'], en: { nom: 'DNS and domain names' } },
           { nom: 'Cloudflare (DNS, tunnel)', niveau: 2, preuves: ['dashu'] },
           { nom: 'Serveur web (Apache, Nginx), reverse proxy', niveau: 2, preuves: ['glpi', 'portfolio-remios', 'dashu'], en: { nom: 'Web servers (Apache, Nginx), reverse proxy' } },
-        ],
-      },
-      {
-        nom: 'Langages de programmation',
-        en: { nom: 'Programming languages' },
-        items: [
-          { nom: 'Python', niveau: 3.5, preuves: ['crypto-dashboard-pro'] },
-          { nom: 'PowerShell et batch', niveau: 3, preuves: ['rmutils', 'reseau-vm-virtualbox', 'depannage-serveurs-tp'], en: { nom: 'PowerShell and batch' } },
-          { nom: 'HTML', niveau: 2, preuves: ['portfolio-remios'] },
-        ],
-      },
-      {
-        nom: 'Bases de données',
-        en: { nom: 'Databases' },
-        items: [
-          { nom: 'SQL', niveau: 2, preuves: ['glpi', 'rapports-qweb'] },
-          { nom: 'PostgreSQL, MariaDB (administration)', niveau: 3, preuves: ['environnement-open-prod', 'glpi'] },
-          { nom: 'Modèle conceptuel de données (MCD)', niveau: 3, preuves: ['reprise-donnees-open-prod'], en: { nom: 'Conceptual data model (MCD)' } },
-        ],
-      },
-      {
-        nom: 'Outils et frameworks',
-        en: { nom: 'Tools and frameworks' },
-        items: [
-          { nom: 'Git et GitHub', niveau: 2, preuves: ['crypto-dashboard-pro', 'portfolio-remios', 'rmutils', 'environnement-open-prod', 'dashu'], en: { nom: 'Git and GitHub' } },
-          { nom: 'Excel (RECHERCHEV, RECHERCHEX)', niveau: 3, preuves: ['reprise-donnees-open-prod'], en: { nom: 'Excel (VLOOKUP, XLOOKUP)' } },
-          { nom: 'Streamlit, Pandas, Plotly', niveau: 3, preuves: ['crypto-dashboard-pro'] },
-          { nom: 'n8n (automatisation)', niveau: 2, preuves: [], en: { nom: 'n8n (automation)' } },
-        ],
-      },
-      {
-        nom: 'Logiciels métier',
-        en: { nom: 'Business software' },
-        items: [
-          { nom: 'ERP Open-Prod', niveau: 2, preuves: ['environnement-open-prod', 'flux-production-sous-traitance', 'reprise-donnees-open-prod', 'rapports-qweb'] },
-          { nom: 'QWeb (rapports Open-Prod)', niveau: 2, preuves: ['rapports-qweb'], en: { nom: 'QWeb (Open-Prod reports)' } },
-          { nom: 'GLPI (gestion des tickets)', niveau: 2, preuves: ['glpi'], en: { nom: 'GLPI (ticket management)' } },
         ],
       },
     ],
