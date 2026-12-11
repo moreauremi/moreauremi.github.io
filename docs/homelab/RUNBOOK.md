@@ -8,6 +8,7 @@
 |---|---|
 | Après une modification sur le Mac | `git push homelab homelab:main` jusqu'à la bascule (phase 4), puis `git push homelab main` ; la sortie de la publication s'affiche dans le terminal (`[publication] En ligne : …`), en une dizaine de secondes |
 | Publier une branche préparée par Claude sur GitHub | sur le Mac, dans le dépôt : `bash scripts/publier-branche.sh claude/<branche>` (récupère le serveur, fusionne la branche dans main, demande confirmation, pousse, vérifie `health.txt`) |
+| Publier une branche GitHub depuis le CT (sans le Mac) | CT : `curl -fsSL https://raw.githubusercontent.com/moreauremi/moreauremi.github.io/<branche>/deploy/bin/publier-depuis-github \| bash -s -- <branche>` (même trajet, confirmation, puis vérification de `health.txt`) |
 | Republier sans changement | CT : `runuser -u portfolio -- /usr/local/bin/portfolio-deploy` · Hermès : `ssh portfolio@portfolio publier` |
 | Revenir à la version précédente | CT : `runuser -u portfolio -- /usr/local/bin/portfolio-deploy --rollback` · Hermès : `retour-arriere` |
 | Voir la version en ligne | `curl -s https://remim.me/health.txt` ; CT : `readlink /srv/portfolio/current` |
